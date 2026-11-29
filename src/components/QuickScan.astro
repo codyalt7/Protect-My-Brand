@@ -2,7 +2,7 @@
 // Free Digital Presence & Reputation Audit: one field + "Get My Free Audit".
 // Opens the full two-step form with the name (and audit path) pre-filled.
 import Icon from './Icon.astro';
-import { SITE, mailto } from '../config/site';
+import { SITE, DECISIONS, mailto } from '../config/site';
 interface Props {
   id?: string;
   variant?: 'default' | 'presence';
@@ -12,13 +12,14 @@ interface Props {
   heading?: boolean;
   showEmail?: boolean;
 }
-const { id = 'heroScan', variant = 'default', showPath = true, path = '', heading = true, showEmail = true } = Astro.props;
+const { id = 'heroScan', variant = 'default', showPath = DECISIONS.auditPathSelector, path = '', heading = true, showEmail = true } = Astro.props;
 const headingId = `${id}-title`;
 ---
 <div class="audit-box">
   {heading && <p class="audit-title" id={headingId}>{SITE.audit}</p>}
+  {heading && <p class="audit-support">{SITE.auditSupport}</p>}
   <form class="quick-scan" action="/free-scan" method="get" data-quick-scan data-variant={variant} data-path={path} aria-labelledby={heading ? headingId : undefined} aria-label={heading ? undefined : SITE.audit}>
-    {showPath && (
+    {showPath && DECISIONS.auditPathSelector && (
       <fieldset class="quick-path">
         <legend class="sr-only">This audit is for</legend>
         <label><input type="radio" name="quick_path" value="personal" checked={path === 'personal'} /><span>For me</span></label>

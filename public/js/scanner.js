@@ -71,10 +71,17 @@
   }
 
   // ---------- Audit path (personal / business) ----------
-  // Sent inside the existing notes field ("Audit path: ..."), never as a new
-  // API field (master brief §06: no undeclared intake fields).
+  // Drives copy, hints, and analytics. It reaches the API only if Branden
+  // approves (config.notePathInIntake), as a line in the existing notes field;
+  // never as a new field (final handoff §06, §09).
+  // When the selector is off (launch default), the page's audience still sets a
+  // context path so hints read correctly; nothing about it reaches the API.
+  var contextPath = '';
+  var hasSelector = !!form.querySelector('input[name="audit_path"]');
+
   function setPath(next) {
     if (next !== 'personal' && next !== 'business') return;
+    contextPath = next;
     var radio = form.querySelector('input[name="audit_path"][value="' + next + '"]');
     if (radio) radio.checked = true;
     syncPath();
@@ -82,7 +89,7 @@
 
   function currentPath() {
     var checked = form.querySelector('input[name="audit_path"]:checked');
-    return checked ? checked.value : '';
+    return checked ? checked.value : contextPath;
   }
 
   function syncPath() {
@@ -197,6 +204,7 @@
       if (!field) return;
       var ok;
       if (name === 'audit_path') {
+        if (!hasSelector) return;
         ok = !!currentPath();
         var group = form.querySelector('.path-choice');
         if (group) group.classList.toggle('is-invalid', !ok);
@@ -238,7 +246,7 @@
   function matchNotes(data) {
     var lines = [];
     var path = String(data.get('audit_path') || '');
-    if (path) lines.push('Audit path: ' + (path === 'business' ? 'Business' : 'Personal'));
+    if (path && config.notePathInIntake) lines.push('Audit path: ' + (path === 'business' ? 'Business' : 'Personal'));
     var typed = String(data.get('specific_issue') || '').trim();
     if (typed) lines.push(typed);
     [['Other names', 'other_names'], ['Past cities', 'past_cities'], ['Website or business', 'website_or_business']].forEach(function (pair) {

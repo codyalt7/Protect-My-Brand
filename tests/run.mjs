@@ -86,9 +86,14 @@ const events = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('
 const conversions = (list) => list.filter((e) => e[0] === 'gtag' && e[1] === 'event' && e[2] === 'conversion');
 const leads = (list) => list.filter((e) => e[0] === 'oaiq' && e[1] === 'measure' && e[2] === 'lead_created');
 
+// The personal/business selector is off at launch (needs backend approval).
+// If it is ever switched on, pick a path so the flow still completes.
 async function choosePathIfNeeded(page, path = 'personal') {
-  const picked = await page.evaluate(() => !!document.querySelector('input[name="audit_path"]:checked'));
-  if (!picked) await page.click(`label:has(#scanPath${path === 'business' ? 'Business' : 'Personal'})`);
+  const state = await page.evaluate(() => ({
+    has: !!document.querySelector('input[name="audit_path"]'),
+    picked: !!document.querySelector('input[name="audit_path"]:checked'),
+  }));
+  if (state.has && !state.picked) await page.click(`label:has(#scanPath${path === 'business' ? 'Business' : 'Personal'})`);
 }
 
 async function fillAndSubmit(page, { name, email = 'test@example.com', skipConsent = false, path = 'personal' } = {}) {
@@ -125,12 +130,10 @@ console.log('Free-scan flow (all network mocked):');
 await test('Home hero → dialog → accepted scan: same payload, conversions fire once, thank-you personalized', async (browser) => {
   const { page, log, errors } = await setup(browser, { intake: accepted });
   await page.goto(PROD + '/');
-  await page.click('.quick-path label:has(input[value="personal"])');
   await page.fill('#heroScan', 'Alex Rivera');
   await page.click('form[data-quick-scan] button[type="submit"]');
   await page.waitForSelector('#scanDialog[open]');
   assert(await page.inputValue('#scanSubject') === 'Alex Rivera', 'name was not pre-filled');
-  assert(await page.isChecked('#scanPathPersonal'), 'hero audit path was not carried into the form');
   await fillAndSubmit(page, {});
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
   assert(log.intake.length === 1, `expected 1 intake call, got ${log.intake.length}`);
@@ -142,7 +145,7 @@ await test('Home hero → dialog → accepted scan: same payload, conversions fi
   assert(body.age_range === '35-44' && body.city === 'Miami' && body.state === 'FL' && body.email === 'test@example.com', 'form fields wrong');
   assert(body.social_profile === '@testhandle' && body.primary_concern === '' && body.website_domain === '' && body.handles.length === 0, 'optional fields wrong');
   assert(JSON.stringify(body.concerns) === JSON.stringify(['bad_reviews', 'arrest_court', 'old_news', 'explicit_content', 'negative_articles']), 'concerns list changed');
-  assert(body.specific_issue === 'Audit path: Personal\nOther names: Tester\nWebsite or business: example.com', 'notes not built as expected: ' + JSON.stringify(body.specific_issue));
+  assert(body.specific_issue === 'Other names: Tester\nWebsite or business: example.com', 'notes not built like the live client: ' + JSON.stringify(body.specific_issue));
   assert(body.captcha_token === 'test-turnstile-token' && body.search_consent === true, 'captcha/consent wrong');
   assert(/^[0-9a-f-]{36}$/.test(body.submission_id) && /^[0-9a-f-]{36}$/.test(body.client_request_id), 'ids missing');
   const ev = await events(page);
@@ -242,12 +245,12 @@ await test('Presence variant (/lp/local-business): presence copy + notes pre-fil
   await page.click('form[data-quick-scan] button[type="submit"]');
   await page.waitForSelector('#scanDialog[open]');
   assert(await page.textContent('#scanTitle') === 'Start your free presence audit.', 'presence title missing');
-  assert(await page.isChecked('#scanPathBusiness'), 'local-business lander should preselect the business path');
   await fillAndSubmit(page, {});
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
   assert(log.intake[0].path === '/public/free-scan', 'presence used a different endpoint');
-  assert(log.intake[0].body.specific_issue.startsWith('Audit path: Business\nPresence scan: check for a missing or unclaimed Business Profile and a thin name search.'), 'presence note missing: ' + JSON.stringify(log.intake[0].body.specific_issue));
-  assert(Object.keys(log.intake[0].body).length === 18, 'business path added an API field');
+  assert(log.intake[0].body.specific_issue.startsWith('Presence scan: check for a missing or unclaimed Business Profile and a thin name search.'), 'presence note missing: ' + JSON.stringify(log.intake[0].body.specific_issue));
+  assert(!/Audit path:/.test(log.intake[0].body.specific_issue), 'unapproved Audit path line reached the API');
+  assert(Object.keys(log.intake[0].body).length === 18, 'an API field was added');
 });
 
 await test('/free-scan?variant=presence swaps the page headline', async (browser) => {
@@ -256,39 +259,44 @@ await test('/free-scan?variant=presence swaps the page headline', async (browser
   assert(await page.textContent('h1') === 'Start your free presence audit.', 'headline not swapped');
 });
 
-await test('Step 1 requires choosing personal or business', async (browser) => {
+await test('Personal/business selector is off until backend approval; payload unchanged', async (browser) => {
   const { page, log } = await setup(browser, { intake: accepted });
+  for (const path of ['/', '/free-scan', '/businesses', '/individuals', '/lp/local-business']) {
+    await page.goto(PROD + path);
+    const found = await page.evaluate(() => document.querySelectorAll('input[name="quick_path"], input[name="audit_path"]').length);
+    assert(found === 0, `selector visible on ${path}`);
+  }
   await page.goto(PROD + '/free-scan');
-  await page.fill('#scanSubject', 'Jordan Lee');
-  await page.fill('#scanEmail', 'test@example.com');
-  await page.click('[data-next]');
-  await page.waitForSelector('#formValidationMessage:not([hidden])');
-  assert(/who this audit is for/.test(await page.textContent('#formValidationMessage')), 'path error missing');
-  assert(await page.isHidden('#scanCity'), 'step 2 opened without a path');
-  assert(log.intake.length === 0, 'intake called');
+  await fillAndSubmit(page, { name: 'Jordan Lee' });
+  await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
+  assert(!/Audit path:/.test(log.intake[0].body.specific_issue), 'Audit path line sent without approval');
 });
 
-await test('/businesses and /individuals preselect their audit path; business age hint adapts', async (browser) => {
-  const { page } = await setup(browser, { intake: accepted });
+await test('/businesses sets business context for hints only (no API change)', async (browser) => {
+  const { page, log } = await setup(browser, { intake: accepted });
   await page.goto(PROD + '/businesses');
   await page.fill('#scanBusinesses', 'Sunrise Bakery');
-  await page.click('form[data-quick-scan] button[type="submit"]');
+  await page.click('.hero form[data-quick-scan] button[type="submit"]');
   await page.waitForSelector('#scanDialog[open]');
-  assert(await page.isChecked('#scanPathBusiness'), 'business not preselected');
   await page.fill('#scanEmail', 'test@example.com');
   await page.click('[data-next]');
   await page.waitForSelector('#scanCity', { state: 'visible' });
   assert(/person requesting this audit/.test(await page.textContent('#scanAgeHint')), 'business age hint not shown');
-  await page.goto(PROD + '/individuals');
-  await page.click('.hero form[data-quick-scan] button[type="submit"]');
-  await page.waitForSelector('#scanDialog[open]');
-  assert(await page.isChecked('#scanPathPersonal'), 'personal not preselected');
+  assert(log.intake.length === 0, 'intake called early');
 });
 
-await test('/?path=business on /free-scan preselects business', async (browser) => {
-  const { page } = await setup(browser, { intake: accepted });
-  await page.goto(PROD + '/free-scan?path=business');
-  assert(await page.isChecked('#scanPathBusiness'), 'business not preselected from URL');
+await test('Contractors lander: presence audit copy, same endpoint and payload shape', async (browser) => {
+  const { page, log } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/lp/contractors');
+  assert(/Homeowners search before they call/.test(await page.textContent('h1')), 'lander H1 missing');
+  await page.fill('#scan-contractors', 'Coastal Roofing');
+  await page.click('.hero form[data-quick-scan] button[type="submit"]');
+  await page.waitForSelector('#scanDialog[open]');
+  assert(await page.textContent('#scanTitle') === 'Start your free presence audit.', 'presence title missing');
+  await fillAndSubmit(page, {});
+  await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
+  assert(log.intake[0].path === '/public/free-scan' && Object.keys(log.intake[0].body).length === 18, 'contract changed');
+  assert(log.intake[0].body.specific_issue.startsWith('Presence scan:'), 'presence note missing');
 });
 
 await test('Old link /?access=scan opens the scan form', async (browser) => {

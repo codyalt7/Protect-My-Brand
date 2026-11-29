@@ -277,6 +277,44 @@ export const LANDERS: Lander[] = [
     ],
   },
   {
+    // Priority segment for outbound Build (Competitive Strategy Update §07). No outreach is sent from this build.
+    slug: 'contractors',
+    path: 'business',
+    avatar: 'Home-service contractors: roofing, HVAC, plumbing, general contractors',
+    metaTitle: 'Get Found by Homeowners on Google | Protect My Brand',
+    metaDescription: 'Roofers, HVAC, plumbers and contractors: see what homeowners find on Google, what is missing, and how to show up accurately. Free presence audit.',
+    h1: 'Homeowners search before they call. Make sure they find you.',
+    sub: 'Roofing, HVAC and plumbing companies and contractors can have a thin or inconsistent Google presence. We check what homeowners find and what is missing, and help you show up accurately. Google decides verification.',
+    kind: 'presence',
+    variant: 'presence',
+    situations: {
+      title: 'Where service businesses get stuck.',
+      items: [
+        'No Business Profile, or one you never claimed.',
+        'A service-area business unsure whether to show its address.',
+        'Different phone numbers or hours across directories.',
+        'A thin branded search: little beyond your own site.',
+        'Old listings from a previous address or business name.',
+      ],
+    },
+    mechanism: {
+      title: 'What we do.',
+      text: 'A presence audit; Google Business Profile setup and cleanup when you qualify, including service-area settings; consistent directory listings; branded search and profile pages; the same review invitation to every customer; a monthly note with links.',
+    },
+    hard: {
+      title: 'Why this is hard to do alone.',
+      text: 'Google sets the rules for who qualifies and how verification works, including for service-area businesses. Your name, phone, and hours need to match everywhere. And busy seasons leave little time to keep profiles current.',
+    },
+    why: PRESENCE_WHY,
+    limits: PRESENCE_LIMITS,
+    faqs: [
+      { q: 'Do we qualify for a Business Profile?', a: 'If you serve customers at their location, Google’s rules let you list a service area instead of showing your address. We check your case and tell you. Google decides verification.' },
+      { q: 'What does the free presence audit include?', a: 'A private report of what appears for your business, what is missing, and a recommended next step. If there is nothing to fix, we say so.' },
+      timeQA('Presence work'),
+    ],
+    related: [{ label: 'Build service', href: '/services/build-visibility' }],
+  },
+  {
     slug: 'get-on-google',
     avatar: 'Brands and people with no Google presence (not local)',
     metaTitle: 'Show Up When People Search Your Name | Protect My Brand',

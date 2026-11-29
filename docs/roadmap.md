@@ -1,0 +1,192 @@
+# ProtectMyBrand: website build and product roadmap
+
+**Internal.** Built from three documents:
+- the build brief ([`build-brief.md`](build-brief.md));
+- the Final Handoff ([`final-handoff.md`](final-handoff.md), which includes the master brief);
+- the Competitive Intelligence & Product Strategy Update ([`competitive-strategy-update.md`](competitive-strategy-update.md)).
+
+Nothing in Tracks B or C is on the public site. The website sells only confirmed services; the roadmap stays internal.
+
+**Objective:** a premium, technology-enabled Reputation Intelligence company with managed execution, serving individuals, business owners, businesses, and enterprises. The **Free Digital Presence & Reputation Audit** is the flagship acquisition product, and the existing working scanner is its engine.
+
+**Flags used below:**
+
+| Flag | Needs |
+|---|---|
+| `INFRA` | New infrastructure (storage, jobs, dashboards, security controls) |
+| `API` | New provider or API integration, or a change to the scanner's API contract |
+| `PRICING` | Cody's price approval, with defined deliverables and margin check |
+| `OPS` | Operational resources: people, fulfillment capacity, SLAs |
+| `LEGAL` | Counsel review (privacy, outreach, minors, professional rules) |
+| `BRANDEN` | Backend owner must confirm or build it |
+
+---
+
+## Track A. Website: implemented now (this repo)
+
+The site keeps the following unchanged:
+- **Brand:** the approved logo option 1, the navy, blue, slate and white identity, and the six-section homepage.
+- **Tagline:** the locked metadata tagline.
+- **Scanner:** the existing Railway scanner, with its API contract, Turnstile, email confirmation, and conversion deduplication.
+- **Compliance and plumbing:** consent, SEO, redirects, and staging-only testing.
+
+| Item | Status | Source |
+|---|---|---|
+| Hero "Be Found. Be Trusted. Be Protected.", positioning line, audit block with "Get My Free Audit" and the exact free-scan promise | ✅ Live in build | Master brief §01, §04 |
+| Audit support line "Real search results. Verified findings. A clear path forward." | ✅ Home audit block and `/free-scan` | Final Handoff §08; Strategy Update §02 |
+| Customer audit copy: "Discover your actual search results, articles, reviews, reputation risks and opportunities…" | ✅ `/free-scan` and the audit form | Final Handoff §08 |
+| Evidence-first sample report on Home, Build, and the audience pages. It is labeled as a sample and shows: audit type and search context; counts that reconcile; positive, neutral, and negative findings; a same-name "not you" result; "none found within checked scope"; and routing with reasons. | ✅ | Final Handoff §08–09 |
+| Routing on `/free-scan`, all five rules: harmful → Repair; clean and strong → no action or optional Protect; thin → Build; urgent → Crisis; unresolved identity → clarify first | ✅ | Strategy Update §04 |
+| Clean-audit limits: "nothing identified within the searches performed is not proof nothing exists" | ✅ `/free-scan`, thank-you | Final Handoff §08 |
+| Audience pages `/individuals` and `/businesses`. They describe only what the current audit covers; AI, impersonation, and privacy checks are not listed for the audit. | ✅ | Final Handoff §09; Strategy Update §02 |
+| Personal / business / both **selector** | ⏸ Built but **off** (`DECISIONS.auditPathSelector`). Launch is the existing single-subject scan with a rebranded UI. | Strategy Update §04 |
+| The "Audit path:" line in the intake notes | ⏸ Built but **off** (`notePathInIntake`). The payload is identical to the live site's. | Final Handoff §06, §09 |
+| Presence-audit copy and notes prefill on Build, `/lp/local-business`, `/lp/get-on-google`, `/lp/contractors` | ✅ Same endpoint and payload | Build brief §4.6 |
+| `/lp/contractors`: roofing, HVAC, plumbing and contractors, the top outbound Build segment. One audience. | ✅ No outreach is sent | Strategy Update §07 |
+| `/compare` rebuilt as a sourced benchmark of deliverables. "Unknown" means unconfirmed, not absent. There are no superiority claims, and prices appear only with their stated scope. | ✅ Built, **unpublished**. The build fails if it is switched on while any cell is unverified, pending, or older than 45 days. | Final Handoff §10 |
+| Pricing hidden everywhere: services quote after the audit, Crisis setup is hidden, and the $498 headline is gone | ✅ | Master brief §06; Strategy Update §05 |
+| `/enterprise`, `/private-client`, reputation score, AI or combined audits, software tiers | ❌ Not built. `check:copy` fails if they appear. | Strategy Update §02, §06 |
+| Privacy: no names or findings in analytics or ad payloads | ✅ Events carry only page, variant, path context, and submission ID. The name is never in a URL. | Final Handoff §10 |
+
+## Track B. Backend development (Branden)
+
+The order follows Strategy Update §09: first preserve and restyle the working report, then validate presence and business coverage, then add the expansions once they are tested.
+
+| # | Work | Flags | Notes |
+|---|---|---|---|
+| B1 | **Inventory the current report.** Get a consented staging example and map every field against the 10-section report contract: executive summary, Google search, media analysis, identity verification, digital presence, Business Profile, AI, owner/company, action plan, engagement. | `BRANDEN` | Gate for everything below. The website copy about links, positions, and positive or neutral findings waits on this (the `/compare` pending cells). |
+| B2 | Add the evidence fields to every finding where missing: title, URL, publisher, query and observed rank, publish date, capture time, match status, classification, factual summary, impact, and recommended action. Say "No negative results identified within the searches performed" when that is true. Distinguish *not found*, *not checked*, and *confirmed absent*. | `BRANDEN` `INFRA` | Never invent ranks, dates, counts, or articles. Keep allegations separate from established facts. |
+| B3 | Add positive and neutral results if the report only shows negatives, with counts that reconcile with the evidence | `BRANDEN` | Positive and neutral findings matter as much as negative ones |
+| B4 | **Business subject support.** Confirm the scanner handles business names, plus the age field rule for business subjects. | `BRANDEN` `LEGAL` | The existing contract keeps `age_range` required until approved |
+| B5 | **Personal / business / both selector.** Turn on `auditPathSelector` (and `notePathInIntake`, or a versioned field) only once the backend reads it. | `BRANDEN` `API` | "Both" needs authorization for each subject and separate evidence sets. Until then, run two separate audits. |
+| B6 | Business presence checks: directories, consistency, reviews, and Business Profile status (missing / unclaimed only if verified / incomplete / duplicate / unknown), with an eligibility check before any setup recommendation | `API` `BRANDEN` | Use authorized APIs within provider terms. Never infer ownership from absence. |
+| B7 | **AI intelligence capture.** Record prompt, model, timestamp, answer, citations, and repeat runs. Keep AI reputation (questions about the named subject) separate from AI discoverability (category and location recommendations). | `API` `INFRA` `PRICING` | Not advertised in the audit until it is built and tested. Protect's managed AI-answer monitoring is a separate, already-approved service line. |
+| B8 | Owner/company combined reports: two authorized subjects with separate findings, connected only by verified relationships | `API` `INFRA` `LEGAL` | Do not change the API payload unilaterally |
+| B9 | Historical snapshots and change comparison (longitudinal intelligence) | `INFRA` | This is what makes the Protect subscriptions possible |
+| B10 | PMB Reputation Score. Document the weights, denominators, missing-data rules, confidence, and applicability, and separate visibility from risk. | `BRANDEN` `LEGAL` | Optional and secondary. Never penalize someone for being absent online, or a person for business-only metrics. |
+| B11 | Confirmation-link flow: tell the site where the link lands so the lead conversion can fire there (or server-side) after the scan actually starts | `BRANDEN` | Today the conversion fires only on an accepted scan from the form |
+| B12 | Real scan status for `/thank-you` (`thankYouStatusPolling`) | `BRANDEN` | Code ready, off |
+| B13 | Attribution fields (UTMs, gclid) in the intake (`sendAttribution`) | `BRANDEN` `API` | Stored first-party today |
+| B14 | Privacy controls: private report access, retention and deletion policy, no indexing of reports, and discreet handling of explicit content | `INFRA` `LEGAL` | Required before any dashboard |
+
+**QA gates (staging only).** Test each of these, compare old and new reports for the same test subjects, and confirm:
+- personal subjects;
+- business subjects;
+- clean results;
+- negative results;
+- a same-name collision;
+- missing profiles;
+- an unavailable provider;
+- the confirmation-required flow;
+- duplicate submissions;
+- failed submissions;
+- real links and counts that reconcile;
+- no fabricated findings;
+- no premature conversions;
+- no production events on staging.
+
+**No production scan without permission.**
+
+## Track C. Future products and services
+
+Proposals only. None are advertised. Each needs the flags shown.
+
+| Offer | Proposed price (internal) | Flags | Depends on |
+|---|---|---|---|
+| Repair Core / Plus / Intensive / Private | $2,250 / $3,750 / $5,625 / $7,500+ per month, $0 setup | `PRICING` `OPS` | Define deliverable quantities (content, placements) and cost before any public comparison. About 25% below headline benchmarks, but scope is not necessarily equivalent. Target 55–70% margin; Repair Core at 65% allows $787.50 a month in direct fulfillment cost. |
+| Build Starter / Pro / Authority | $1,500 + $497/mo; $3,500 + $997/mo; $7,500+ + $1,997/mo (year one: $7,464 / $15,464 / $31,464) | `PRICING` `OPS` | The Business Profile itself is free: charge for the work, not access. Online-only businesses generally do not qualify. |
+| Protect Managed / Plus / Executive | $497 / $997 / $1,497 per month; setup to be decided | `PRICING` `OPS` | Human-verified monitoring |
+| Protect Digital / Personal / Business (software) | $49 / $99 / $199 per month | `INFRA` `API` `PRICING` | B7, B9, cost validation. AI tool benchmarks start around $29–$300/mo (industry-reported, unverified). |
+| Crisis | Setup $10k+, complex $20k–$30k+; ongoing $6k–$15k+/mo (new internal range; it does **not** replace the unapproved $5,625–$7,500) | `PRICING` `OPS` `LEGAL` | Human contact first; no guaranteed response time unless staffed |
+| Private Client / Executive / Family Office | $2,500 / $5,000 / $10,000+ per month | `PRICING` `OPS` `LEGAL` | Individually scoped; no "unlimited" promises. `/private-client` only once its scope is confirmed. |
+| Enterprise Intelligence / Managed / Strategic | $5,000 / $10,000 / $20,000+ per month | `INFRA` `OPS` `LEGAL` `PRICING` | Readiness requirements, which are not current claims: multiple brands, authorized executive monitoring, languages, board reports, encryption, access controls, audit logs, NDAs, retention, a named account owner, API and webhooks, and security docs. `/enterprise` only once scope is confirmed. |
+| Private client dashboard | Not priced | `INFRA` | Future scope. This is **not** a restoration of the retired live dashboard. |
+| White-label reports and API for agencies, PR firms, and law firms | Per audit, subscription, or enterprise API | `INFRA` `API` `LEGAL` `PRICING` | Not marketed until reliability, permissions, security, and economics are validated |
+
+**Pricing facts to settle first (Cody).**
+- **The current billing period.** The live $498 Repair is billed every 29 days, which works out to about $522 per calendar month. Confirm what checkout actually does.
+- **Existing customers.** Do not migrate them silently.
+- **Cancellation wording.** "Cancel anytime" stays only if billing supports it.
+
+## Acquisition
+
+- **Inbound.** The free audit is the call to action everywhere. One audience per lander, all on the same scanner. Segment order from the research:
+  1. local and service businesses stuck on Google;
+  2. thin-presence brands and founders;
+  3. problem-aware repair;
+  4. creators (via social ads);
+  5. professionals.
+- **Outbound Build (not during the build).**
+  - Industries, in priority order: roofing, HVAC, plumbing and contractors first (destination: `/lp/contractors`); then med spas, dentists, attorneys, real estate, ecommerce, automotive, and professional services.
+  - Use public, business-level gaps only: missing or incomplete listings, inconsistent contacts, thin branded results, outdated profiles.
+  - Never infer ownership from a public listing. Never research sensitive personal history for cold outreach.
+  - Legal review comes before launch. `LEGAL` `OPS`
+- **Referrals.** Law firms, private equity, family offices, PR and executive advisory firms. These start in days 61–90. `OPS`
+
+> **Outreach template (internal, do not send yet):**
+> Subject: A few Google visibility opportunities for your business
+>
+> Hi [First Name], we were reviewing [Industry] businesses around [City] and noticed [actual verified finding(s)] for [Business Name]. ProtectMyBrand helps businesses establish, strengthen and protect their digital presence. Our free Digital Presence & Reputation Audit shows what customers find and what could be improved. No sales call is required. Visit protectmybrand.com. [Verified business address and unsubscribe mechanism]
+
+## Measurement
+
+**Site (in place):**
+- GA4 events: `start_scan`, `scan_step_1`, `scan_submitted`, `scan_confirmed` (key event), `view_service`, `book_call_click`.
+- These need a GA4 ID before they report.
+- The Ads and ChatGPT lead conversion fires only on a confirmed or started scan, with a stable submission ID.
+
+**Business (needs CRM and backend data, `BRANDEN` `OPS`):**
+- confirmed audits;
+- delivery rate;
+- report engagement (where consented);
+- audit-to-paid conversion;
+- CAC;
+- retention;
+- gross margin by service.
+
+**Unit economics example (hypothetical, from the Strategy Update):**
+- *Assumptions:* $20 of ads plus $5 audit cost per completed audit; 5% convert to paid; $997 a month; 12-month retention; 65% margin.
+- *Results:* CAC $500; gross-profit LTV $7,776.60; LTV:CAC 15.55:1; payback about 0.77 months.
+- Measure real cohorts before scaling.
+
+**Illustrative mix (not a forecast):** 780 customers, about $508,900 MRR.
+
+## 30 / 60 / 90 days
+
+1. **Days 1–30, foundation.**
+   - Launch the approved identity and the lean site, with the scanner preserved (Track A).
+   - Inventory the report fields and improve how evidence is presented (B1–B3).
+   - Validate pricing and fulfillment.
+   - Run authorized competitor audits separately.
+   - Validate delivery and tracking.
+   - Don't block launch on features that aren't built.
+2. **Days 31–60, acquisition.**
+   - Run Build and personal campaigns.
+   - Pilot business prospecting (after legal review).
+   - Benchmark local visibility.
+   - Gather consented real proof.
+   - Test the managed Protect packages.
+3. **Days 61–90, platform.**
+   - Pilot historical monitoring (B9) and repeatable AI intelligence (B7).
+   - Pilot combined owner/company reports (B8).
+   - Pilot the private dashboard and enterprise security.
+   - Start approved referral outreach.
+
+**Priority order:**
+1. Free audit
+2. Build
+3. Repair
+4. Protect
+5. Private Client
+6. Enterprise
+7. Platform / API
+
+## Approval and dependency register
+
+| Owner | Decisions |
+|---|---|
+| Cody | Prices and scope; audience pages (`/enterprise`, `/private-client`); future subscriptions; checkout billing period; booking URL; GA4 ID; proof assets |
+| Branden / backend | Report schema and sample (B1); provider coverage; business subjects; combined audits; AI and Business Profile checks; confirmation event; delivery |
+| Counsel | Privacy; minors (the "Under 18" option); outreach; retention; professional verticals; legal pages; consent approach |
+| Design | Final vector artwork sign-off; trademark clearance |
+| Builder (this repo) | Preserve the original brief; produce staging QA evidence; flag missing assets; publish no unvalidated capability |

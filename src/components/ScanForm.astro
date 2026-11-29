@@ -7,7 +7,7 @@
  */
 import '../styles/scan.css';
 import Icon from './Icon.astro';
-import { SITE } from '../config/site';
+import { SITE, DECISIONS } from '../config/site';
 
 interface Props {
   mode?: 'dialog' | 'inline';
@@ -19,7 +19,7 @@ const { mode = 'dialog', variant = 'default', path = '' } = Astro.props;
 const COPY = {
   default: {
     title: 'Start your free audit.',
-    line: 'We check public results and verify matches before showing findings. Your report is private.',
+    line: 'Discover your actual search results, articles, reviews, reputation risks and opportunities to strengthen your online presence. Your report is private.',
   },
   presence: {
     title: 'Start your free presence audit.',
@@ -47,13 +47,16 @@ const showHead = mode === 'dialog';
 
       <fieldset class="scan-part" data-part="1">
         <legend class="sr-only">Who is this audit for?</legend>
-        <div class="field">
-          <span class="label" id="scanPathLabel">This audit is for</span>
-          <div class="path-choice" role="radiogroup" aria-labelledby="scanPathLabel">
-            <label><input type="radio" name="audit_path" value="personal" id="scanPathPersonal" checked={path === 'personal'} /><span>Me <small>personal</small></span></label>
-            <label><input type="radio" name="audit_path" value="business" id="scanPathBusiness" checked={path === 'business'} /><span>My business <small>business</small></span></label>
+        {/* Personal / business selection: off until the backend contract is approved (DECISIONS.auditPathSelector). */}
+        {DECISIONS.auditPathSelector && (
+          <div class="field">
+            <span class="label" id="scanPathLabel">This audit is for</span>
+            <div class="path-choice" role="radiogroup" aria-labelledby="scanPathLabel">
+              <label><input type="radio" name="audit_path" value="personal" id="scanPathPersonal" checked={path === 'personal'} /><span>Me <small>personal</small></span></label>
+              <label><input type="radio" name="audit_path" value="business" id="scanPathBusiness" checked={path === 'business'} /><span>My business <small>business</small></span></label>
+            </div>
           </div>
-        </div>
+        )}
         <div class="field">
           <label for="scanSubject">Name or business</label>
           <input id="scanSubject" name="subject" autocomplete="name" required maxlength="120" placeholder="Your name or business" />

@@ -47,6 +47,10 @@
     // Hashed email for Google Ads Enhanced Conversions (already disclosed in Privacy).
     enhancedConversions: true,
 
+    // Needs Branden: add an "Audit path: Personal|Business" line to the existing
+    // notes field. Off: the final handoff says not to change the payload
+    // unilaterally, so the intake matches the live site exactly until approved.
+    notePathInIntake: false,
     // Needs Branden: send UTMs / gclid / landing page with the intake. Off until
     // the API confirms it accepts the extra field. Attribution is still stored
     // first-party in localStorage either way.

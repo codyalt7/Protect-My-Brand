@@ -4,9 +4,12 @@ The marketing site and free-audit front end for **Protect My Brand LLC** ([prote
 
 > Protect My Brand: your name, fixed and built in Google and AI search.
 
-Built to two documents:
-- the original build brief in [`docs/build-brief.md`](docs/build-brief.md);
-- the **master brief** rebrand addendum in [`docs/master-brief.md`](docs/master-brief.md) (original `.docx` alongside). It covers the wordmark, palette, hero, Free Digital Presence & Reputation Audit, personal and business paths, and audience pages. Where the two conflict, the master brief controls; the technical and legal safeguards stay the same.
+Built to these documents, in this order of authority (newer wins where wording conflicts; technical and legal safeguards always stay):
+1. [`docs/build-brief.md`](docs/build-brief.md): the original 13-section build brief, which stays mandatory for exact technical details.
+2. [`docs/final-handoff.md`](docs/final-handoff.md): the brand and website handoff. It contains the master brief (§01–07) plus the evidence-first audit spec (§08–10). `.docx` alongside.
+3. [`docs/competitive-strategy-update.md`](docs/competitive-strategy-update.md): the competitive intelligence and product strategy update. It is internal and supplements the handoff. `.docx` alongside.
+
+**What to build next, and what needs approval or infrastructure:** [`docs/roadmap.md`](docs/roadmap.md). It has three tracks: website now, backend, and future products. Each item is flagged `INFRA`, `API`, `PRICING`, `OPS`, `LEGAL`, or `BRANDEN`.
 
 More docs:
 - [`docs/brand/README.md`](docs/brand/README.md): brand kit and logo rules.
@@ -47,7 +50,9 @@ All in `src/config/site.ts` (`DECISIONS`) or `public/js/config.js`:
 
 - `showPrices`: publish the starting prices from brief §12. Default **off**; the master brief says pricing is still unapproved.
 - `showCrisisSetup`: show the $10k–$30k Crisis setup range. Default **off** until confirmed.
-- `publishCompare`: put `/compare` live (footer link, sitemap, indexable). Default **off** until competitor prices and scope are re-verified.
+- `publishCompare`: put `/compare` live (footer link, sitemap, indexable). Default **off**. The build fails if it is switched on while any cell in `src/data/compare.ts` is unverified, pending, or older than 45 days.
+- `auditPathSelector`: show the personal/business choice in the hero and form. Default **off** until Branden approves the backend contract. Launch is the existing single-subject scan with a rebranded UI.
+- `notePathInIntake` (in `public/js/config.js`): add an "Audit path:" line to the notes field. Default **off**, so the payload is identical to the live site's.
 - `bookingUrl`, `phone`, `sameAs`: empty until supplied. "Book a call" falls back to email.
 - `ga4Id`: GA4 measurement ID. Empty means GA4 is off.
 - `sendAttribution`: send stored UTMs and gclid with the intake. Off until Branden confirms the API accepts the field.
@@ -64,7 +69,7 @@ Ported from the live `config.js?v=36` and `app.js?v=live-42` (brief §13).
 
 **What changed on purpose:**
 
-- **Audit path.** The form asks whether the audit is for a person or a business. The answer goes in the existing notes field as the first line, `Audit path: Personal` or `Audit path: Business`. No new API field is added. Branden should confirm the backend uses it.
+- **Audit path.** A personal/business selector is built but switched off (`auditPathSelector`, `notePathInIntake`). With both off, which is the launch default, the payload, notes field included, is exactly what the live site sends.
 
 - **Conversions.** The Google Ads conversion (`AW-16453829164/OSawCO70iYIdEKyE5qU9`) and the ChatGPT `lead_created` event fire **only when the scan is accepted**, meaning a `scan_session_token` and `request_id` came back. They never fire when the API only queued a confirmation email. The live site fired on any HTTP 200. Both events use `submission_id` as the transaction or event id.
 - **No fake progress.** The thank-you page has no countdown and never claims the report was sent.

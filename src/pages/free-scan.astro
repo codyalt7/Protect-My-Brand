@@ -1,13 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
 import ScanForm from '../components/ScanForm.astro';
-import Icon from '../components/Icon.astro';
+import Limits from '../components/Limits.astro';
 import { SITE, mailto } from '../config/site';
 import { breadcrumbSchema } from '../lib/schema';
+
+/*
+  Evidence-first audit page (Final Handoff §08–09, Competitive Strategy Update §03–04).
+  Claims stay within what the existing scanner does: real searches, verified
+  matches, a recommended next step. Report sections that depend on backend
+  expansion (AI captures, Business Profile checks, owner/company reports,
+  scoring) are NOT described here. BRANDEN: confirm this copy against a
+  consented staging report before launch.
+*/
+const routes = [
+  { found: 'Verified harmful results', next: 'Repair', why: 'We check whether correction or removal applies, or whether accurate pages should push it down.', href: '/services/reputation-repair' },
+  { found: 'Clean and strong presence', next: 'No action needed', why: 'Protect is optional if you want us to keep watching.', href: '/services/reputation-monitoring' },
+  { found: 'Clean but thin presence', next: 'Build', why: 'Establish accurate profiles and pages so the right results show up.', href: '/services/build-visibility' },
+  { found: 'An active, urgent issue', next: 'Crisis', why: 'A person assesses it with you first.', href: '/services/crisis-response' },
+  { found: 'Identity we cannot confirm', next: 'Clarify first', why: 'We ask before attributing anything to you.', href: '' },
+];
 ---
 <Base
   title="Free Digital Presence & Reputation Audit | Protect My Brand"
-  description="Start your free audit. We check public results for your name or business, verify what belongs to you, and email a private report. No sales call required."
+  description="Discover your actual search results, articles, reviews, reputation risks and opportunities. Verified findings in a private report. No sales call required."
   path="/free-scan"
   pageType="free-scan"
   scanDialog={false}
@@ -20,19 +36,50 @@ import { breadcrumbSchema } from '../lib/schema';
         <p class="eyebrow">{SITE.audit}</p>
         <h1 data-copy-title data-title-default="Start your free audit." data-title-presence="Start your free presence audit.">Start your free audit.</h1>
         <p class="lede" data-copy-line
-          data-line-default="We check public results and verify matches before showing findings. Your report is private."
-          data-line-presence="We check what appears for your name or business, what is missing, and a recommended next step. Your report is private.">We check public results and verify matches before showing findings. Your report is private.</p>
+          data-line-default={SITE.auditDescription}
+          data-line-presence="We check what appears for your name or business, what is missing, and a recommended next step.">{SITE.auditDescription}</p>
         <ul class="check-list mt-32">
-          <li><b>Private.</b> <span>The report goes only to the email you give us.</span></li>
-          <li><b>About 20 minutes.</b> <span>That is what the report is aimed at. You can close the page while it runs.</span></li>
-          <li><b>Personal or business.</b> <span>Choose the audit path that fits. Same private report, same promise.</span></li>
-          <li><b>Honest.</b> <span>If there is nothing to fix, we say so. No card. No phone number.</span></li>
+          <li><b>Real search results.</b> <span>The actual pages that appear for your name or business, with links.</span></li>
+          <li><b>Verified findings.</b> <span>We check which results are really about you. Same-name matches are kept separate.</span></li>
+          <li><b>A clear path forward.</b> <span>A recommended next step for what we found. Any quote comes after the findings, never before.</span></li>
         </ul>
+        <p class="mt-24 small muted">Private: the report goes only to the email you give us, and it is aimed at about 20 minutes. Auditing yourself and your business? Run a separate audit for each.</p>
         <p class="hero-contact">Questions first? <a href={mailto()}>{SITE.email}</a></p>
       </div>
       <div class="scan-card">
         <ScanForm mode="inline" />
       </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="routes">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="routes">Where your findings lead.</h2>
+        <p>Every recommendation explains the evidence behind it. More than one route can apply, and sometimes the answer is no work at all.</p>
+      </div>
+      <div class="table-wrap" role="region" aria-label="How findings map to next steps" tabindex="0">
+        <table class="compare-table route-table">
+          <thead><tr><th scope="col">What the audit finds</th><th scope="col">Recommended next step</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            {routes.map((r) => (
+              <tr>
+                <th scope="row">{r.found}</th>
+                <td>{r.href ? <a href={r.href}>{r.next}</a> : r.next}</td>
+                <td>{r.why}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Audit limits">
+    <div class="container reading">
+      <Limits title="What a clean audit means">
+        <p>If nothing negative turns up, the report says so and shows what was searched. A clean result means nothing was identified within the searches performed. It is not proof that nothing exists anywhere. Private, paywalled, or unindexed pages can be missed.</p>
+      </Limits>
     </div>
   </section>
 </Base>

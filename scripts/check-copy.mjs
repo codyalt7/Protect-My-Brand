@@ -106,6 +106,15 @@ const sitemap = existsSync(join(DIST, 'sitemap.xml')) ? readFileSync(join(DIST, 
 if (!sitemap) problems.push('sitemap.xml missing');
 if (/thank-you|404/.test(sitemap)) problems.push('sitemap lists thank-you or 404');
 if (!publishCompare && /\/compare/.test(sitemap)) problems.push('sitemap lists /compare before it is published');
+// AI checks, impersonation checks, scoring, combined audits, Private Client and
+// Enterprise are roadmap items (Competitive Strategy Update): never live pages.
+for (const route of ['enterprise.html', 'private-client.html', 'pricing.html']) {
+  if (existsSync(join(DIST, route))) problems.push(`${route} exists; it needs approved, validated scope first`);
+}
+const auditSelector = /auditPathSelector:\s*true/.test(site);
+const home = existsSync(join(DIST, 'index.html')) ? readFileSync(join(DIST, 'index.html'), 'utf8') : '';
+if (!auditSelector && /name="(quick_path|audit_path)"/.test(home)) problems.push('personal/business selector is visible before backend approval');
+if (/reputation score/i.test(visibleText(home))) problems.push('Home mentions a reputation score (not approved for launch)');
 const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : '';
 if (/Disallow:\s*\/thank-you/.test(robots)) problems.push('robots.txt blocks /thank-you; it must rely on noindex (master brief)');
 for (const required of ['robots.txt', 'llms.txt', 'og.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png']) {

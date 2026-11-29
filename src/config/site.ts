@@ -28,6 +28,10 @@ export const SITE = {
   /** Lead magnet and CTA (master brief §01). */
   audit: 'Free Digital Presence & Reputation Audit',
   cta: 'Get My Free Audit',
+  /** Audit support line (Final Handoff §08, Competitive Strategy Update §02). Backed by the existing scanner's real searches and verification. */
+  auditSupport: 'Real search results. Verified findings. A clear path forward.',
+  /** Customer-facing audit description (Final Handoff §08). */
+  auditDescription: 'Discover your actual search results, articles, reviews, reputation risks and opportunities to strengthen your online presence.',
   /** Positioning line (master brief §03/§04). */
   positioning: 'We help individuals and businesses build, repair and protect their reputations across Google and AI search.',
   copyrightYear: 2026,
@@ -52,6 +56,12 @@ export const DECISIONS = {
   publishCompare: false,
   /** "Cancel anytime" is on the live pricing page. Keep only while billing works that way. */
   cancelAnytime: true,
+  /**
+   * Personal / business / both selection in the audit UI. Off until Branden
+   * approves the backend contract (Competitive Strategy Update §04). Launch is
+   * the existing single-subject scan with a rebranded UI.
+   */
+  auditPathSelector: false,
   /** Booking URL (Calendly, SavvyCal...). Empty = mailto fallback per the brief. */
   bookingUrl: '',
   /** Published phone number. Empty = email only (brief default). */
@@ -77,7 +87,7 @@ export const SUGGESTED_PRICES = {
     { name: 'Repair Private', price: 'From $7,500/mo', setup: 'Quoted in writing' },
   ],
   protect: [
-    { name: 'Protect', price: '$497/mo', setup: 'One name or brand' },
+    { name: 'Protect Managed', price: '$497/mo', setup: 'One name or brand' },
     { name: 'Protect Plus', price: '$997/mo', setup: 'More terms and reviews' },
     { name: 'Protect Executive', price: '$1,497/mo', setup: 'Named monthly scorecard' },
   ],

@@ -238,6 +238,7 @@ ul, ol { margin: 0; padding: 0; }
 
 /* One-field audit */
 .audit-box { margin-top: 32px; max-width: 560px; }
+.audit-support { margin: -8px 0 14px; color: var(--slate); font-size: 14px; font-weight: 520; }
 .audit-title { margin-bottom: 14px; color: var(--navy); font-size: 15px; font-weight: 650; letter-spacing: -0.005em; }
 .quick-scan { max-width: 560px; }
 .quick-path { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; border: 0; }
@@ -283,6 +284,8 @@ ul, ol { margin: 0; padding: 0; }
 .tag--blue { border-color: var(--blue-line); background: var(--blue-soft); color: #0757c4; }
 .tag--ok { border-color: #c8e6d5; background: var(--ok-soft); color: var(--ok); }
 .tag--warn { border-color: #f0dcae; background: var(--warn-soft); color: var(--warn); }
+.sample-counts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--slate); }
+.sample-counts b { color: var(--navy); font-weight: 650; font-variant-numeric: tabular-nums; }
 .sample-list { list-style: none; }
 .sample-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 15px 20px; border-bottom: 1px solid var(--line); align-items: center; }
 .sample-row:last-child { border-bottom: 0; }
@@ -416,6 +419,14 @@ ul, ol { margin: 0; padding: 0; }
 .compare-table tr:last-child th, .compare-table tr:last-child td { border-bottom: 0; }
 .compare-table .us { background: #fbfcfe; }
 sup { font-size: 12px; line-height: 0; }
+.route-table { min-width: 0; }
+.route-table td a { font-weight: 580; }
+@media (max-width: 640px) {
+  .route-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .route-table tr { display: grid; gap: 4px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .route-table tr:last-child { border-bottom: 0; }
+  .route-table th, .route-table td { display: block; padding: 0; border: 0; }
+}
 .footnotes { margin-top: 18px; display: grid; gap: 6px; color: var(--slate); font-size: 13.5px; }
 .footnotes a { color: var(--slate); }
 

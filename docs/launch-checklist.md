@@ -23,6 +23,21 @@ This file tracks two things:
 - ✅ **robots.txt** no longer blocks `/thank-you`. It relies on noindex, as the master brief asks.
 - ✅ **Advertising tools never receive audit findings.** Conversions carry only the submission ID and, with Enhanced Conversions, a hashed email.
 
+## Final Handoff §08–10 and Competitive Strategy Update: status
+
+- ✅ **Evidence-first audit copy.**
+  - The audit support line and the customer audit description are in place.
+  - The sample report is evidence-first: counts, positive, neutral and negative findings, "not you", "none found within checked scope", and routing with reasons.
+  - All five routing rules, including "unresolved identity → clarify first", are on `/free-scan`, with the clean-audit limits.
+- ✅ **Audience pages.** They describe only what the current audit covers. AI, impersonation, and privacy checks are not claimed for the audit.
+- ✅ **Personal/business selector built but off**, as are the intake notes line. The payload is identical to the live site's, which tests verify.
+- ✅ **`/lp/contractors`** added for the outbound Build segment. No outreach is sent.
+- ✅ **`/compare` rebuilt** as a sourced deliverables benchmark with a build-time publish gate. "Unknown" is never shown as absent, and there are no superiority claims.
+- ✅ **No roadmap items on the site.** `/enterprise`, `/private-client`, scores, AI or combined audits, and software tiers are not built; `check:copy` enforces it.
+- ⏳ **Branden:** a consented staging report to confirm the audit copy (links, positions, positive and neutral findings). Then clear the pending cells in `src/data/compare.ts`.
+- ⏳ **Cody:** re-verify Reputation Pros and Reputation X on their live pages, update the cells and dates, then switch on `publishCompare`.
+- ⏳ **Everything else** (backend, pricing, Private Client, Enterprise, outreach): see [`roadmap.md`](roadmap.md).
+
 ## Master brief launch gates (need people)
 
 | Gate | Owner |

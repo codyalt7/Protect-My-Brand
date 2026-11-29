@@ -2,6 +2,8 @@
 
 Prepared 29 November 2026 from two research passes (full reports with sources in [`research/competitors.md`](research/competitors.md) and [`research/segments-and-policy.md`](research/segments-and-policy.md)) and the build brief ([`build-brief.md`](build-brief.md)).
 
+> **Superseded in part (Competitive Strategy Update, 28 Nov 2026).** Product priorities, internal pricing proposals, and the backend and future-product plan now live in [`roadmap.md`](roadmap.md). The "where PMB wins" points below are **hypotheses**. Competitor capabilities were reviewed from public descriptions, not hands-on tests; absence of evidence is not evidence of absence. Do not publish any comparison until it has been validated with authorized test subjects and sourced cell by cell.
+>
 > **Terminology update (master brief).** The lead magnet is now the **Free Digital Presence & Reputation Audit** and the brand is **ProtectMyBrand, Reputation Intelligence**. Read "scan" below as the audit; the scanner is still the engine behind it.
 >
 > **How to read this.** Everything here is a recommendation for Cody and Branden. None of it is on the public site unless it is also a fact in the brief. Research came from search-indexed copies of competitor and Google pages, not live renders (this environment could not open those sites), so re-check any figure in a browser before you quote it publicly.
