@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "report_id": "SAMPLE-P-1042",
+  "subject": { "name": "Jordan Avery", "audit_type": "personal", "location": "Tampa, FL", "profiles": ["@jordanavery"], "website": "brightwell.example.com" },
+  "recipient": { "first_name": "Jordan", "email": "jordan@example.com" },
+  "concern": "Bad reviews worry me most.",
+  "search": {
+    "started_at": "2026-11-28T19:40:00Z",
+    "completed_at": "2026-11-28T19:58:00Z",
+    "searches_run": 24,
+    "engine": "Google",
+    "locale": "en-US",
+    "geo": "Tampa, FL",
+    "device": "desktop",
+    "queries": ["\"Jordan Avery\"", "Jordan Avery Tampa", "Jordan Avery reviews", "Jordan Avery complaints", "Jordan Avery lawsuit"],
+    "sources_checked": ["Google web results", "Google AI Overview", "Review and complaint sites", "Court opinion sites", "Forums", "Social profiles"]
+  },
+  "results": [
+    { "id": "r1", "query": "\"Jordan Avery\"", "position": 1, "result_type": "social", "title": "Jordan Avery (@jordanavery)", "url": "https://social.example.com/jordanavery", "publisher": "Social profile", "captured_at": "2026-11-28T19:44:00Z", "category": "profiles_social", "match": "confirmed", "classification": "positive", "owned": true },
+    { "id": "r2", "query": "\"Jordan Avery\"", "position": null, "result_type": "ai_overview", "title": "AI Overview: “Jordan Avery is a Tampa founder of Brightwell Studio…”", "url": "https://www.google.com/search?q=%22Jordan+Avery%22", "publisher": "Google AI Overview", "captured_at": "2026-11-28T19:44:00Z", "category": "ai", "match": "confirmed", "classification": "neutral" },
+    { "id": "r3", "query": "\"Jordan Avery\"", "position": 2, "result_type": "web", "title": "Avery v. Gulfline Supply Co. (Fla. Dist. Ct. App. 2025)", "url": "https://courts.example.org/opinions/2025/avery-v-gulfline", "publisher": "Court opinion archive", "published_at": "2025-04-14", "captured_at": "2026-11-28T19:44:00Z", "category": "legal", "match": "confirmed", "classification": "negative" },
+    { "id": "r4", "query": "\"Jordan Avery\"", "position": 3, "result_type": "web", "title": "About Jordan Avery | Brightwell Studio", "url": "https://brightwell.example.com/about", "publisher": "Brightwell Studio", "captured_at": "2026-11-28T19:44:00Z", "category": "official", "match": "confirmed", "classification": "positive", "owned": true },
+    { "id": "r5", "query": "\"Jordan Avery\"", "position": 4, "result_type": "news", "title": "Chef Jordan Avery opens a second Portland kitchen", "url": "https://news.example.net/food/jordan-avery-portland", "publisher": "Portland food news", "published_at": "2026-02-03", "captured_at": "2026-11-28T19:44:00Z", "category": "news", "match": "not_you" },
+    { "id": "r6", "query": "\"Jordan Avery\"", "position": 5, "result_type": "social", "title": "Jordan Avery: Founder, Brightwell Studio", "url": "https://profiles.example.com/in/jordanavery", "publisher": "Professional profile", "captured_at": "2026-11-28T19:44:00Z", "category": "profiles_social", "match": "confirmed", "classification": "positive", "owned": true },
+    { "id": "r7", "query": "Jordan Avery reviews", "position": 2, "result_type": "web", "title": "Anyone worked with Jordan Avery / Brightwell?", "url": "https://forum.example.com/t/brightwell-jordan-avery", "publisher": "Small-business forum", "published_at": "2024-09-02", "captured_at": "2026-11-28T19:49:00Z", "category": "forums", "match": "confirmed", "classification": "negative" },
+    { "id": "r8", "query": "Jordan Avery reviews", "position": 4, "result_type": "review", "title": "Brightwell Studio reviews (4.6, 38 reviews)", "url": "https://reviews.example.com/biz/brightwell-studio", "publisher": "Review site", "captured_at": "2026-11-28T19:49:00Z", "category": "reviews_complaints", "match": "confirmed", "classification": "positive" },
+    { "id": "r9", "query": "Jordan Avery complaints", "position": 1, "result_type": "web", "title": "Anyone worked with Jordan Avery / Brightwell?", "url": "https://forum.example.com/t/brightwell-jordan-avery", "publisher": "Small-business forum", "published_at": "2024-09-02", "captured_at": "2026-11-28T19:51:00Z", "category": "forums", "match": "confirmed", "classification": "negative" },
+    { "id": "r10", "query": "Jordan Avery complaints", "position": 3, "result_type": "review", "title": "Complaint: J. Avery Contracting (Columbus, OH)", "url": "https://complaints.example.org/ohio/j-avery-contracting", "publisher": "Complaint board", "published_at": "2023-06-11", "captured_at": "2026-11-28T19:51:00Z", "category": "reviews_complaints", "match": "not_you" },
+    { "id": "r11", "query": "Jordan Avery lawsuit", "position": 1, "result_type": "web", "title": "Avery v. Gulfline Supply Co. (Fla. Dist. Ct. App. 2025)", "url": "https://courts.example.org/opinions/2025/avery-v-gulfline", "publisher": "Court opinion archive", "published_at": "2025-04-14", "captured_at": "2026-11-28T19:53:00Z", "category": "legal", "match": "confirmed", "classification": "negative" },
+    { "id": "r12", "query": "Jordan Avery lawsuit", "position": 4, "result_type": "news", "title": "Appeals court sides with Tampa studio in supplier dispute", "url": "https://bizjournal.example.com/2025/04/appeals-court-studio-supplier", "publisher": "Bay Area Business Journal", "published_at": "2025-04-16", "captured_at": "2026-11-28T19:53:00Z", "category": "news", "match": "confirmed", "classification": "neutral" },
+    { "id": "r13", "query": "Jordan Avery Tampa", "position": 2, "result_type": "web", "title": "Building a studio people trust: Jordan Avery", "url": "https://podcast.example.com/episodes/jordan-avery", "publisher": "Founders podcast", "published_at": "2026-05-20", "captured_at": "2026-11-28T19:47:00Z", "category": "news", "match": "confirmed", "classification": "positive" },
+    { "id": "r14", "query": "Jordan Avery Tampa", "position": 6, "result_type": "web", "title": "Jordan Avery, age 40s, Tampa FL: phone and address", "url": "https://people-search.example.net/jordan-avery-tampa", "publisher": "People-search site", "captured_at": "2026-11-28T19:47:00Z", "category": "other", "match": "unresolved", "snippet_only": true }
+  ],
+  "snapshot": {
+    "query": "\"Jordan Avery\"",
+    "rows": ["r1", "r2", "r3", "r4", "r5", "r6"],
+    "note": "Your own pages hold three of the top five spots. Add “lawsuit” to your name and the court opinion moves to first."
+  },
+  "summary": {
+    "headline": "A 2025 court opinion and a 2024 forum thread sit on page one for searches about you.",
+    "text": "We counted 14 results across 5 searches of your name. Your own pages lead: your social profile, Brightwell Studio and your professional profile hold three of the top five spots. A court opinion about a supplier dispute ranks second for your name, and a forum thread alleging late deliveries tops searches for complaints. The appeal was decided in your studio's favor, which neither the opinion's ranking nor Google's AI answer makes clear."
+  },
+  "findings": [
+    {
+      "id": "f2", "severity": "medium", "label": "Forum · Reviews and complaints searches",
+      "title": "A forum thread alleges late deliveries by your studio",
+      "summary": "A September 2024 thread asks about working with you. Two posters say deliveries arrived weeks late. It ranks second for “Jordan Avery reviews” and first for “Jordan Avery complaints”.",
+      "allegation": true,
+      "evidence": ["r7", "r9"],
+      "impact": "People checking reviews read the allegation before they see your 4.6 rating.",
+      "context": "No reply from you or the studio appears in the thread. Your verified review profile shows 38 reviews averaging 4.6.",
+      "recommended_action": "Check the posts against the forum's rules for a removal request; if they do not qualify, post one factual reply and strengthen review pages that rank for the same searches.",
+      "route": "repair"
+    },
+    {
+      "id": "f1", "severity": "high", "label": "Court record · Top web result",
+      "title": "A 2025 appeals opinion naming you ranks second for your name",
+      "summary": "A published Florida appeals opinion (Avery v. Gulfline Supply Co., April 14, 2025) describes a contract dispute between Brightwell Studio and a former supplier. It ranks second for your name in quotes and first for “Jordan Avery lawsuit”.",
+      "evidence": ["r3", "r11"],
+      "impact": "Clients and partners who search your name see a lawsuit before your work.",
+      "context": "The appeals court ruled for Brightwell Studio. A local business journal reported the outcome (finding sources below). The opinion does not find wrongdoing by you.",
+      "recommended_action": "Publish an accurate account of the outcome and build strong pages that compete for your name. Court opinions are public records and are not removed.",
+      "route": "repair"
+    },
+    {
+      "id": "f3", "severity": "low", "label": "AI answer · Google AI Overview",
+      "title": "Google's AI answer mentions the lawsuit but not its outcome",
+      "summary": "For your name in quotes, Google's AI Overview describes you as a Tampa founder and mentions “a 2025 legal dispute with a supplier”. It does not say the appeal was decided in your studio's favor.",
+      "evidence": ["r2", "r12"],
+      "impact": "A reader can come away thinking the dispute went against you.",
+      "recommended_action": "Make the outcome easy to cite: a clear statement on your site and profiles, linked to the journal's report.",
+      "route": "repair"
+    }
+  ],
+  "working": [
+    { "title": "Your own pages lead your name", "text": "Your social profile, Brightwell Studio and your professional profile hold three of the top five spots.", "result_ids": ["r1", "r4", "r6"] },
+    { "title": "Strong reviews", "text": "Brightwell Studio's review profile shows 38 reviews averaging 4.6.", "result_ids": ["r8"] },
+    { "title": "Recent press", "text": "A May 2026 founders podcast episode ranks second for your name and city.", "result_ids": ["r13"] }
+  ],
+  "identity": {
+    "not_you": [
+      { "label": "A chef in Portland with the same name", "result_ids": ["r5"] },
+      { "label": "A complaint about J. Avery Contracting in Columbus, Ohio", "result_ids": ["r10"] }
+    ],
+    "unresolved": [
+      { "label": "A people-search listing we could not confirm either way", "result_ids": ["r14"] }
+    ]
+  },
+  "presence": [
+    { "asset": "Business website", "status": "found", "url": "https://brightwell.example.com/about", "note": "Ranks third for your name." },
+    { "asset": "Professional profile", "status": "found", "url": "https://profiles.example.com/in/jordanavery" },
+    { "asset": "Personal website", "status": "missing", "note": "No site of your own for your name." },
+    { "asset": "Press and interviews", "status": "found", "url": "https://podcast.example.com/episodes/jordan-avery", "note": "One recent episode." }
+  ],
+  "ai_answers": [
+    {
+      "assistant": "Google AI Overview", "prompt": "\"Jordan Avery\"", "captured_at": "2026-11-28T19:44:00Z",
+      "answer_excerpt": "Jordan Avery is a Tampa-based founder of Brightwell Studio, a design and fabrication studio. Public records show a 2025 legal dispute with a supplier.",
+      "citations": ["https://brightwell.example.com/about", "https://courts.example.org/opinions/2025/avery-v-gulfline"],
+      "assessment": "mixed",
+      "note": "Accurate about your role; leaves out that the appeal was decided in your studio's favor."
+    }
+  ],
+  "coverage": [
+    { "category": "news", "status": "found", "note": "Two articles: one about the case outcome, one podcast episode." },
+    { "category": "official", "status": "found" },
+    { "category": "profiles_social", "status": "found" },
+    { "category": "reviews_complaints", "status": "found", "note": "Positive review profile. The only complaint found is about someone else." },
+    { "category": "legal", "status": "found", "note": "One appeals opinion. No arrest or criminal records found." },
+    { "category": "forums", "status": "found" },
+    { "category": "explicit", "status": "none_found" },
+    { "category": "ai", "status": "found", "note": "Google AI Overview only." }
+  ],
+  "not_checked": ["County court dockets that require a login", "Data-breach exposure", "Image search"],
+  "plan": {
+    "routes": [
+      { "route": "repair", "reason": "Two verified negative results sit on page one for searches about you, and the AI answer leaves out the outcome.", "finding_ids": ["f1", "f2", "f3"] },
+      { "route": "protect", "reason": "Watch your name, Brightwell Studio and the case name, so a new post or article is caught the day it appears." }
+    ],
+    "steps": [
+      { "when": "Week 1", "title": "Confirm the plan", "text": "Agree the searches, pages and goals in writing." },
+      { "when": "Weeks 2–4", "title": "Correct the record", "text": "Publish the case outcome and request review of the forum posts." },
+      { "when": "Months 2–3", "title": "Build what ranks", "text": "Profiles, press and pages built to compete for your name." },
+      { "when": "Ongoing", "title": "Watch and report", "text": "Monthly report with links and positions." }
+    ],
+    "owner_business_candidate": true
+  },
+  "engagement": { "plan_name": "Repair Core", "price": "$2,500/mo", "note": "No setup fee. Billed monthly; cancel anytime." },
+  "score": { "value": 58, "label": "Example only", "methodology_approved": false }
+}

@@ -70,6 +70,7 @@ The order follows Strategy Update §09: first preserve and restyle the working r
 
 | # | Work | Flags | Notes |
 |---|---|---|---|
+| B0 | **Report kit built** (`report-kit/`): JSON schema for the 10-section contract, branded PDF report, report and confirmation emails, renderer with validation. Counts are computed from evidence; the score stays hidden until approved. Branden maps the scanner output to `schema/audit-report.schema.json`. | `BRANDEN` | ✅ Built 29 Nov 2026 with fictional samples. Needs: the mailing address, the sending provider, and a staging run on real output. |
 | B1 | **Inventory the current report.** Get a consented staging example and map every field against the 10-section report contract: executive summary, Google search, media analysis, identity verification, digital presence, Business Profile, AI, owner/company, action plan, engagement. | `BRANDEN` | Gate for everything below. The website copy about links, positions, and positive or neutral findings waits on this. |
 | B2 | Add the evidence fields to every finding where missing: title, URL, publisher, query and observed rank, publish date, capture time, match status, classification, factual summary, impact, and recommended action. Say "No negative results identified within the searches performed" when that is true. Distinguish *not found*, *not checked*, and *confirmed absent*. | `BRANDEN` `INFRA` | Never invent ranks, dates, counts, or articles. Keep allegations separate from established facts. |
 | B3 | Add positive and neutral results if the report only shows negatives, with counts that reconcile with the evidence | `BRANDEN` | Positive and neutral findings matter as much as negative ones |
@@ -115,7 +116,7 @@ The ladder, with its release gates, is in [`src/data/pricing.ts`](../src/data/pr
 |---|---|---|---|---|
 | Repair Core / Plus / Intensive | $0 | $2,500 / $3,750 / $5,625 | Confirm labor, content costs, exclusions, realistic timelines | `PRICING` `OPS` |
 | Repair Private (by application: apply, consult call, written proposal) | One-time $7,500–$25,000 | Set by severity in the written proposal | Same | `PRICING` `OPS` |
-| Owner + Business (owner's name and business name: Repair + Protect) | None | $4,500 (vs $5,994 bought separately) | Same as Repair, for two subjects with separate findings | `PRICING` `OPS` |
+| Owner + Business (owner's name and business name: Repair + Protect) | From $4,500 one-time | Set by the severity of both cases, quoted after the audits | Same as Repair, for two subjects with separate findings | `PRICING` `OPS` |
 | Build Starter / Pro / Authority | $1,500 / $3,500 / $7,500 | $497 / $997 / $1,997 (year one: $7,464 / $15,464 / $31,464) | Confirm eligibility, deliverable quantities, setup capacity | `PRICING` `OPS` |
 | Protect Managed / Plus / Executive | If any, quoted after the audit (Branden to confirm) | $497 / $997 / $1,497 | Confirm frequency, sources, SLA, escalation | `PRICING` `OPS` |
 | Protect Digital / Personal / Business (future software) | TBD | $49 / $99 / $199 | Software built and cost-validated | `INFRA` `API` `PRICING` |

@@ -1,0 +1,7 @@
+{
+  "recipient": { "first_name": "Jordan", "email": "jordan@example.com" },
+  "subject_name": "Jordan Avery",
+  "audit_type": "personal",
+  "confirm_url": "https://www.protectmybrand.com/confirm?token=SAMPLE",
+  "expires_at": "2026-11-29T19:40:00Z"
+}

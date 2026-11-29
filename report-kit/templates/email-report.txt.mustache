@@ -1,0 +1,36 @@
+{{greeting}}
+
+Your private audit for {{meta.subject_name}} is ready.
+{{meta.searches_run}} searches on {{meta.engine}}, completed {{meta.completed_label}}.
+
+{{summary.headline}}
+{{summary.text}}
+
+{{#counts}}{{label}}: {{n}}
+{{/counts}}
+{{#clean}}
+No negative results identified within the searches performed.
+{{/clean}}
+{{#has_top}}
+TOP FINDINGS
+{{#top}}
+- [{{severity_label}}] {{title}}
+{{#impact}}  {{impact}}
+{{/impact}}{{#first_source.url}}  Source: {{first_source.url}}
+{{/first_source.url}}{{/top}}
+{{/has_top}}
+RECOMMENDED NEXT STEP
+{{#plan.routes}}- {{route_label}}: {{reason}}
+{{/plan.routes}}
+{{#report_url}}Open your private report: {{report_url}}{{#report_expires}} (expires {{report_expires}}){{/report_expires}}
+{{/report_url}}{{^report_url}}Your full report is attached as a PDF, with every source linked and dated.
+{{/report_url}}
+Questions about anything in it? Reply to this email and a person on our team will walk you through it. If nothing needs work, we will say so.
+{{#booking_url}}Book a call: {{booking_url}}
+{{/booking_url}}{{#private_candidate}}Your case may suit Repair Private (by application, for high-profile and multi-name cases). Apply for a consult call: {{apply_url}}
+{{/private_candidate}}{{#owner_business_candidate}}Your own name and your business both show up here. Owner + Business covers both in one plan: {{pricing_url}}
+{{/owner_business_candidate}}
+--
+You are receiving this because a free audit was requested with this email address at {{brand.site_host}}{{#requested_label}} on {{requested_label}}{{/requested_label}}. This report is private; forward it only if you mean to share it.
+{{brand.company}} · {{address}} · {{brand.email}} · {{brand.privacy_url}}
+Report {{meta.report_id}}

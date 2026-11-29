@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.protectmybrand.com/schemas/audit-report-1.0.json",
+  "title": "ProtectMyBrand audit report",
+  "description": "Data the scanner backend hands to the report kit. Evidence first: every count on the report is computed from `results`, so counts always reconcile with the evidence. Nothing here may be invented: omit a field rather than guess it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "report_id", "subject", "recipient", "search", "results", "snapshot", "summary", "findings", "coverage", "plan"],
+  "$defs": {
+    "iso_datetime": { "type": "string", "format": "date-time" },
+    "iso_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "https_url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+    "result_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "route": { "enum": ["repair", "build", "protect", "crisis", "none", "clarify"] },
+    "category": {
+      "description": "Final Handoff §08 groups.",
+      "enum": ["news", "official", "profiles_social", "reviews_complaints", "legal", "forums", "explicit", "ai", "other"]
+    }
+  },
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "report_id": { "type": "string", "minLength": 4, "description": "Stable ID, e.g. the intake submission_id. Shown in the footer." },
+
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "audit_type"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "audit_type": { "enum": ["personal", "business"], "description": "Owner + Business runs as two separate reports until the backend supports combined audits (roadmap B8)." },
+        "location": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "profiles": { "type": "array", "items": { "type": "string" } },
+        "website": { "type": "string" }
+      }
+    },
+
+    "recipient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["email"],
+      "properties": {
+        "first_name": { "type": "string", "description": "Only for personal audits. Leave empty for a business name." },
+        "email": { "type": "string", "format": "email" }
+      }
+    },
+
+    "concern": { "type": "string", "description": "What the person told us worries them most, in their words (from the intake). Optional." },
+
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["completed_at", "searches_run", "queries", "sources_checked"],
+      "properties": {
+        "started_at": { "$ref": "#/$defs/iso_datetime" },
+        "completed_at": { "$ref": "#/$defs/iso_datetime" },
+        "searches_run": { "type": "integer", "minimum": 1 },
+        "engine": { "type": "string", "default": "Google" },
+        "locale": { "type": "string", "description": "e.g. en-US" },
+        "geo": { "type": "string", "description": "Search location, e.g. Miami, FL" },
+        "device": { "enum": ["desktop", "mobile", "unknown"] },
+        "queries": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "sources_checked": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+
+    "results": {
+      "description": "Every result counted in the audit, one entry per appearance (the same URL can appear under several queries). The report computes all counts from this list.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "query", "result_type", "title", "captured_at", "category", "match"],
+        "properties": {
+          "id": { "type": "string" },
+          "query": { "type": "string" },
+          "position": { "type": ["integer", "null"], "minimum": 1, "description": "Observed position. null when not measured; never estimate." },
+          "result_type": { "enum": ["web", "ai_overview", "news", "video", "image", "local", "review", "social", "other"] },
+          "title": { "type": "string" },
+          "url": { "$ref": "#/$defs/https_url" },
+          "publisher": { "type": "string" },
+          "published_at": { "$ref": "#/$defs/iso_date" },
+          "captured_at": { "$ref": "#/$defs/iso_datetime" },
+          "category": { "$ref": "#/$defs/category" },
+          "match": { "enum": ["confirmed", "not_you", "unresolved"], "description": "Identity match. Never infer identity from the name alone." },
+          "classification": { "enum": ["positive", "neutral", "negative"], "description": "Required when match is confirmed." },
+          "owned": { "type": "boolean", "description": "An asset the subject controls (their site or profile)." },
+          "snippet_only": { "type": "boolean", "description": "True when only the search snippet was read (the source was inaccessible)." }
+        },
+        "if": { "properties": { "match": { "const": "confirmed" } } },
+        "then": { "required": ["classification"] }
+      }
+    },
+
+    "snapshot": {
+      "description": "What people see: one primary query, results in observed order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query", "rows"],
+      "properties": {
+        "query": { "type": "string" },
+        "rows": { "$ref": "#/$defs/result_ids", "minItems": 1, "maxItems": 8 },
+        "note": { "type": "string" }
+      }
+    },
+
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["headline", "text"],
+      "properties": {
+        "headline": { "type": "string", "maxLength": 140, "description": "Factual, one sentence. No fear or urgency language (checked by the renderer)." },
+        "text": { "type": "string", "maxLength": 700 }
+      }
+    },
+
+    "findings": {
+      "description": "Detailed write-ups. The renderer orders them worst first. Empty is valid (clean audit).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "label", "title", "summary", "evidence", "recommended_action", "route"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "enum": ["high", "medium", "low", "info"] },
+          "label": { "type": "string", "description": "Short kind line, e.g. 'Court record · Top web result'." },
+          "title": { "type": "string" },
+          "summary": { "type": "string", "description": "Factual summary of what the source says. Quote rather than paraphrase allegations." },
+          "allegation": { "type": "boolean", "description": "True when the source reports an allegation rather than an established fact." },
+          "evidence": { "$ref": "#/$defs/result_ids", "minItems": 1 },
+          "screenshots": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["src", "caption"],
+              "properties": {
+                "src": { "type": "string", "pattern": "^(https://|data:image/)" },
+                "caption": { "type": "string" },
+                "alt": { "type": "string" }
+              }
+            }
+          },
+          "impact": { "type": "string", "description": "Why it matters, stated plainly." },
+          "context": { "type": "string", "description": "Outcome, correction or the other side (e.g. appeal won, case settled without admission)." },
+          "recommended_action": { "type": "string" },
+          "route": { "$ref": "#/$defs/route" }
+        }
+      }
+    },
+
+    "working": {
+      "description": "What is working: positive results worth keeping.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "text"],
+        "properties": { "title": { "type": "string" }, "text": { "type": "string" }, "result_ids": { "$ref": "#/$defs/result_ids" } }
+      }
+    },
+
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "not_you": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["label"], "properties": { "label": { "type": "string" }, "result_ids": { "$ref": "#/$defs/result_ids" } } } },
+        "unresolved": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["label"], "properties": { "label": { "type": "string" }, "result_ids": { "$ref": "#/$defs/result_ids" } } } }
+      }
+    },
+
+    "presence": {
+      "description": "Owned sites, profiles, directories and missing assets.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asset", "status"],
+        "properties": {
+          "asset": { "type": "string" },
+          "status": { "enum": ["found", "missing", "incomplete", "outdated", "inconsistent", "unknown"] },
+          "url": { "$ref": "#/$defs/https_url" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+
+    "business_profile": {
+      "description": "Business audits only. 'unclaimed' only if verified; never infer ownership from absence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["found", "missing", "unclaimed_verified", "incomplete", "duplicate", "unknown", "not_eligible", "not_checked"] },
+        "eligibility": { "enum": ["eligible", "not_eligible", "check_needed"] },
+        "url": { "$ref": "#/$defs/https_url" },
+        "rating": { "type": "number", "minimum": 0, "maximum": 5 },
+        "review_count": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string" }
+      }
+    },
+
+    "ai_answers": {
+      "description": "Captured AI answers (roadmap B7). Omit entirely when not captured.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["assistant", "prompt", "captured_at", "answer_excerpt", "assessment"],
+        "properties": {
+          "assistant": { "type": "string", "description": "e.g. Google AI Overview" },
+          "model": { "type": "string" },
+          "prompt": { "type": "string" },
+          "captured_at": { "$ref": "#/$defs/iso_datetime" },
+          "answer_excerpt": { "type": "string", "maxLength": 600 },
+          "citations": { "type": "array", "items": { "$ref": "#/$defs/https_url" } },
+          "assessment": { "enum": ["accurate", "outdated", "inaccurate", "unsupported", "mixed", "not_assessed"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+
+    "coverage": {
+      "description": "Status for every category checked or skipped. A clean result is not proof nothing exists.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "status"],
+        "properties": {
+          "category": { "$ref": "#/$defs/category" },
+          "status": { "enum": ["found", "none_found", "unverified", "not_applicable", "not_checked"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+
+    "not_checked": { "type": "array", "items": { "type": "string" }, "description": "Sources not checked or not completed, and why." },
+    "not_verified": { "type": "array", "items": { "type": "string" }, "description": "Mentions seen but not verified." },
+
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["routes"],
+      "properties": {
+        "routes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["route", "reason"],
+            "properties": {
+              "route": { "$ref": "#/$defs/route" },
+              "reason": { "type": "string" },
+              "finding_ids": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["when", "title", "text"],
+            "properties": { "when": { "type": "string" }, "title": { "type": "string" }, "text": { "type": "string" } }
+          }
+        },
+        "private_candidate": { "type": "boolean", "description": "High-profile or multi-name case: offer the Repair Private application." },
+        "owner_business_candidate": { "type": "boolean", "description": "Owner's name and business name both need work: offer Owner + Business." }
+      }
+    },
+
+    "engagement": {
+      "description": "Optional. Shown only after the findings. Plan names and prices must match /pricing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_name", "price"],
+      "properties": {
+        "plan_name": { "type": "string" },
+        "price": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+
+    "score": {
+      "description": "PMB Reputation Score. Optional and secondary. Rendered ONLY when methodology_approved is true (Final Handoff §09).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label", "methodology_approved"],
+      "properties": {
+        "value": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "label": { "type": "string" },
+        "methodology_approved": { "type": "boolean" }
+      }
+    }
+  }
+}

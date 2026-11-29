@@ -30,7 +30,7 @@ This file tracks two things:
 - **Ladder approved and published:**
   - Repair Core ($2,500/mo; raised from the proposed $2,250 so it matches the $2,500 Intro setup for page-one negatives), Plus and Intensive;
   - Repair Private, the top tier: a **one-time setup of $7,500–$25,000, then a monthly fee set by the severity of the case**, **by application and consult call** only. It never gets a checkout button. Its "Apply" button uses `DECISIONS.applyUrl`, then `bookingUrl`, then an email with the application questions filled in;
-  - Owner + Business: **$4,500/mo**, no setup fee. Repair + Protect for the owner's own name and the business name, with separate findings for each (it starts with two free audits). Bought separately that would be $5,994/mo;
+  - Owner + Business: **setup from $4,500, then a monthly fee set by the severity of both cases**. Repair + Protect for the owner's own name and the business name, with separate findings for each (it starts with two free audits);
   - Build Starter, Pro and Authority;
   - Protect Managed, Plus and Executive;
   - Crisis, as a custom proposal from $10,000 per project.
@@ -159,6 +159,7 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 
 | Item | Why |
 |---|---|
+| **Report kit** (`report-kit/`): map the scanner's output to `schema/audit-report.schema.json`, render with `render.mjs --strict`, attach the PDF to the report email, and send the confirmation email from the same templates. Set the real mailing address in `report-kit/config.json`. | The new report and emails follow the evidence-first spec and the new brand. The current report shows an unapproved 0–100 score and urgency copy. |
 | **Turnstile hostnames.** If this deploys as a new Vercel project, add its staging hostname in Cloudflare and in `public/js/config.js` (`stagingHost` list). | The widget only works on allow-listed hosts. `pmb-v2-staging.vercel.app` and both production hosts already work. |
 | **Confirm the intake still answers the same way** (`scan_session_token` + `request_id` on accept; `confirmation_required` or `verification_required` when email confirmation is needed). | Conversions now fire only on an accepted scan (see README). If the email-confirmation link starts the scan, the conversion for that path must fire server-side or from the page the link opens. Tell us where that link lands. |
 | **Attribution fields.** Will the API accept an `attribution` object (utm_*, gclid, gbraid, wbraid, landing path)? | Stored first-party today. Flip `sendAttribution: true` in `config.js` once the API accepts it. |
@@ -204,8 +205,8 @@ Checkout runs on **Commas** (formerly FanBasis), not on this site. The site neve
 
 - [ ] Create each approved plan in Commas with the **same price and billing interval** the site shows:
   - Repair Intro: $498 every 29 days, setup by severity (this is the existing product; keep it);
-  - all other ladder plans, Owner + Business ($4,500) included: billed monthly;
-  - except Repair Private and Crisis, which are invoiced from the written proposal.
+  - all other ladder plans: billed monthly;
+  - except Repair Private, Owner + Business and Crisis, which are invoiced from the written proposal or quote.
 - [ ] Add setup-fee products where the site lists them:
   - Build: $1,500, $3,500, $7,500;
   - Repair Intro: from $2,500 for negatives on page one.

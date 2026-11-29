@@ -1,6 +1,7 @@
 // Renders raster brand assets from the SVG logo set (run build-logo.py first):
 //   public/og.png (1200x630), public/apple-touch-icon.png (180x180),
-//   public/brand/pmb-mark-512.png, and PNGs used to build public/favicon.ico.
+//   public/brand/pmb-mark-512.png, public/brand/pmb-logo-email.png (email header),
+//   and PNGs used to build public/favicon.ico.
 // Run: node scripts/assets/render-images.cjs   (from the repo root)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -48,6 +49,11 @@ const tile = (size, pad, bg) => `<!doctype html><html><head><style>${base}body{w
     await page.setContent(tile(size, pad, bg), { waitUntil: 'load' });
     await page.screenshot({ path: path.isAbsolute(out) ? out : path.join(root, out), omitBackground: false });
   }
+
+  // Email logo: email clients (Gmail) do not show SVG. 3x of the 165x28 slot.
+  await page.setViewportSize({ width: 495, height: 84 });
+  await page.setContent(`<!doctype html><html><head><style>*{margin:0}body{width:495px;height:84px;background:#fff}img{display:block;width:495px;height:84px}</style></head><body><img src="${logo}" alt=""></body></html>`, { waitUntil: 'load' });
+  await page.screenshot({ path: path.join(root, 'public/brand/pmb-logo-email.png') });
   await browser.close();
 
   // Pack the favicon sizes into one .ico with Pillow.

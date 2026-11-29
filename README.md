@@ -15,6 +15,7 @@ Built to these documents, in this order of authority (newer wins where wording c
 **What to build next, and what needs approval or infrastructure:** [`docs/roadmap.md`](docs/roadmap.md). It has three tracks: website now, backend, and future products. Track B and C items are flagged `INFRA`, `API`, `PRICING`, `OPS`, `LEGAL`, or `BRANDEN`.
 
 More docs:
+- [`report-kit/README.md`](report-kit/README.md): the audit report format (JSON schema), the branded PDF report, and the report and confirmation emails for the scanner backend.
 - [`docs/brand/README.md`](docs/brand/README.md): brand kit and logo rules.
 - [`docs/strategy.md`](docs/strategy.md): research and go-to-market plan.
 - [`docs/launch-checklist.md`](docs/launch-checklist.md): what is left before launch, and who owns it.
@@ -32,6 +33,8 @@ npm run dev          # http://localhost:4321 (preview host: no live scans, no ta
 npm run build        # dist/ + page-weight report
 npm run check:copy   # brief compliance checks on dist/
 npm test             # end-to-end scanner tests, all network mocked
+npm run test:report  # report kit checks (schema, counts, refused data)
+npm run report:samples  # render the sample report PDFs and emails to report-kit/out/
 ```
 
 ## Pages
@@ -43,7 +46,7 @@ npm test             # end-to-end scanner tests, all network mocked
 | `/services/reputation-repair`, `/services/reputation-monitoring`, `/services/build-visibility`, `/services/crisis-response` | Repair, Protect, Build (presence-scan variant), Crisis. |
 | `/free-scan` | The audit form, inline, in two steps. `?variant=presence` switches the copy; `?path=personal` or `?path=business` preselects the path. |
 | `/thank-you` | Noindex. No timer; personalizes from sessionStorage. |
-| `/pricing` | Approved plans from `src/data/pricing.ts`, with a "Which one do you need?" guide. Repair Intro is highlighted, Repair Private is by application, Owner + Business covers an owner's name and the business, Crisis is a custom proposal. Generated only while a plan is public. |
+| `/pricing` | Approved plans from `src/data/pricing.ts`, with a "Which one do you need?" guide. Repair Intro is highlighted, Repair Private is by application, Owner + Business covers an owner's name and the business (setup from $4,500, then monthly), Crisis is a custom proposal. Generated only while a plan is public. |
 | `/about`, `/contact`, `/compare` | `/compare` is published (indexable, footer, sitemap): verified provider rows only, each claim sourced and dated. It unpublishes itself if claims pass 90 days; re-verify quarterly. |
 | `/legal/privacy`, `/legal/terms`, `/legal/cookies` | Drafts for counsel review. |
 | `/lp/*` | Ads landers, off-nav: `repair`, `executives`, `attorneys`, `doctors`, `creators`, `creator-reputation`, `brands`, `local-business`, `contractors`, `get-on-google`. Content is in `src/data/landers.ts`. |
@@ -56,7 +59,7 @@ All in `src/config/site.ts` (`DECISIONS`) or `public/js/config.js`:
 - `showCrisisSetup`: **on** (Crisis approved from $10,000 per project). Only `check:copy` reads it: off makes the check fail if Crisis figures appear.
 - `homeCompare`: the homepage comparison module in section 4 ("More than reputation management."), comparing service focus against categories. Default **on**. Only rows marked `ready` in `src/data/compare.ts` show.
 - `publishCompare`: **on**. `/compare` shows only providers whose every claim is verified, approved, and checked within 90 days. If fewer than ProtectMyBrand plus two providers qualify on the build date, the page unpublishes itself (noindex, out of the footer, sitemap and homepage link) rather than failing the build. Every claim is dated 29 Nov 2026, so re-verify by 26 Feb 2027; the log is in [`docs/research/competitor-selection.md`](docs/research/competitor-selection.md).
-- Pricing: **on**, approved by Cody on 29 Nov 2026 (intro $498 every 29 days, plus the ladder). `src/data/pricing.ts` holds the plans and release gates. A plan shows only when `showPrices` is on, the plan is approved, and its setup, cadence, minimum term, cancellation, and scope are filled. `/pricing` is generated only then. The old `/pricing` redirect has been removed; `check:copy` fails if it comes back while `/pricing` exists. Later decisions: Repair Core $2,500/mo; Repair Private by application (one-time setup $7,500–$25,000, then a monthly fee set by severity); Owner + Business $4,500/mo.
+- Pricing: **on**, approved by Cody on 29 Nov 2026 (intro $498 every 29 days, plus the ladder). `src/data/pricing.ts` holds the plans and release gates. A plan shows only when `showPrices` is on, the plan is approved, and its setup, cadence, minimum term, cancellation, and scope are filled. `/pricing` is generated only then. The old `/pricing` redirect has been removed; `check:copy` fails if it comes back while `/pricing` exists. Later decisions: Repair Core $2,500/mo; Repair Private by application (one-time setup $7,500–$25,000, then a monthly fee set by severity); Owner + Business: setup from $4,500, then a monthly fee set by the audits.
 - `auditPathSelector`: show the personal/business choice in the hero and form. Default **off** until Branden approves the backend contract. Launch is the existing single-subject scan with a rebranded UI.
 - `notePathInIntake` (in `public/js/config.js`): add an "Audit path:" line to the notes field. Default **off**, so the payload is identical to the live site's.
 - `bookingUrl`, `phone`, `sameAs`: empty until supplied. "Book a call" falls back to email.

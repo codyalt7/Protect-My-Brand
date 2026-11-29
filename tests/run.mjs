@@ -351,7 +351,7 @@ await test('/compare: verified providers only (BrandYourself left off), every cl
   assert(await page.locator('footer a[href="/pricing"]').count() === 1, 'footer link to /pricing missing');
 });
 
-await test('/pricing: approved ladder (intro $498 every 29 days, Core $2,500, Private by application, Owner + Business $4,500) and a service guide; unreleased offers never shown', async (browser) => {
+await test('/pricing: approved ladder (intro $498 every 29 days, Core $2,500, Private by application, Owner + Business from $4,500 setup) and a service guide; unreleased offers never shown', async (browser) => {
   const { page } = await setup(browser, { intake: accepted });
   const res = await page.goto(PROD + '/pricing');
   assert(res.status() === 200, 'pricing page missing (' + res.status() + ')');
@@ -372,7 +372,7 @@ await test('/pricing: approved ladder (intro $498 every 29 days, Core $2,500, Pr
   });
   assert(/Repair Private/.test(priv.text) && /\$7,500–\$25,000 one-time setup/.test(priv.text) && /monthly fee set by the severity/.test(priv.text) && /By application/.test(priv.text) && /Consult call/.test(priv.text), 'Repair Private card wrong: ' + priv.text);
   const owner = await page.evaluate(() => [...document.querySelectorAll('.plan-card')].find((c) => c.querySelector('h3')?.textContent.trim() === 'Owner + Business')?.textContent.replace(/\s+/g, ' ') || '');
-  assert(/\$4,500 \/mo/.test(owner) && /two names/.test(owner), 'Owner + Business card wrong: ' + owner);
+  assert(/From \$4,500 one-time setup/.test(owner) && /monthly fee/.test(owner) && /two names/.test(owner), 'Owner + Business card wrong: ' + owner);
   assert(await page.locator('.price-pick').count() === 5, 'which-one-do-you-need guide should list 5 services');
   assert(/^mailto:[^?]+\?subject=Repair%20Private%20application&body=/.test(priv.href), 'apply link should fall back to an application email: ' + priv.href);
   assert(!priv.checkout, 'application-only plan must not show a checkout button');

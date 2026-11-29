@@ -9,7 +9,9 @@
     "build": "astro build && node scripts/postbuild.mjs",
     "preview": "astro preview",
     "check:copy": "node scripts/check-copy.mjs",
-    "test": "node tests/run.mjs"
+    "test": "node tests/run.mjs",
+    "report:samples": "node report-kit/render.mjs report report-kit/samples/personal-repair.json --pdf && node report-kit/render.mjs report report-kit/samples/business-build.json --pdf && node report-kit/render.mjs confirm report-kit/samples/confirm.json --out report-kit/out/confirm",
+    "test:report": "node report-kit/test.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -19,6 +21,10 @@
     "astro": "7.4.8"
   },
   "devDependencies": {
-    "@fontsource/montserrat": "5.3.0"
+    "@fontsource/montserrat": "5.3.0",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "juice": "11.0.1",
+    "mustache": "4.2.0"
   }
 }

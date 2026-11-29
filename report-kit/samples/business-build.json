@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "report_id": "SAMPLE-B-2207",
+  "subject": { "name": "Harbor Point Roofing", "audit_type": "business", "location": "Clearwater, FL", "website": "harborpoint.example.com" },
+  "recipient": { "email": "office@example.com" },
+  "search": {
+    "started_at": "2026-11-28T16:10:00Z",
+    "completed_at": "2026-11-28T16:24:00Z",
+    "searches_run": 16,
+    "engine": "Google",
+    "locale": "en-US",
+    "geo": "Clearwater, FL",
+    "device": "mobile",
+    "queries": ["\"Harbor Point Roofing\"", "Harbor Point Roofing Clearwater", "Harbor Point Roofing reviews"],
+    "sources_checked": ["Google web results", "Business directories", "Review sites", "Social profiles"]
+  },
+  "results": [
+    { "id": "r1", "query": "\"Harbor Point Roofing\"", "position": 1, "result_type": "web", "title": "Harbor Point Roofing | Clearwater roof repair", "url": "https://harborpoint.example.com/", "publisher": "Harbor Point Roofing", "captured_at": "2026-11-28T16:14:00Z", "category": "official", "match": "confirmed", "classification": "positive", "owned": true },
+    { "id": "r2", "query": "\"Harbor Point Roofing\"", "position": 2, "result_type": "local", "title": "Harbor Point Marina: slips and boat storage", "url": "https://marina.example.net/", "publisher": "Harbor Point Marina", "captured_at": "2026-11-28T16:14:00Z", "category": "other", "match": "not_you" },
+    { "id": "r3", "query": "\"Harbor Point Roofing\"", "position": 3, "result_type": "web", "title": "Harbor Point Roofing, 412 Old Bay Rd (listing)", "url": "https://directory.example.com/fl/clearwater/harbor-point-roofing", "publisher": "Business directory", "captured_at": "2026-11-28T16:14:00Z", "category": "official", "match": "confirmed", "classification": "neutral" },
+    { "id": "r4", "query": "\"Harbor Point Roofing\"", "position": 4, "result_type": "social", "title": "Harbor Point Roofing (@harborpointroofs)", "url": "https://social.example.com/harborpointroofs", "publisher": "Social profile", "captured_at": "2026-11-28T16:14:00Z", "category": "profiles_social", "match": "confirmed", "classification": "positive", "owned": true },
+    { "id": "r5", "query": "Harbor Point Roofing Clearwater", "position": 1, "result_type": "web", "title": "Harbor Point Roofing | Clearwater roof repair", "url": "https://harborpoint.example.com/", "publisher": "Harbor Point Roofing", "captured_at": "2026-11-28T16:18:00Z", "category": "official", "match": "confirmed", "classification": "positive", "owned": true },
+    { "id": "r6", "query": "Harbor Point Roofing Clearwater", "position": 5, "result_type": "web", "title": "Harbor Point Roofing: Clearwater contractors", "url": "https://listings.example.org/contractors/harbor-point-roofing", "publisher": "Contractor directory", "captured_at": "2026-11-28T16:18:00Z", "category": "official", "match": "confirmed", "classification": "neutral" },
+    { "id": "r7", "query": "Harbor Point Roofing reviews", "position": 3, "result_type": "review", "title": "Harbor Point Roofing reviews (5.0, 3 reviews)", "url": "https://reviews.example.com/biz/harbor-point-roofing", "publisher": "Review site", "captured_at": "2026-11-28T16:21:00Z", "category": "reviews_complaints", "match": "confirmed", "classification": "positive" },
+    { "id": "r8", "query": "Harbor Point Roofing reviews", "position": 6, "result_type": "web", "title": "Harbor Point Roofing & Gutters, Harbor Point, MI", "url": "https://directory.example.net/mi/harbor-point-roofing-gutters", "publisher": "Business directory", "captured_at": "2026-11-28T16:21:00Z", "category": "other", "match": "not_you" }
+  ],
+  "snapshot": {
+    "query": "\"Harbor Point Roofing\"",
+    "rows": ["r1", "r2", "r3", "r4"],
+    "note": "Your website ranks first. No Google Business Profile appeared for your name and city."
+  },
+  "summary": {
+    "headline": "Nothing negative found. Harbor Point Roofing is hard to find beyond its own website.",
+    "text": "We counted 8 results across 3 searches. Your website ranks first and your three reviews are all five stars. No Google Business Profile appeared for your name in Clearwater, and two directory listings show an old address. A marina and a Michigan roofer with similar names take up part of the first page."
+  },
+  "findings": [
+    {
+      "id": "f1", "severity": "low", "label": "Directory listings · Consistency",
+      "title": "Two directory listings show an old address",
+      "summary": "Two directories list 412 Old Bay Rd. Your website lists your current address. One directory ranks third for your business name.",
+      "evidence": ["r3", "r6"],
+      "impact": "Mismatched details make it harder for Google to connect your listings, and customers may go to the wrong place.",
+      "recommended_action": "Correct both listings to match your website, then keep one consistent name, address and phone everywhere.",
+      "route": "build"
+    }
+  ],
+  "working": [
+    { "title": "Your website ranks first", "text": "It leads for your name and for your name with Clearwater.", "result_ids": ["r1", "r5"] },
+    { "title": "Five-star reviews", "text": "Three reviews, all five stars. More reviews would carry more weight.", "result_ids": ["r7"] }
+  ],
+  "identity": {
+    "not_you": [
+      { "label": "Harbor Point Marina, a marina with a similar name", "result_ids": ["r2"] },
+      { "label": "Harbor Point Roofing & Gutters in Michigan", "result_ids": ["r8"] }
+    ]
+  },
+  "presence": [
+    { "asset": "Website", "status": "found", "url": "https://harborpoint.example.com/" },
+    { "asset": "Google Business Profile", "status": "missing", "note": "Not found for your name and city; see below." },
+    { "asset": "Directory listings", "status": "inconsistent", "note": "2 of 2 found show an old address." },
+    { "asset": "Social profile", "status": "found", "url": "https://social.example.com/harborpointroofs" },
+    { "asset": "Review profile", "status": "found", "url": "https://reviews.example.com/biz/harbor-point-roofing", "note": "3 reviews." },
+    { "asset": "Press or local news", "status": "missing" }
+  ],
+  "business_profile": {
+    "status": "missing",
+    "eligibility": "check_needed",
+    "note": "No listing appeared for your business name in Clearwater. Service-area businesses can usually qualify; we confirm eligibility before any setup."
+  },
+  "coverage": [
+    { "category": "news", "status": "none_found" },
+    { "category": "official", "status": "found" },
+    { "category": "profiles_social", "status": "found" },
+    { "category": "reviews_complaints", "status": "found", "note": "Three positive reviews. No complaints found." },
+    { "category": "legal", "status": "none_found" },
+    { "category": "forums", "status": "none_found" },
+    { "category": "explicit", "status": "not_applicable" },
+    { "category": "ai", "status": "not_checked" }
+  ],
+  "not_checked": ["AI answers (not part of this audit yet)", "State licensing records"],
+  "plan": {
+    "routes": [
+      { "route": "build", "reason": "Thin presence: no Business Profile appeared, two listings are out of date, and similar names share your first page.", "finding_ids": ["f1"] }
+    ],
+    "steps": [
+      { "when": "Week 1", "title": "Confirm eligibility", "text": "Check Business Profile eligibility and agree the setup list." },
+      { "when": "Weeks 2–4", "title": "Fix the basics", "text": "Profile setup when eligible; correct and match every listing." },
+      { "when": "Months 2–3", "title": "Build reach", "text": "Core directories, review requests and local pages." },
+      { "when": "Ongoing", "title": "Report monthly", "text": "What changed, with links and positions." }
+    ]
+  },
+  "engagement": { "plan_name": "Build Starter", "price": "$497/mo + $1,500 setup", "note": "Billed monthly; no minimum term." }
+}

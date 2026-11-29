@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<title>Your private audit is ready</title>
+<style>
+body { margin: 0; padding: 0; background: #f7f9fc; }
+table { border-collapse: collapse; }
+img { border: 0; display: block; }
+a { color: #0868e8; }
+.wrap { width: 100%; background: #f7f9fc; }
+.card { width: 600px; max-width: 600px; background: #ffffff; border: 1px solid #e3eaf2; border-radius: 14px; }
+.pad { padding: 0 32px; }
+.font { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1b2a3d; }
+.hcell { padding: 22px 32px 18px; border-bottom: 1px solid #e3eaf2; }
+.label { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #475569; white-space: nowrap; }
+.h1 { font-size: 22px; line-height: 28px; font-weight: 700; color: #071b31; margin: 0; }
+.p { font-size: 15px; line-height: 23px; color: #1b2a3d; margin: 0; }
+.muted { color: #475569; }
+.small { font-size: 12px; line-height: 18px; color: #5b6b80; }
+.count { width: 33.33%; padding: 12px 8px; text-align: center; border: 1px solid #e3eaf2; }
+.count b { display: block; font-size: 22px; line-height: 26px; color: #071b31; }
+.count span { font-size: 11px; line-height: 15px; color: #475569; }
+.count.c-neg b { color: #b42318; }
+.count.c-pos b { color: #17714a; }
+.clean { padding: 10px 14px; background: #eaf6ef; color: #17714a; font-size: 14px; font-weight: 600; border-radius: 8px; }
+.finding td { padding: 14px 0; border-top: 1px solid #e3eaf2; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+.sev-high { background: #fdf0ee; color: #b42318; }
+.sev-medium { background: #fdf5e4; color: #8a5a00; }
+.sev-low, .sev-info { background: #f7f9fc; color: #475569; }
+.ftitle { font-size: 15px; line-height: 21px; font-weight: 700; color: #071b31; margin: 6px 0 0; }
+.fimpact { font-size: 14px; line-height: 21px; color: #475569; margin: 4px 0 0; }
+.route { padding: 14px 16px; background: #ebf3fe; border-radius: 10px; }
+.btn { display: inline-block; padding: 12px 20px; border-radius: 10px; background: #0868e8; color: #ffffff !important; font-size: 15px; font-weight: 700; text-decoration: none; }
+.btn-quiet { display: inline-block; padding: 11px 18px; border-radius: 10px; border: 1px solid #cfdbe8; color: #071b31 !important; font-size: 15px; font-weight: 600; text-decoration: none; }
+.fcell { padding: 20px 32px 26px; border-top: 1px solid #e3eaf2; }
+.missing { background: #fdf0ee; color: #b42318; font-weight: 700; }
+@media (max-width: 620px) {
+  .card { width: 100% !important; border-radius: 0 !important; }
+  .hlabel { display: none !important; }
+  .pad, .hcell, .fcell { padding-left: 20px !important; padding-right: 20px !important; }
+  .h1 { font-size: 20px !important; line-height: 26px !important; }
+}
+</style>
+</head>
+<body>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">{{preheader}}</div>
+<table role="presentation" class="wrap" width="100%"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" class="card font" width="600">
+  <tr><td class="hcell">
+    <table role="presentation" width="100%"><tr>
+      <td><img src="{{brand.logo_png}}" width="165" height="28" alt="ProtectMyBrand" style="width:165px;height:28px"></td>
+      <td align="right" class="label hlabel">Private audit report</td>
+    </tr></table>
+  </td></tr>
+
+  {{#is_sample}}<tr><td class="pad" style="padding-top:16px"><p class="small" style="margin:0;padding:6px 10px;border-radius:8px;background:#fdf5e4;color:#8a5a00;font-weight:600">Sample email with fictional data. Not a real audit.</p></td></tr>{{/is_sample}}
+  <tr><td class="pad" style="padding-top:26px">
+    <p class="p">{{greeting}}</p>
+    <p class="h1" style="margin-top:12px">Your private audit for {{meta.subject_name}} is ready.</p>
+    <p class="small" style="margin-top:6px">{{meta.searches_run}} searches on {{meta.engine}}, completed {{meta.completed_label}}.</p>
+  </td></tr>
+
+  <tr><td class="pad" style="padding-top:18px">
+    <p class="p"><b>{{summary.headline}}</b></p>
+    <p class="p muted" style="margin-top:8px">{{summary.text}}</p>
+  </td></tr>
+
+  <tr><td class="pad" style="padding-top:18px">
+    <table role="presentation" width="100%">
+      <tr>{{#counts_row1}}<td class="count {{cls}}"><b>{{n}}</b><span>{{label}}</span></td>{{/counts_row1}}</tr>
+      <tr>{{#counts_row2}}<td class="count {{cls}}"><b>{{n}}</b><span>{{label}}</span></td>{{/counts_row2}}</tr>
+    </table>
+  </td></tr>
+
+  {{#clean}}<tr><td class="pad" style="padding-top:14px"><p class="clean">No negative results identified within the searches performed.</p></td></tr>{{/clean}}
+
+  {{#has_top}}
+  <tr><td class="pad" style="padding-top:22px">
+    <p class="label">Top findings</p>
+    <table role="presentation" width="100%" style="margin-top:8px">
+      {{#top}}<tr class="finding"><td>
+        <span class="chip sev-{{severity}}">{{severity_label}}</span>
+        <p class="ftitle">{{title}}</p>
+        {{#impact}}<p class="fimpact">{{impact}}</p>{{/impact}}
+        {{#first_source.url}}<p class="small" style="margin:4px 0 0">Source: <a href="{{first_source.url}}">{{first_source.host}}</a></p>{{/first_source.url}}
+      </td></tr>{{/top}}
+    </table>
+  </td></tr>
+  {{/has_top}}
+
+  {{#first_working}}
+  <tr><td class="pad" style="padding-top:10px">
+    <p class="p"><b>What is working:</b> <span class="muted">{{title}}. {{text}}</span></p>
+  </td></tr>
+  {{/first_working}}
+
+  <tr><td class="pad" style="padding-top:20px">
+    <div class="route">
+      <p class="label" style="color:#0868e8">Recommended next step</p>
+      {{#plan.routes}}<p class="p" style="margin-top:6px"><b>{{route_label}}:</b> {{reason}}</p>{{/plan.routes}}
+    </div>
+  </td></tr>
+
+  <tr><td class="pad" style="padding-top:22px">
+    {{#report_url}}
+    <a class="btn" href="{{report_url}}">Open your private report</a>
+    {{#report_expires}}<p class="small" style="margin-top:8px">The link is private to you and expires {{report_expires}}.</p>{{/report_expires}}
+    {{/report_url}}
+    {{^report_url}}<p class="p"><b>Your full report is attached as a PDF</b>, with every source linked and dated.</p>{{/report_url}}
+  </td></tr>
+
+  <tr><td class="pad" style="padding-top:18px;padding-bottom:28px">
+    <p class="p">Questions about anything in it? Reply to this email and a person on our team will walk you through it. If nothing needs work, we will say so.</p>
+    {{#booking_url}}<p style="margin:14px 0 0"><a class="btn-quiet" href="{{booking_url}}">Book a call</a></p>{{/booking_url}}
+    {{#private_candidate}}<p class="p muted" style="margin-top:14px">Your case may suit <b>Repair Private</b>, our by-application service for high-profile and multi-name cases. <a href="{{apply_url}}">Apply for a consult call</a>.</p>{{/private_candidate}}
+    {{#owner_business_candidate}}<p class="p muted" style="margin-top:14px">Your own name and your business both show up here. <b>Owner + Business</b> covers both in one plan. <a href="{{pricing_url}}">See how it works</a>.</p>{{/owner_business_candidate}}
+  </td></tr>
+
+  <tr><td class="fcell">
+    <p class="small">You are receiving this because a free audit was requested with this email address at {{brand.site_host}}{{#requested_label}} on {{requested_label}}{{/requested_label}}. This report is private; forward it only if you mean to share it.</p>
+    <p class="small" style="margin-top:10px">{{brand.company}} · <span class="{{address_class}}">{{address}}</span> · <a href="mailto:{{brand.email}}">{{brand.email}}</a> · <a href="{{brand.privacy_url}}">Privacy</a></p>
+    <p class="small" style="margin-top:6px">Report {{meta.report_id}}</p>
+  </td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>
