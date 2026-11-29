@@ -422,10 +422,6 @@ ul, ol { margin: 0; padding: 0; }
 .related a { font-weight: 560; text-decoration: none; }
 .related a:hover { text-decoration: underline; }
 
-/* Founder */
-.founder { display: grid; gap: 24px; align-items: start; }
-@media (min-width: 640px) { .founder { grid-template-columns: 120px minmax(0, 1fr); gap: 32px; } }
-.monogram { width: 120px; height: 120px; display: grid; place-items: center; border-radius: 22px; background: var(--paper-3); border: 1px solid var(--line); color: var(--ink-2); font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 
 /* Placeholders (visible on purpose: never fake an asset) */
 .placeholder {

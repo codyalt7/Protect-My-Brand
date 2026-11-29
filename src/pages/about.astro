@@ -5,22 +5,14 @@ import Icon from '../components/Icon.astro';
 import { SITE, SERVICES, AUDIENCES } from '../config/site';
 import { breadcrumbSchema } from '../lib/schema';
 
-// Person schema: only facts in the brief (name, founder, Miami). Add sameAs when Branden approves profiles.
-const person = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: SITE.founder,
-  jobTitle: 'Founder',
-  worksFor: { '@id': `${SITE.url}/#organization` },
-  homeLocation: { '@type': 'Place', name: 'Miami, Florida' },
-};
+// No founder section or Person schema on the site (Cody, 29 Nov 2026).
 ---
 <Base
   title="About | Protect My Brand"
   description="Protect My Brand is a Miami reputation firm. We verify what searchers see, then repair, protect, or build your presence. Free audit. No guaranteed outcomes."
   path="/about"
   pageType="about"
-  schema={[person, breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])]}
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])]}
 >
   <section class="page-hero">
     <div class="container">
@@ -39,22 +31,6 @@ const person = {
       </div>
     </div>
   </section>
-
-  <section class="section" aria-labelledby="founder">
-    <div class="container split">
-      <div><h2 id="founder">Founder.</h2></div>
-      <div class="founder">
-        <!-- [PLACEHOLDER: needs real photo from Branden]. Monogram until then; never a stock photo. -->
-        <div class="monogram" aria-hidden="true">BC</div>
-        <div class="stack">
-          <h3>{SITE.founder}</h3>
-          <!-- [PLACEHOLDER: needs a short bio from Branden, with only facts he can source] -->
-          <p class="muted">{SITE.founder} founded Protect My Brand in Miami.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="section section--tint" aria-labelledby="limits">
     <div class="container split">
       <div><h2 id="limits">What we will not do.</h2></div>

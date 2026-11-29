@@ -16,5 +16,10 @@
   "advisor_name": "Branden Condy",
   "advisor_title": "Founder",
   "auto_recommend": true,
-  "proof_line": ""
+  "google_rating": {
+    "rating": "5.0",
+    "count": 13,
+    "as_of": "November 2026",
+    "url": ""
+  }
 }

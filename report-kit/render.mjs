@@ -521,10 +521,11 @@ export function buildReportView(r, opts = {}) {
       { title: 'Straight answers on removal', text: 'We tell you what can be removed and what can only be pushed down, before you pay.' },
       { title: 'No long-term contract', text: 'Plans are month to month, and you can cancel anytime.' },
       { title: 'Proof of every move', text: 'Each month you see what changed, with links and positions.' },
-      ...(cfg.proof_line ? [{ title: 'What clients say', text: cfg.proof_line }] : []),
+      ...(cfg.google_rating?.count ? [{ title: `Rated ${cfg.google_rating.rating} on Google`, text: `From ${cfg.google_rating.count} client reviews (as of ${cfg.google_rating.as_of}).` }] : []),
     ],
     faq: REPORT_FAQ,
   };
+  view.trust = cfg.google_rating?.count ? { show: true, label: `Rated ${cfg.google_rating.rating} on Google · ${cfg.google_rating.count} reviews`, url: cfg.google_rating.url ?? '' } : { show: false };
   view.bottom = bottomLineView(r, cfg, view.engagement, view.advisor);
   return view;
 }

@@ -179,6 +179,8 @@ await check('clarity: page-1 bottom line with next step, removal labels, reading
   assert(p1.includes('Start Repair Core') && p1.includes('Book a call with Branden'), 'next step missing from page 1');
   assert(html.includes('Can it be removed?') && html.includes('May qualify for removal') && html.includes('Can be corrected or updated'), 'removal labels missing');
   assert(html.includes('What this could cost you:'), 'impact heading missing');
+  assert(p1.includes('Rated 5.0 on Google · 13 reviews') && html.includes('From 13 client reviews'), 'Google rating missing');
+  assert(files['email-report.html'].includes('Rated 5.0 on Google · 13 reviews'), 'Google rating missing from email');
   for (const part of ['How to read this report', 'What happens next', 'Why ProtectMyBrand', 'Questions people ask', 'Can you remove these results?']) assert(html.includes(part), `missing section: ${part}`);
   const personalHtml = (await renderReport(personal)).files['report.html'];
   assert(personalHtml.replace(/&#39;/g, "'").includes("Can't be removed; can be pushed down"), 'not-removable label missing');

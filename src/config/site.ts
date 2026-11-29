@@ -19,7 +19,6 @@ export const SITE = {
   region: 'FL',
   regionName: 'Florida',
   country: 'US',
-  founder: 'Branden Condy',
   /** Locked. Do not rewrite. Used in footer, Home <title>, Home og:title, schema slogan. */
   tagline: 'Protect My Brand: your name, fixed and built in Google and AI search.',
   ogImage: 'https://www.protectmybrand.com/og.png',

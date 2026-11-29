@@ -82,6 +82,7 @@ tr { break-inside: avoid; }
 .bl-k { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #9fb0c6; }
 .bl-plan { margin-top: 2px; font-size: 15px; font-weight: 750; }
 .bl-btn { display: block; margin-top: 9px; padding: 8px 10px; border-radius: 8px; background: var(--blue); color: #fff !important; text-align: center; font-size: 11.5px; font-weight: 700; }
+.bl-trust { margin-top: 8px; text-align: center; font-size: 10px; font-weight: 600; color: #f3cf7a; }
 .bl-link { display: block; margin-top: 7px; text-align: center; font-size: 10.5px; color: #c9d4e3 !important; text-decoration: underline !important; }
 
 /* Reading guide, next steps, why us, FAQ */
@@ -282,6 +283,7 @@ tr { break-inside: avoid; }
     <p class="bl-plan">{{bottom.plan}}</p>
     <a class="bl-btn" href="{{bottom.cta_url}}">{{bottom.cta_label}} →</a>
     {{#bottom.call_label}}<a class="bl-link" href="{{bottom.call_url}}">{{bottom.call_label}}</a>{{/bottom.call_label}}
+    {{#trust.show}}<p class="bl-trust">{{trust.label}}</p>{{/trust.show}}
   </div>{{/bottom.plan}}
 </section>
 {{/bottom.show}}

@@ -15,6 +15,7 @@ Built to these documents, in this order of authority (newer wins where wording c
 **What to build next, and what needs approval or infrastructure:** [`docs/roadmap.md`](docs/roadmap.md). It has three tracks: website now, backend, and future products. Track B and C items are flagged `INFRA`, `API`, `PRICING`, `OPS`, `LEGAL`, or `BRANDEN`.
 
 More docs:
+- [`docs/go-live.md`](docs/go-live.md): the three-stage go-live plan (site, payments and email, scanner hand-off) and who does each step.
 - [`docs/flows.md`](docs/flows.md): backend flows plan (Vercel, Supabase, Inngest, Resend, Whop), account ownership and the data model; the schema is in `supabase/migrations/`.
 - [`report-kit/README.md`](report-kit/README.md): the audit report format (JSON schema), the branded PDF report, and the report and confirmation emails for the scanner backend.
 - [`docs/brand/README.md`](docs/brand/README.md): brand kit and logo rules.

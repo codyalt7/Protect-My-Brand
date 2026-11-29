@@ -140,7 +140,7 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 | ✅ Done 29 Nov 2026: providers verified live and `publishCompare` switched on. | Cody |
 | ✅ Done 29 Nov 2026: Crisis approved (from $10,000 per project) and `showCrisisSetup` on. | Cody |
 | Scope for PMB Private Client and PMB Enterprise before any page is built | Cody / Branden |
-| Founder photo and bio, real proof assets, booking URL, GA4 ID, cancellation policy | Cody / Branden |
+| Real proof assets (Google rating is used in reports), booking URL, GA4 ID, cancellation policy. No founder section on the site (Cody, 29 Nov 2026) | Cody / Branden |
 | PMB Reputation Score: do not launch until its weights, evidence, and missing-data rules are defined | Branden |
 
 ## Needs Cody
@@ -243,7 +243,7 @@ Checkout runs on **Whop** (decided 29 Nov 2026; it replaces Commas), not on this
 
 **SEO and AI**
 - ✅ Unique titles, descriptions under 160 characters, self-canonicals on www, OG and Twitter tags on every indexable page.
-- ✅ JSON-LD: Organization (every page), WebSite (Home), Service (4 service pages), FAQPage (Home, Repair/Protect/Build pages, audience pages, `/pricing`, landers), Person (About; brief facts only), BreadcrumbList.
+- ✅ JSON-LD: Organization (every page), WebSite (Home), Service (4 service pages), FAQPage (Home, Repair/Protect/Build pages, audience pages, `/pricing`, landers), BreadcrumbList.
 - ✅ `llms.txt`, `robots.txt`, XML sitemap (no thank-you, no 404).
 - ✅ `/thank-you` is noindex (meta + `X-Robots-Tag` header). Staging host gets `X-Robots-Tag: noindex`.
 

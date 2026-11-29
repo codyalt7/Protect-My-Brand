@@ -12,7 +12,8 @@ Your private audit for {{meta.subject_name}} is ready.
 {{#bottom.plan}}Recommended: {{bottom.plan}}
 {{bottom.cta_label}}: {{bottom.cta_url}}
 {{#bottom.call_label}}{{bottom.call_label}}: {{bottom.call_url}}
-{{/bottom.call_label}}{{/bottom.plan}}
+{{/bottom.call_label}}{{/bottom.plan}}{{#trust.show}}{{trust.label}}
+{{/trust.show}}
 {{/bottom.show}}{{#score.show}}Reputation score: {{#score.rep_scored}}{{score.rep_value}}/100 ({{score.rep_band}}){{/score.rep_scored}}{{^score.rep_scored}}not scored (too few verified results){{/score.rep_scored}}
 Visibility: {{score.vis_value}}/100 ({{score.vis_band}})
 
