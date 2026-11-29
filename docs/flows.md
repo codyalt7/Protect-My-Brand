@@ -1,0 +1,96 @@
+# Backend flows: Vercel, Supabase, Inngest, Resend, Whop
+
+**Status:** design, 29 Nov 2026. Nothing here is live yet. It is built in this repo once the accounts exist (see "Accounts and ownership").
+
+**Principle:** Branden's scanner keeps doing the searching. This repo runs everything around it: payments, records, reports, emails and follow-ups.
+
+```
+site form ──> Railway scanner (Branden) ──> scan results ──> /api/scan-complete ──┐
+                                                                                   ▼
+Whop checkout ──> /api/whop ──> Inngest flows ──> Supabase (records, PDFs) ──> Resend (email)
+booking tool ──> /api/booking ──┘
+```
+
+## Stack
+
+| Job | Service | Notes |
+|---|---|---|
+| Site and webhook endpoints | **Vercel** | The site stays static. Webhooks are Vercel functions in a root `api/` folder, so the Astro build and its tests don't change. |
+| Database and files | **Supabase** | Postgres with row-level security on every table; only the service role writes. Report PDFs go in a private bucket, shared through short-lived signed links. |
+| Flows (multi-step, retries, waits) | **Inngest** | Durable steps: "wait 2 days, then follow up unless they bought". Connects to Vercel through one `/api/inngest` route. |
+| Email | **Resend** | Report, confirmation, onboarding and follow-up email from `pmb@protectmybrand.com`. Its delivery and bounce events go to Supabase. Needs SPF, DKIM and DMARC records. |
+| Payments | **Whop** | Replaces Commas (29 Nov 2026). Existing Commas subscribers stay there until they end or agree to move. |
+| Search | **Railway scanner** | Unchanged until Branden agrees the new results hand-off (phase 3). |
+
+## Whop: what the official SDK confirms (`@whop/sdk` 2.8.1)
+
+docs.whop.com is blocked by this environment's network, so these facts come from the official package's reference and types.
+
+- **Per-report checkout links.**
+  - `checkoutConfigurations.create` makes a checkout with its own `purchase_url`.
+  - Its `metadata` is "copied to payments and memberships", so a purchase comes back tagged with the report ID and the plan.
+  - Its `redirect_url` sends the buyer to our own page after checkout.
+- **Billing every 29 days and setup fees.**
+  - A variant (plan) has `billing_period` in days, so Repair Intro bills every 29 days.
+  - A variant has an `initial_price` (first charge) and a `renewal_price` (each period). The first charge can therefore include a setup fee, e.g. $2,998 then $498 every 29 days.
+- **Webhooks.**
+  - Signed with the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp` and `webhook-signature` headers), using a secret that starts with `ws_`.
+  - Verify the raw body with `unwrapWebhook(rawBody, { headers, key })` from `@whop/sdk`.
+  - Events we use: `payment.succeeded`, `payment.failed`, `membership.activated`, `membership.deactivated`, `membership.cancel_at_period_end_changed`, `refund.created`, `dispute.created`, `invoice.past_due`.
+- **No order bumps or one-click upsells in the API.** We handle upsells ourselves: the report's plan options (next tier, Protect add-on) and a post-purchase email with its own checkout link.
+
+## Flows (Inngest)
+
+1. **Purchase.** Trigger: `payment.succeeded` or `membership.activated`.
+   - Save the customer and order, linked to the audit through the checkout metadata.
+   - Send the welcome and onboarding email.
+   - Alert Branden with the report link.
+   - Stop the audit follow-ups.
+   - Day 3: if the plan offers Protect and the customer didn't add it, send the Protect add-on email with a one-click checkout link.
+2. **Audit follow-up.** Trigger: report sent.
+   - Day 2: "Questions? Book a call with Branden."
+   - Day 5: the recommended plan, with its checkout.
+   - It stops on a purchase, a booking or an unsubscribe. These are marketing emails, so each has an unsubscribe link.
+3. **Booking.** Trigger: a booking-tool webhook. Stop the follow-ups and send Branden the report and the recommended plan before the call.
+4. **Billing problems.** Triggers: `payment.failed`, `invoice.past_due`, `membership.cancel_at_period_end_changed`, `refund.created`, `dispute.created`. Send a recovery or retention email, alert Branden, and update the record.
+5. **Report delivery (phase 3, needs Branden).**
+   - Trigger: the scanner posts its results (in the report-kit format) to `/api/scan-complete` instead of emailing.
+   - Then: validate, score and pick the plan; render the PDF; store it; create Whop checkout links for the plan options; send the report email; start flow 2.
+
+## Data model (Supabase)
+
+The first migration is in [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql):
+- `people`: email, name, consent and unsubscribe;
+- `audits`: one per scan, with the report-kit JSON, the scores, the recommended plan and the rule;
+- `reports`: PDF storage path, sent time;
+- `checkout_links`: Whop checkout configuration ID, URL, plan, audit;
+- `orders`: Whop payment ID, amount, plan, status;
+- `memberships`: Whop membership ID, status, renewal;
+- `email_events`: Resend message ID, type, status;
+- `bookings`;
+- `webhook_events`: raw webhook ID and type, to drop duplicate deliveries.
+
+## Accounts and ownership
+
+Use one **Protect My Brand** organization or team per service. It can be created from an existing login (the Clickless accounts are fine as logins), but it must be **separate from Clickless**: its own billing, its own data and its own members.
+
+| Service | Who creates it | Why |
+|---|---|---|
+| **Whop** | Whoever is authorized for Protect My Brand LLC's bank account (Branden, if he is the owner) | Payouts and identity checks are tied to the business. Add Cody as an admin. |
+| **Vercel** | Keep the existing project that serves protectmybrand.com | The domain and rollback history are attached to it. The owner adds Cody, and this repo is connected to it. |
+| **Supabase, Inngest, Resend** | Either of you, as a new "Protect My Brand" organization | Invite the other as an owner. Use the company email, not a personal one. |
+| **DNS** (protectmybrand.com) | Whoever holds the domain | Needed for the Resend records and the Vercel domain. |
+
+**Keys**
+- I request each key through a secure form; they are never pasted in chat.
+- Production keys live only in Vercel environment variables: `WHOP_API_KEY`, `WHOP_WEBHOOK_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`, `RESEND_API_KEY`.
+
+**Legal:** the privacy policy must list the new processors (Whop, Supabase, Inngest, Resend and Vercel) before launch. Counsel to review.
+
+## Build order
+
+1. Vercel connected; preview deployments on this branch.
+2. The Supabase schema applied.
+3. Whop products and plans (matching `src/data/pricing.ts`), the webhook endpoint, and the purchase flow.
+4. Resend domain, then the onboarding and follow-up flows.
+5. Report delivery with Branden (phase 3).

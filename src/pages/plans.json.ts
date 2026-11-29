@@ -4,7 +4,7 @@ import { publicPlans, PROTECT_ADD_ON } from '../data/pricing';
 /**
  * Machine-readable list of the plans published on /pricing, for the audit
  * report kit (report-kit/render.mjs). One source of truth: the report and
- * email show the same prices, terms and Commas checkout links as the site.
+ * email show the same prices, terms and Whop checkout links as the site.
  * Only public information; noindex via vercel.json.
  */
 export const GET: APIRoute = () => {

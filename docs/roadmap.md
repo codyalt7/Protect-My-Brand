@@ -15,7 +15,7 @@ Nothing in Track B is on the public site. In Track C, only the approved price la
 | Stage | Strategy | What it means in practice | Public site today | Roadmap items |
 |---|---|---|---|---|
 | 1. **Acquire** | Through genuinely valuable free intelligence audits | Real search results, verified findings, a clear path forward. Evidence before payment. | ✅ Home audit block, `/free-scan`, 10 landers, homepage comparison | B1–B6, B11, B13; inbound and outbound acquisition |
-| 2. **Monetize** | Through Build, Repair, Protect and Crisis | Each finding routes to a scoped service, with any quote after the findings | ✅ Four service pages, routing table, approved prices on `/pricing` and the service pages | Commas checkout setup; Protect setup fee (`PRICING` `OPS`) |
+| 2. **Monetize** | Through Build, Repair, Protect and Crisis | Each finding routes to a scoped service, with any quote after the findings | ✅ Four service pages, routing table, approved prices on `/pricing` and the service pages | Whop checkout setup; Protect setup fee (`PRICING` `OPS`) |
 | 3. **Retain** | Through recurring intelligence and monitoring | Protect plans, monthly scorecards, change over time | ✅ Protect page (managed monitoring) | B7 AI capture, B9 historical snapshots, Protect software tiers (`INFRA`, `API`) |
 | 4. **Expand** | Through Private Client and Enterprise | Scoped personal advisory; multi-brand and executive programs | ❌ Not published until scope is confirmed | Private Client, Enterprise readiness (`OPS`, `LEGAL`, `INFRA`) |
 | 5. **Scale** | Through proprietary technology, white-label reports and API access | The audit engine as a product for agencies, PR and law firms | ❌ Not marketed until validated | Dashboard, white-label, API (`INFRA`, `API`, `LEGAL`, `PRICING`) |
@@ -149,7 +149,7 @@ At $2,500 a month (Repair Core) and a 65% margin, the direct fulfillment budget 
 **Enterprise readiness (requirements, not current claims).** Multiple brands, authorized executive monitoring, languages, board reports, encryption, access controls, audit logs, NDAs, retention, a named account owner, API and webhooks, and security documents.
 
 **Pricing facts to settle first (Cody).**
-- **The current billing period.** The live $498 Repair is billed every 29 days (12 or 13 charges a year, about $522 per calendar month on average). Confirm this against the plan in Commas.
+- **The current billing period.** The live $498 Repair is billed every 29 days (12 or 13 charges a year, about $522 per calendar month on average). Confirm this against the existing plan in Commas, and set up the same interval in Whop (which replaces Commas).
 - **Existing customers.** Do not migrate them silently.
 - **Cancellation wording.** "Cancel anytime" stays only if billing supports it.
 

@@ -111,7 +111,7 @@ These come back as warnings (fatal with `--strict`):
    - the next tier up (`upgrade_to`), shown with the monthly difference;
    - **Protect Managed as protection moving forward**, shown with the combined monthly total.
 
-   Buttons go to the Commas checkout links in `src/data/pricing.ts`, served through `/plans.json`, or to a case-specific link the scanner passes (`checkout_url`, `upgrade_checkout_url`, `protect_checkout_url`, `bundle_checkout_url`). With no link, the option offers a reply or a call. Repair Private is always "Apply".
+   Buttons go to the Whop checkout links in `src/data/pricing.ts`, served through `/plans.json`, or to a case-specific link the scanner passes (`checkout_url`, `upgrade_checkout_url`, `protect_checkout_url`, `bundle_checkout_url`). With no link, the option offers a reply or a call. Repair Private is always "Apply".
 9. **Next step:**
    - reply to the email, or book a call when `booking_url` is set;
    - the Repair Private application when `plan.private_candidate` is set;
@@ -138,17 +138,31 @@ This compares the current emailed report (seen in a consented test, 28 Nov 2026)
 | Old black and red styling | Approved navy and blue identity, vector logo | Master brief §02 |
 | Not present | Search context (location, locale, device), digital presence table, Business Profile status | §08–09 |
 
-## Checkout and upsell setup (Commas)
+## Checkout and upsell setup (Whop)
 
-1. Create each fixed-price plan in Commas, then paste its link into `checkoutUrl` in `src/data/pricing.ts`. The site's "Start this plan" buttons and the report's plan options both use it.
-2. **Order bump:** on every Repair, Build and Crisis checkout, add Protect Managed ($497/mo) as a one-click add-on, if Commas supports it. Otherwise create a combined product and set its link as `bundleCheckoutUrl` on the plan; the report then shows "Start {plan} + Protect Managed" as one checkout.
-3. **Post-purchase upsell:** on each checkout, offer the next tier. The ladder lives in `upgradeTo`:
+These Whop facts come from the official `@whop/sdk` 2.8.1. See [`docs/flows.md`](../docs/flows.md).
+
+1. **Plans in Whop.** Create each fixed-price plan with the same price and billing as `src/data/pricing.ts`:
+   - `billing_period` is set in days, so Repair Intro uses 29;
+   - `initial_price` is the first charge and `renewal_price` each later one, so a setup fee goes in the first charge.
+
+   Paste each plan's link into `checkoutUrl`. The site's "Start this plan" buttons use it, and so do reports that have no per-report link.
+2. **Per-report checkout links.**
+   - For each plan option in a report, the backend creates a Whop checkout configuration with `metadata: { report_id, plan, role }` and a `redirect_url`.
+   - It passes the `purchase_url` as `engagement.checkout_url`, `upgrade_checkout_url` or `protect_checkout_url`.
+   - Whop copies that metadata onto the payment and membership, so every purchase links back to the audit.
+3. **Repair Intro with a setup fee.** Under rule R8b, use a variant whose first charge includes the page-one setup ($2,998, then $498 every 29 days). Pass it as `engagement.checkout_url`, or set it as `checkoutUrlWithSetup` on the plan.
+4. **Protect add-on and upsells.** Whop's API has no order bumps or one-click upsells, so we handle them ourselves:
+   - the report and email offer the next tier and Protect Managed, each with its own checkout;
+   - a combined variant (plan plus Protect Managed) can be set as `bundleCheckoutUrl`;
+   - the purchase flow sends a Protect offer email on day 3 if the customer didn't add it.
+
+   The upgrade ladder lives in `upgradeTo`:
    - Intro → Core → Plus → Intensive → Repair Private (apply);
    - Build Starter → Pro → Authority;
    - Protect Managed → Plus → Executive;
    - Owner + Business → Repair Private.
-4. **Repair Intro with a setup fee:** for cases with negatives on page one, use a Commas link that includes the $2,500 setup, passed per report as `engagement.checkout_url`, with `engagement.quote` stating the figure.
-5. Set `config.checkout_hosts` to the Commas checkout domain, so a report can never link anywhere else. Optionally set `checkout_ref_param` so each purchase carries the report ID.
+5. **Limit checkout links to Whop.** Set `config.checkout_hosts` to Whop's checkout host(s), so a report can never link anywhere else.
 
 ## Sending the email (backend checklist)
 

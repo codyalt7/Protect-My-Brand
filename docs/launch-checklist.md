@@ -26,7 +26,7 @@ This file tracks two things:
 ## Cody's decisions, 29 Nov 2026 (applied)
 
 - **BrandYourself: left off** `/compare` entirely.
-- **Intro $498 kept.** Repair Intro is shown as **$498 every 29 days** (that's how the live plan bills: 12 or 13 charges a year; confirm against the plan in Commas), with setup by severity as on the live site: $0 for light cases, from $2,500 when negatives are on page one. It is the highlighted entry plan on `/pricing` and on the Repair page.
+- **Intro $498 kept.** Repair Intro is shown as **$498 every 29 days** (that's how the live plan bills: 12 or 13 charges a year; confirm against the existing plan in Commas, then set up the same interval in Whop), with setup by severity as on the live site: $0 for light cases, from $2,500 when negatives are on page one. It is the highlighted entry plan on `/pricing` and on the Repair page.
 - **Ladder approved and published:**
   - Repair Core ($2,500/mo; raised from the proposed $2,250 so it matches the $2,500 Intro setup for page-one negatives), Plus and Intensive;
   - Repair Private, the top tier: a **one-time setup of $7,500–$25,000, then a monthly fee set by the severity of the case**, **by application and consult call** only. It never gets a checkout button. Its "Apply" button uses `DECISIONS.applyUrl`, then `bookingUrl`, then an email with the application questions filled in;
@@ -200,22 +200,22 @@ The live site is hosted on Vercel today. This repo is ready for it: `vercel.json
    - check the Google Ads conversion in Tag Assistant on one production scan, with permission;
    - watch coverage and 404s for 30 days.
 
-## Checkout (Commas)
+## Checkout (Whop)
 
-Checkout runs on **Commas** (formerly FanBasis), not on this site. The site never collects payment details. It shows prices; the free audit leads to a quote, and the purchase happens on Commas.
+Checkout runs on **Whop** (decided 29 Nov 2026; it replaces Commas), not on this site. The site never collects payment details. It shows prices; the free audit leads to a quote, and the purchase happens on Whmas.
 
-- [ ] Create each approved plan in Commas with the **same price and billing interval** the site shows:
+- [ ] Create each approved plan in Whop with the **same price and billing interval** the site shows:
   - Repair Intro: $498 every 29 days, setup by severity (this is the existing product; keep it);
   - all other ladder plans: billed monthly;
   - except Repair Private, Owner + Business and Crisis, which are invoiced from the written proposal or quote.
 - [ ] Add setup-fee products where the site lists them:
   - Build: $1,500, $3,500, $7,500;
   - Repair Intro: from $2,500 for negatives on page one.
-- [ ] Confirm Commas cancellation settings match "cancel anytime, no minimum term", and that Smart Retries and dunning emails are acceptable to counsel.
-- [ ] **Audit report checkout and upsells:** follow [`report-kit/README.md`](../report-kit/README.md#checkout-and-upsell-setup-commas): plan links, Protect Managed as an order bump (or bundle links), the next-tier upsell, and the Repair Intro with-setup link.
-- [ ] *Optional:* paste each plan's Commas checkout link into `checkoutUrl` in `src/data/pricing.ts`. The `/pricing` card then shows a "Start this plan" button, which fires a `checkout_click` event. With no links, the free audit stays the only call to action, as the brief intends.
-- [ ] If Commas checkout is ever **embedded** (script or iframe) rather than linked, add its domains to the CSP in `vercel.json` in the same deploy. Plain links need no CSP change.
-- [ ] Existing $498 subscribers keep their current Commas billing. Nothing on the site migrates them.
+- [ ] Confirm Whop cancellation settings match "cancel anytime, no minimum term", and that Smart Retries and dunning emails are acceptable to counsel.
+- [ ] **Audit report checkout and upsells:** follow [`report-kit/README.md`](../report-kit/README.md#checkout-and-upsell-setup-whop): plan links, Protect Managed as an order bump (or bundle links), the next-tier upsell, and the Repair Intro with-setup link.
+- [ ] *Optional:* paste each plan's Whop checkout link into `checkoutUrl` in `src/data/pricing.ts`. The `/pricing` card then shows a "Start this plan" button, which fires a `checkout_click` event. With no links, the free audit stays the only call to action, as the brief intends.
+- [ ] If Whop checkout is ever **embedded** (script or iframe) rather than linked, add its domains to the CSP in `vercel.json` in the same deploy. Plain links need no CSP change.
+- [ ] Existing $498 subscribers keep their current Commas billing until they end or agree to move to Whop. Nothing on the site migrates them, and nobody is charged twice.
 
 ## Acceptance checklist (brief §11)
 

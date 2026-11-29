@@ -15,6 +15,7 @@ Built to these documents, in this order of authority (newer wins where wording c
 **What to build next, and what needs approval or infrastructure:** [`docs/roadmap.md`](docs/roadmap.md). It has three tracks: website now, backend, and future products. Track B and C items are flagged `INFRA`, `API`, `PRICING`, `OPS`, `LEGAL`, or `BRANDEN`.
 
 More docs:
+- [`docs/flows.md`](docs/flows.md): backend flows plan (Vercel, Supabase, Inngest, Resend, Whop), account ownership and the data model; the schema is in `supabase/migrations/`.
 - [`report-kit/README.md`](report-kit/README.md): the audit report format (JSON schema), the branded PDF report, and the report and confirmation emails for the scanner backend.
 - [`docs/brand/README.md`](docs/brand/README.md): brand kit and logo rules.
 - [`docs/strategy.md`](docs/strategy.md): research and go-to-market plan.
@@ -76,10 +77,10 @@ All in `src/config/site.ts` (`DECISIONS`) or `public/js/config.js`:
   - Use Node 22 or newer.
   - Roll back with Vercel Instant Rollback.
   - Full steps are in [`docs/launch-checklist.md`](docs/launch-checklist.md#deploy-steps-vercel).
-- **Checkout: Commas.** The site shows approved prices but never takes payment.
-  - Each plan can carry an optional `checkoutUrl` (a Commas link) in `src/data/pricing.ts`.
+- **Checkout: Whop** (replaced Commas, 29 Nov 2026). The site shows approved prices but never takes payment.
+  - Each plan can carry an optional `checkoutUrl` (a Whop checkout link) in `src/data/pricing.ts`.
   - When set, `/pricing` shows "Start this plan" for that plan.
-  - Plans must exist in Commas with the same price and billing interval first.
+  - Plans must exist in Whop with the same price and billing interval first. Existing subscribers billed through Commas stay there until they end or are moved with their agreement.
 
 ## Free-scan contract (do not break)
 

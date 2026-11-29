@@ -741,7 +741,7 @@
           "type": "string",
           "format": "uri",
           "pattern": "^https://",
-          "description": "Case-specific Commas checkout link (e.g. Repair Intro with its setup fee, or a quoted Owner + Business plan). Overrides the plan's default link. Never for Repair Private."
+          "description": "Case-specific Whop checkout link (e.g. Repair Intro with its setup fee, or a quoted Owner + Business plan). Overrides the plan's default link. Never for Repair Private."
         },
         "note": {
           "type": "string"

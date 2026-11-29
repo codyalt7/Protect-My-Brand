@@ -10,8 +10,8 @@
  *
  * A plan is shown only when DECISIONS.showPrices is on, the plan is approved,
  * it is not future software, and setup, price, cadence, minimum term,
- * cancellation and scope are all stated. Checkout runs on Commas and is NOT
- * changed by this file: each plan must exist in Commas with the same price and
+ * cancellation and scope are all stated. Checkout runs on Whop (it replaced
+ * Commas, 29 Nov 2026) and is NOT changed by this file: each plan must exist in Whop with the same price and
  * billing interval before its `checkoutUrl` is added. Existing $498 customers
  * keep their billing.
  */
@@ -52,12 +52,12 @@ export type Plan = {
   upgradeTo?: string;
   /** Offer Protect Managed as an add-on ("protection moving forward") with this plan. */
   offersProtect?: boolean;
-  /** Repair Intro only: Commas link that includes the page-one setup fee (plan rules R8b). */
+  /** Repair Intro only: Whop checkout link that includes the page-one setup fee (plan rules R8b). */
   checkoutUrlWithSetup?: string;
-  /** Optional Commas link that buys this plan and Protect Managed together in one checkout. */
+  /** Optional Whop checkout link that buys this plan and Protect Managed together in one checkout. */
   bundleCheckoutUrl?: string;
   /**
-   * Optional Commas checkout link for this plan (checkout runs on Commas,
+   * Optional Whop checkout link for this plan (checkout runs on Whop,
    * not on this site). When set, the plan card on /pricing shows a
    * "Start this plan" button, and audit reports and emails that recommend
    * this plan get a checkout button (via /plans.json). Fixed-price plans only.
