@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { bookCallHref, SITE, mailto } from '../config/site';
+import { bookCallHref, bookCallLabel, SITE, mailto } from '../config/site';
 interface Props {
   title: string;
   text?: string;
@@ -19,7 +19,7 @@ const scanHref = variant === 'presence' ? '/free-scan?variant=presence' : '/free
     {text && <p>{text}</p>}
     <div class="actions">
       <a class:list={['btn', dark ? 'btn--on-dark' : 'btn--primary']} href={scanHref} data-scan-trigger data-variant={variant} data-path={path || undefined}>{SITE.cta} <Icon name="arrow" class="arrow" /></a>
-      {secondary === 'book' && <a class:list={['btn', dark ? 'btn--ghost-dark' : 'btn--quiet']} href={bookCallHref()} data-track="book_call_click">Book a call</a>}
+      {secondary === 'book' && <a class:list={['btn', dark ? 'btn--ghost-dark' : 'btn--quiet']} href={bookCallHref()} data-track="book_call_click">{bookCallLabel()}</a>}
       {secondary === 'email' && <a class:list={['btn', dark ? 'btn--ghost-dark' : 'btn--quiet']} href={mailto()}>Email {SITE.email}</a>}
     </div>
   </div>

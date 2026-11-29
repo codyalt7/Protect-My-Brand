@@ -15,30 +15,43 @@ export function getStaticPaths() {
   return publicPlans().length ? [{ params: { pricing: 'pricing' } }] : [];
 }
 
-const groups: { key: Plan['service']; title: string; line: string; href: string }[] = [
-  { key: 'repair', title: 'Repair', line: 'Remove what qualifies, and work to push down the rest.', href: '/services/reputation-repair' },
-  { key: 'build', title: 'Build', line: 'Establish accurate visibility when little or none exists.', href: '/services/build-visibility' },
-  { key: 'protect', title: 'Protect', line: 'Monitor and verify changes.', href: '/services/reputation-monitoring' },
-  { key: 'crisis', title: 'Crisis', line: 'Get human help when a new issue spreads.', href: '/services/crisis-response' },
+// Services are split by situation, not by audience: every one is for both
+// individuals and businesses. Say so plainly so Build and Protect, which share
+// price points, never read as duplicates.
+const groups: { key: Plan['service']; title: string; when: string; does: string; who: string; href: string }[] = [
+  { key: 'repair', title: 'Repair', when: 'Something harmful shows up when people search your name or business.', does: 'We remove what qualifies and work to push down the rest.', who: 'Individuals, executives, creators and businesses.', href: '/services/reputation-repair' },
+  { key: 'build', title: 'Build', when: 'Little or nothing shows up, or what shows up is thin, outdated or wrong.', does: 'We create the profiles, listings and pages that should be there. The setup fee covers the build; the monthly fee keeps it growing.', who: 'New and local businesses, creators, and professionals starting from zero.', href: '/services/build-visibility' },
+  { key: 'protect', title: 'Protect', when: 'Search already looks right, and you want to know the moment it changes.', does: 'We monitor your name or brand, verify changes and alert you. Protect watches; it does not build or remove.', who: 'Individuals and businesses with a clean presence to keep.', href: '/services/reputation-monitoring' },
+  { key: 'owner', title: 'Owner + Business', when: 'You run a business, and both your own name and the business name need cleanup and watching.', does: 'Repair and Protect for both names in one plan, with separate findings for you and for the business. It starts with two free audits: one for you, one for the business.', who: 'Business owners, founders and practice owners.', href: '/businesses' },
+  { key: 'crisis', title: 'Crisis', when: 'Something is spreading right now.', does: 'Human triage and a scoped response. Legal questions go to counsel.', who: 'Anyone facing an urgent, active issue.', href: '/services/crisis-response' },
 ];
 const plans = publicPlans();
+const fromText = (p: Plan) => {
+  const price = /^from /i.test(p.price) ? p.price : `From ${p.price}`;
+  const per = p.per === '/mo' ? '/mo' : ` ${p.per}`;
+  return `${price}${per}${p.service === 'build' && /^\$/.test(p.setup) ? ` + ${p.setup}` : ''}`;
+};
+const picks = groups
+  .map((g) => ({ ...g, first: plans.find((p) => p.service === g.key) }))
+  .filter((g) => g.first);
 const applyByEmail = !DECISIONS.applyUrl && !DECISIONS.bookingUrl;
 const applySteps = [
   { b: 'Apply.', t: 'Tell us about the case in a few short answers.' },
-  { b: 'Consult call.', t: 'If it is a fit, we book a call and review what we found.' },
-  { b: 'Written proposal.', t: 'Scope and your monthly figure, in writing, before you pay.' },
+  { b: 'Consult call.', t: 'If it is a fit, we book a call and review your case.' },
+  { b: 'Written proposal.', t: 'Scope, your setup fee and your monthly fee, in writing, before you pay.' },
 ];
 const perText = (per: string) => (per === '/mo' ? '/mo' : per);
 const faqs: QA[] = [
-  { q: 'Why does the intro plan bill every 29 days?', a: 'That is how the existing Repair Intro plan is billed today: 13 charges a year. Other plans are billed monthly. Your checkout states the exact billing before you pay.' },
-  { q: 'Do I have to choose a plan before the audit?', a: 'No. Start with the free audit. Your report recommends a route and names the figure for your case before you pay anything.' },
+  { q: 'Why does the intro plan bill every 29 days?', a: 'That is how the existing Repair Intro plan is billed today: 12 or 13 charges a year, depending on the calendar. Other plans are billed monthly. Your checkout states the exact billing before you pay.' },
+  { q: 'Do I have to choose a plan before the audit?', a: 'No. Start with the free audit. Your report recommends a route and the plan that fits, before you pay anything. Repair Private is the exception: it is by application, with a consult call.' },
   { q: 'Is there a contract?', a: 'No long-term contract. Plans are month to month, and you can cancel anytime.' },
-  { q: 'How do I get Repair Private?', a: 'Repair Private is by application. Apply first; if your case is a fit, we book a consult call. You then get a written proposal, from $7,500 to $25,000 a month depending on scope, before you pay anything.' },
+  { q: 'I own a business. Do I need two plans?', a: 'No. Owner + Business covers cleanup and monitoring for your own name and the business name in one plan, at $4,500 a month. It starts with two free audits, one for you and one for the business, so each name gets its own findings.' },
+  { q: 'How does Repair Private work?', a: 'Repair Private is by application. Apply first; if your case is a fit, we book a consult call. You then get a written proposal before you pay anything: a one-time setup fee of $7,500 to $25,000, then a monthly fee set by the severity of the case.' },
 ];
 ---
 <Base
-  title="Pricing | ProtectMyBrand"
-  description="Starting prices for Repair, Build and Protect, with setup, billing, minimum term and cancellation stated. Crisis is quoted per project. Start with a free audit."
+  title="Pricing | Protect My Brand"
+  description="Starting prices for Repair, Build, Protect and Owner + Business, with setup, billing, term and cancellation stated. Crisis is quoted per project."
   path="/pricing"
   pageType="pricing"
   schema={[faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }])]}
@@ -52,15 +65,36 @@ const faqs: QA[] = [
     </div>
   </section>
 
+  <section class="section section--tint price-picker-wrap" aria-labelledby="price-pick">
+    <div class="container">
+      <div class="cmp-group-head">
+        <h2 id="price-pick">Which one do you need?</h2>
+        <p>Every service works for individuals and businesses. Pick by what you see in search today.</p>
+      </div>
+      <div class="price-picker">
+        {picks.map((g) => (
+          <a class="price-pick" href={`#price-${g.key}`}>
+            <b class="price-pick-name">{g.title}</b>
+            <span class="price-pick-when">{g.when}</span>
+            <span class="price-pick-who">For {g.who.charAt(0).toLowerCase() + g.who.slice(1)}</span>
+            <span class="price-pick-from">{fromText(g.first!)} <Icon name="arrow" class="arrow" /></span>
+          </a>
+        ))}
+      </div>
+      <p class="price-picker-note">Not sure? <a href="/free-scan" data-scan-trigger>Your free audit</a> tells you which one applies, or that you need nothing at all.</p>
+    </div>
+  </section>
+
   {groups.map((g) => {
     const list = plans.filter((p) => p.service === g.key && !p.apply);
     const applyList = plans.filter((p) => p.service === g.key && p.apply);
     return list.length + applyList.length > 0 && (
       <section class="section price-group" aria-labelledby={`price-${g.key}`}>
         <div class="container">
-          <div class="cmp-group-head">
+          <div class="price-group-head">
             <h2 id={`price-${g.key}`}><a href={g.href}>{g.title}</a></h2>
-            <p>{g.line}</p>
+            <p class="price-group-when"><b>When:</b> {g.when} {g.does}</p>
+            <p class="price-group-who"><b>Who it's for:</b> {g.who}</p>
           </div>
           <div class:list={['plan-grid', `plan-grid--${Math.min(list.length, 5)}`]}>
             {list.map((p) => (
@@ -71,6 +105,7 @@ const faqs: QA[] = [
                 </header>
                 <p class="plan-card-price"><span class="plan-amt">{p.price}</span> <span class:list={['plan-per', p.per !== '/mo' && 'plan-per--long']}>{perText(p.per)}</span></p>
                 <p class="plan-card-setup">{p.setup}</p>
+                {p.bestFor && <p class="plan-card-best"><b>Best for:</b> {p.bestFor}</p>}
                 <p class="plan-card-scope">{p.scope}</p>
                 <ul class="plan-card-terms" aria-label="Billing terms">
                   <li>{p.cadence}</li>

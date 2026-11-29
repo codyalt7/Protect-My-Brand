@@ -17,19 +17,20 @@ This file tracks two things:
   - New service lines, audience links inside "What we do", and the proof line linking to the method and the limits.
   - The FAQs use audit wording. Final CTA: "Find out what the world sees when it searches for you."
   - Still exactly six sections, which `check:copy` verifies.
-- ✅ **Personal and business audit paths** in the form and the hero. `/individuals` and `/businesses` are complete pages and preselect their path. Nothing about enterprise or private-client service is published.
-- ✅ **Pricing.** Pricing stays unapproved. Crisis setup is now hidden too, and every service page says it quotes after the audit.
-- ✅ **`/compare`.** Built but unpublished until re-verified: noindex, no footer link, not in the sitemap. Flip `DECISIONS.publishCompare` once checked. The page never claims Crisis pricing is 20–30% under $8,000.
+- ✅ **Personal and business audit paths** built but off until Branden approves the backend contract; `/individuals` and `/businesses` set path context for hints only. Nothing about enterprise or private-client service is published.
+- ✅ **Pricing.** Superseded by Cody's decisions below (29 Nov 2026): approved prices are published.
+- ✅ **`/compare`.** Published 29 Nov 2026 after a live re-check: indexable, in the footer and sitemap. The page never claims Crisis pricing is 20–30% under $8,000.
 - ✅ **robots.txt** no longer blocks `/thank-you`. It relies on noindex, as the master brief asks.
 - ✅ **Advertising tools never receive audit findings.** Conversions carry only the submission ID and, with Enhanced Conversions, a hashed email.
 
 ## Cody's decisions, 29 Nov 2026 (applied)
 
 - **BrandYourself: left off** `/compare` entirely.
-- **Intro $498 kept.** Repair Intro is shown as **$498 every 29 days** (that's how checkout bills it: 13 charges a year), with setup by severity as on the live site: $0 for light cases, from $2,500 when negatives are on page one. It is the highlighted entry plan on `/pricing` and on the Repair page.
+- **Intro $498 kept.** Repair Intro is shown as **$498 every 29 days** (that's how the live plan bills: 12 or 13 charges a year; confirm against the plan in Commas), with setup by severity as on the live site: $0 for light cases, from $2,500 when negatives are on page one. It is the highlighted entry plan on `/pricing` and on the Repair page.
 - **Ladder approved and published:**
   - Repair Core ($2,500/mo; raised from the proposed $2,250 so it matches the $2,500 Intro setup for page-one negatives), Plus and Intensive;
-  - Repair Private, the top tier: $7,500–$25,000/mo, **by application and consult call** only. It never gets a checkout button. Its "Apply" button uses `DECISIONS.applyUrl`, then `bookingUrl`, then an email with the application questions filled in;
+  - Repair Private, the top tier: a **one-time setup of $7,500–$25,000, then a monthly fee set by the severity of the case**, **by application and consult call** only. It never gets a checkout button. Its "Apply" button uses `DECISIONS.applyUrl`, then `bookingUrl`, then an email with the application questions filled in;
+  - Owner + Business: **$4,500/mo**, no setup fee. Repair + Protect for the owner's own name and the business name, with separate findings for each (it starts with two free audits). Bought separately that would be $5,994/mo;
   - Build Starter, Pro and Authority;
   - Protect Managed, Plus and Executive;
   - Crisis, as a custom proposal from $10,000 per project.
@@ -71,7 +72,7 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 
 ### Tests
 
-- `npm run check:copy` passes on 26 pages. It now fails on any of these:
+- `npm run check:copy` passes on 27 pages. It now fails on any of these:
   - a homepage module that is missing the headline, a column, the CTA or the promise;
   - "Planned" or "Unknown" in the homepage module;
   - superiority words in the module or on `/compare`;
@@ -80,8 +81,8 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
   - `/pricing` existing while prices are off, or the legacy `/pricing` redirect still present once it exists.
 - `npm test`: 21/21 pass. New tests cover:
   - the module: categories, the hidden AI row, its position after How it works, six sections, and the CTA firing `compare_cta_click` plus `start_scan`;
-  - `/compare`: 7 verified providers, every claim sourced and dated, PMB "Quoted after your audit", the footer link;
-  - `/pricing` returning 404 before approval.
+  - `/compare`: verified providers only (BrandYourself left off), every claim sourced and dated, PMB's price "$498 … every 29 days", footer links to `/compare` and `/pricing`;
+  - `/pricing`: 200, the full ladder in order, Repair Core $2,500, Repair Private by application (one-time setup range, no checkout button, application email fallback), Owner + Business $4,500, the five-service guide, and no unreleased offers.
 - **Approval simulation.** Approving one plan, Repair Core, generated `/pricing` with only that plan, and `/compare` updated PMB's price. This also caught and fixed a bug: PMB's price is now tied to the approved plans. The files were restored afterwards.
 
 ### Approved vs pending claims
@@ -99,20 +100,18 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 ### Open dependencies
 
 - **Cody:**
-  - approve the price ladder and the public starting-price strategy;
-  - for each approved plan, set the billing cadence, minimum term and cancellation terms;
   - confirm what checkout actually does today (the live plan is $498 every 29 days);
-  - decide whether to confirm BrandYourself's managed price.
+  - supply a booking link with application questions for Repair Private (`DECISIONS.applyUrl`).
 - **Branden:** validate AI capture (B7) before the AI row can show; release gates for Build, Protect and Crisis capacity.
-- **Counsel:** review cancellation and refund wording before any price goes public.
-- **Every quarter (next review by 27 Feb 2027) and on any provider price change:** re-verify `/compare`. Rows older than 90 days unpublish themselves automatically.
+- **Counsel:** review the cancellation and refund wording now that prices are public (Terms and `/pricing`).
+- **Every quarter and on any provider price change:** re-verify `/compare`. **Re-verify by 26 Feb 2027.** All claims share one date (29 Nov 2026), so a build after 27 Feb 2027 hides every competitor row at once and `/compare` unpublishes itself (noindex, out of the footer, sitemap and homepage link). The build itself keeps working.
 
 ### Rollback plan
 
-- **Flags, no redeploy of code needed:**
+- **Flags (a one-line change in `src/config/site.ts`, then rebuild and deploy):**
   - to hide `/compare` again, set `DECISIONS.publishCompare = false`; it becomes noindex and leaves the footer and sitemap;
   - to remove the homepage module, set `DECISIONS.homeCompare = false`; section 4 falls back to the method and limits line;
-  - to pull prices, set `DECISIONS.showPrices = false`; every price disappears and `/pricing` stops being generated.
+  - to pull prices, set `DECISIONS.showPrices = false`; every ProtectMyBrand price disappears and `/pricing` stops being generated (competitor prices on `/compare` stay).
 - **Full revert:** `git revert <this commit>` restores the previous named-competitor homepage chart and `/compare` layout.
 - **Untouched by this change:** checkout, existing customers, and the scanner contract.
 
@@ -126,8 +125,8 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 - ✅ **Personal/business selector built but off**, as are the intake notes line. The payload is identical to the live site's, which tests verify.
 - ✅ **`/lp/contractors`** added for the outbound Build segment. No outreach is sent.
 - ✅ **`/compare` rebuilt** as a sourced deliverables benchmark with a build-time publish gate. "Unknown" is never shown as absent, and there are no superiority claims.
-- ✅ **No roadmap items on the site.** `/enterprise`, `/private-client`, scores, AI or combined audits, and software tiers are not built; `check:copy` enforces it.
-- ⏳ **Branden:** a consented staging report to confirm the audit copy (links, positions, positive and neutral findings). Then clear the pending cells in `src/data/compare.ts`.
+- ✅ **No roadmap items on the site.** `/enterprise`, `/private-client`, scores, AI or combined audits, and software tiers are not built. `check:copy` fails on those pages, held plan names and prices, and "reputation score" on Home; AI and combined-audit claims are checked by review.
+- ⏳ **Branden:** a consented staging report to confirm the audit copy (links, positions, positive and neutral findings).
 - ⏳ **Cody:** re-verify Reputation Pros and Reputation X on their live pages, update the cells and dates, then switch on `publishCompare`.
 - ⏳ **Everything else** (backend, pricing, Private Client, Enterprise, outreach): see [`roadmap.md`](roadmap.md).
 
@@ -138,8 +137,8 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 | Trademark search and clearance for the wordmark and mark; add ® only after registration | Cody / counsel |
 | Confirm the scanner handles **business subjects**, presence findings, and report branding. Confirm the backend reads the `Audit path:` line in `specific_issue`. | Branden |
 | Business-specific handling of the required age field (kept as-is per the existing contract) | Branden + counsel |
-| Re-verify Reputation Pros and Reputation X prices and scope in a browser, then set `publishCompare: true`. This environment could not open those sites live. | Cody |
-| Confirm Crisis setup ($10k–$30k) before setting `showCrisisSetup: true` | Cody |
+| ✅ Done 29 Nov 2026: providers verified live and `publishCompare` switched on. | Cody |
+| ✅ Done 29 Nov 2026: Crisis approved (from $10,000 per project) and `showCrisisSetup` on. | Cody |
 | Scope for PMB Private Client and PMB Enterprise before any page is built | Cody / Branden |
 | Founder photo and bio, real proof assets, booking URL, GA4 ID, cancellation policy | Cody / Branden |
 | PMB Reputation Score: do not launch until its weights, evidence, and missing-data rules are defined | Branden |
@@ -148,9 +147,10 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 
 | Item | Where to change it | Default until decided |
 |---|---|---|
-| Publish prices? (brief §12 table, or the alternative in `docs/strategy.md` §4) | `src/config/site.ts` → `DECISIONS.showPrices` and `SUGGESTED_PRICES` | Hidden. Pages say "Your free scan includes the figure for your case." |
+| Prices | Approved and on: `DECISIONS.showPrices`, plans in `src/data/pricing.ts` | Published 29 Nov 2026. |
+| Repair Private application link (a booking page that asks the application questions) | `src/config/site.ts` → `DECISIONS.applyUrl` | Falls back to `bookingUrl`, then to an email with the application questions filled in. |
 | GA4 measurement ID | `public/js/config.js` → `ga4Id` | GA4 off. Google Ads and the ChatGPT pixel work without it. Add GA4 to the Privacy and Cookie pages when you turn it on. |
-| Booking URL (Calendly, SavvyCal...) | `src/config/site.ts` → `DECISIONS.bookingUrl`; add its origin to the CSP in `vercel.json` if embedded | "Book a call" opens an email with subject "Book a call". |
+| Booking URL (Calendly, SavvyCal...) | `src/config/site.ts` → `DECISIONS.bookingUrl`; add its origin to the CSP in `vercel.json` if embedded | The button reads "Request a call" and opens an email with subject "Book a call"; Crisis shows email only. |
 | Published phone number | `src/config/site.ts` → `DECISIONS.phone` | Email only. |
 | LinkedIn or other real profiles for schema `sameAs` | `src/config/site.ts` → `DECISIONS.sameAs` | None. |
 | Keep "cancel anytime"? | `DECISIONS.cancelAnytime` | Shown, because the live pricing page says it. Must match checkout. |
@@ -178,7 +178,7 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 
 The live site is hosted on Vercel today. This repo is ready for it: `vercel.json` carries the build settings, redirects, security headers, and CSP. No environment variables are needed, because the hostname-based config in `public/js/config.js` picks the right API.
 
-1. **Staging first.** In Vercel, connect this GitHub repo (`codyalt7/protect-my-brand`) to the staging project behind `pmb-v2-staging.vercel.app`, or create one.
+1. **Staging first.** In Vercel, connect this GitHub repo (`codyalt7/Protect-My-Brand`) to the staging project behind `pmb-v2-staging.vercel.app`, or create one.
    - *Framework:* Astro.
    - *Build:* `npm run build`.
    - *Output:* `dist`.
@@ -204,7 +204,8 @@ Checkout runs on **Commas** (formerly FanBasis), not on this site. The site neve
 
 - [ ] Create each approved plan in Commas with the **same price and billing interval** the site shows:
   - Repair Intro: $498 every 29 days, setup by severity (this is the existing product; keep it);
-  - all other ladder plans: billed monthly.
+  - all other ladder plans, Owner + Business ($4,500) included: billed monthly;
+  - except Repair Private and Crisis, which are invoiced from the written proposal.
 - [ ] Add setup-fee products where the site lists them:
   - Build: $1,500, $3,500, $7,500;
   - Repair Intro: from $2,500 for negatives on page one.
@@ -216,8 +217,8 @@ Checkout runs on **Commas** (formerly FanBasis), not on this site. The site neve
 ## Acceptance checklist (brief §11)
 
 **Clarity and lean scope**
-- ✅ Home has exactly six sections: hero + scan, four services, how it works, proof line, five FAQs, final CTA.
-- ✅ Main nav: Repair, Protect, Build, Crisis, About + "Get my free scan". Landers are off-nav with no main navigation.
+- ✅ Home has exactly six sections: hero + scan, four services, how it works, comparison module (method/limits line as fallback), five FAQs, final CTA.
+- ✅ Main nav: Repair, Protect, Build, Crisis, About + "Get My Free Audit". Landers are off-nav with no main navigation.
 - ✅ Word caps respected (lander H1 ≤ 12, opening ≤ 40, blocks ≤ 50). One brief H1 (doctors) was 14 words and was trimmed to 12.
 - ✅ No empty pages in the sitemap or nav.
 
@@ -227,35 +228,35 @@ Checkout runs on **Commas** (formerly FanBasis), not on this site. The site neve
 - ✅ No guarantees anywhere ("guarantee" appears only in negations; checked by `npm run check:copy`).
 - ✅ Forbidden-word list clean (checked automatically).
 - ✅ No invented reviews, logos, stats, or results. Placeholders are HTML comments, never fake content. Founder shows a monogram, not a stock photo.
-- ✅ Suggested prices not published; $498/mo not used (checked automatically).
+- ✅ Only approved prices are published; Repair Intro is shown as $498 every 29 days, never "$498/mo".
 - ⏳ Terms, Privacy, and Cookies drafted to match the tools on the site; counsel review pending.
 
 **Design and quality**
 - ✅ Mobile-first; no horizontal overflow at 360, 390, or 1280 px on any page; no text under 12 px (checked with Playwright).
 - ✅ Self-hosted, subset Inter variable font (73 KB); no Google Fonts request.
-- ✅ Home weighs about 102 KB raw (HTML + inline CSS + JS, excluding the font); about 29 KB gzipped. Budget is 200 KB.
+- ✅ Home weighs about 135 KB raw (HTML + inline CSS + JS, excluding the font); the HTML is about 21 KB gzipped. Budget is 200 KB raw; `npm run build` prints the current figures.
 - ✅ Branded 404, favicon (ICO + SVG), apple-touch-icon, new 1200×630 OG image.
 - ✅ `prefers-reduced-motion` honored; motion is under 200 ms.
 
 **SEO and AI**
 - ✅ Unique titles, descriptions under 160 characters, self-canonicals on www, OG and Twitter tags on every indexable page.
-- ✅ JSON-LD: Organization (every page), WebSite (Home), Service (4 service pages), FAQPage (Home, service pages, landers), Person (About; brief facts only), BreadcrumbList.
+- ✅ JSON-LD: Organization (every page), WebSite (Home), Service (4 service pages), FAQPage (Home, Repair/Protect/Build pages, audience pages, `/pricing`, landers), Person (About; brief facts only), BreadcrumbList.
 - ✅ `llms.txt`, `robots.txt`, XML sitemap (no thank-you, no 404).
 - ✅ `/thank-you` is noindex (meta + `X-Robots-Tag` header). Staging host gets `X-Robots-Tag: noindex`.
 
 **Scan flow and tracking** (verified with mocked APIs in `npm test`; real staging run pending)
 - ✅ Same endpoints, same JSON payload (key order included), same Turnstile site key, same sessionStorage keys.
-- ✅ Hero field pre-fills the form; `/?access=scan` works (Vercel redirect + client fallback); presence copy on Build, `/lp/local-business`, `/lp/get-on-google`.
+- ✅ Hero field pre-fills the form; `/?access=scan` works (Vercel redirect + client fallback); presence copy on Build, `/lp/local-business`, `/lp/contractors`, `/lp/get-on-google`.
 - ✅ Two-step form, Turnstile, consent links, no card, no phone.
 - ✅ Thank-you page has no fake timer and never claims the report was sent.
 - ✅ Shared tracking snippet on every public page (production host only).
 - ✅ The Google Ads conversion fires only when a scan is accepted, with `transaction_id` = `submission_id`. It does not fire on a confirmation-only response, on errors, or on staging or preview hosts.
 - ✅ The ChatGPT pixel loads on every public page; its lead event follows the same rule with `event_id` = `submission_id`.
-- ⏳ GA4 events are wired but inactive until a GA4 ID is set: `view_service`, `start_scan`, `scan_step_1`, `scan_submitted`, `scan_confirmed`, `book_call_click`. `booking_confirmed`, `phone_click`, `report_viewed`, and `outbound_social` need a booking tool, a phone number, report-email links, or social profiles first.
+- ⏳ GA4 events are wired but inactive until a GA4 ID is set: `view_service`, `start_scan`, `scan_step_1`, `scan_submitted`, `scan_confirmed`, `book_call_click`, `compare_cta_click`, `checkout_click`, `private_apply_click`. `booking_confirmed`, `phone_click`, `report_viewed`, and `outbound_social` need a booking tool, a phone number, report-email links, or social profiles first.
 - ✅ CSP keeps both Railway hosts, Turnstile, the Google tags, and the ChatGPT pixel, and adds GA4.
-- ✅ `/compare` uses only the brief's verified figures, is dated, and makes no disparaging claims.
+- ✅ `/compare` uses only figures verified live on each provider's own site (29 Nov 2026), each with a source and date, and makes no disparaging claims.
 
 **Migration**
-- ✅ Every old URL in brief §10 has a permanent redirect, including the `.html` versions. `/pricing` → `/services/reputation-repair#pricing`.
+- ✅ Every old URL in brief §10 has a permanent redirect, including the `.html` versions. `/pricing.html` → `/pricing` (the old `/pricing` redirect was removed when pricing went live).
 - ⏳ Apex → www, HSTS: keep the current Vercel domain settings.
 - ⏳ One staging end-to-end scan (Branden).

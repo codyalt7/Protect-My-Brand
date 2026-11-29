@@ -15,6 +15,7 @@
  * Review quarterly and on any pricing change (REVIEW_DAYS).
  * Live verification log: docs/research/competitor-selection.md.
  */
+import { DECISIONS } from '../config/site';
 import { publicPlans } from './pricing';
 
 export const REVIEW_DAYS = 90; // quarterly
@@ -241,6 +242,14 @@ export function compareReady(today = new Date()): { ok: boolean; reason?: string
   if (live.length < 3) return { ok: false, reason: 'fewer than two verified competitor rows' };
   return { ok: true };
 }
+
+/**
+ * /compare is live only while DECISIONS.publishCompare is on AND compareReady()
+ * holds on the build date. This never fails the build: when claims pass the
+ * REVIEW_DAYS limit, /compare quietly unpublishes (noindex, out of the footer,
+ * sitemap and homepage link) until someone re-verifies and updates the dates.
+ */
+export const compareLive = (today = new Date()) => DECISIONS.publishCompare && compareReady(today).ok;
 
 export const lastChecked = () => PROVIDERS.flatMap((p) => p.claims.map((c) => c.checked)).sort().at(-1) ?? '';
 

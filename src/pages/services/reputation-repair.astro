@@ -7,6 +7,7 @@ import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { faqSchema, serviceSchema, breadcrumbSchema, type QA } from '../../lib/schema';
 import { DECISIONS } from '../../config/site';
+import { compareLive } from '../../data/compare';
 
 const path = '/services/reputation-repair';
 const description = 'A repair plan starts with what searchers actually see. We remove what qualifies and work to push down the rest. Free audit. No promise of a ranking or a date.';
@@ -52,7 +53,7 @@ const faqs: QA[] = [
         <li>A written plan for each result: remove, correct, or push down.</li>
         <li>New or improved assets meant to compete on page one.</li>
         <li>Proof of every move, with links.</li>
-        <li>Ongoing work and monitoring while you are on a monthly plan.</li>
+        <li>Ongoing work and monitoring while you are on a plan.</li>
       </ul>
     </div>
   </section>
@@ -70,7 +71,7 @@ const faqs: QA[] = [
     <div class="container reading">
       <div class="section-head"><h2 id="repair-faq">Questions about Repair.</h2></div>
       <Faq items={faqs} />
-      <p class="related mt-48">Related: <a href="/services/reputation-monitoring">Protect</a><a href="/services/build-visibility">Build</a>{DECISIONS.publishCompare && <a href="/compare">Compare plans</a>}</p>
+      <p class="related mt-48">Related: <a href="/services/reputation-monitoring">Protect</a><a href="/services/build-visibility">Build</a>{compareLive() && <a href="/compare">Compare plans</a>}</p>
     </div>
   </section>
 

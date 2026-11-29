@@ -9,6 +9,7 @@ import SamplePreview from '../../components/SamplePreview.astro';
 import Icon from '../../components/Icon.astro';
 import { SITE, DECISIONS, mailto } from '../../config/site';
 import { faqSchema, serviceSchema, breadcrumbSchema, type QA } from '../../lib/schema';
+import { compareLive } from '../../data/compare';
 
 const path = '/services/build-visibility';
 const description = 'If your name or business barely appears in search, we help you show up accurately. Free presence audit. No promise of a knowledge panel.';
@@ -103,7 +104,7 @@ const groups = [
     <div class="container reading">
       <div class="section-head"><h2 id="build-faq">Questions about Build.</h2></div>
       <Faq items={faqs} />
-      <p class="related mt-48">Related: <a href="/services/reputation-repair">Repair</a><a href="/services/reputation-monitoring">Protect</a>{DECISIONS.publishCompare && <a href="/compare">Compare plans</a>}</p>
+      <p class="related mt-48">Related: <a href="/services/reputation-repair">Repair</a><a href="/services/reputation-monitoring">Protect</a>{compareLive() && <a href="/compare">Compare plans</a>}</p>
     </div>
   </section>
 

@@ -19,6 +19,8 @@ export type Lander = {
   variant: 'default' | 'presence';
   /** Preselected audit path; omit when the visitor could be either. */
   path?: 'personal' | 'business';
+  /** Sample report to show when it differs from `path` ('brand': online brand or founder, no Business Profile row). */
+  sample?: 'personal' | 'business' | 'brand';
   note?: string;
   situations?: { title: string; items: string[] };
   mechanism: { title: string; text: string };
@@ -50,7 +52,7 @@ const scanQA = (who: string): QA => ({
 });
 const timeQA = (work: string): QA => ({
   q: 'How long does it take?',
-  a: `The report is aimed at about 20 minutes. ${work} usually takes months. We will not give a date for a result to move.`,
+  a: `The report is aimed at about 20 minutes. ${work} usually ${/ and /.test(work) ? 'take' : 'takes'} months. We will not give a date for a result to move.`,
 });
 
 export const LANDERS: Lander[] = [
@@ -316,6 +318,7 @@ export const LANDERS: Lander[] = [
   },
   {
     slug: 'get-on-google',
+    sample: 'brand',
     avatar: 'Brands and people with no Google presence (not local)',
     metaTitle: 'Show Up When People Search Your Name | Protect My Brand',
     metaDescription: 'New brand, founder, or online business with a thin name search? We check what appears and what is missing, then build accurate profiles and pages.',

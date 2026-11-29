@@ -18,7 +18,7 @@
 import { DECISIONS } from '../config/site';
 
 export type Plan = {
-  service: 'repair' | 'build' | 'protect' | 'private' | 'enterprise' | 'crisis';
+  service: 'repair' | 'build' | 'protect' | 'owner' | 'private' | 'enterprise' | 'crisis';
   name: string;
   /** Headline price, e.g. "$2,500". */
   price: string;
@@ -34,6 +34,8 @@ export type Plan = {
   future?: boolean;
   /** Shown as a custom proposal (Crisis, Private Client, Enterprise). */
   custom?: boolean;
+  /** Who the plan suits, in plain words (shown on /pricing). */
+  bestFor?: string;
   /** The entry plan; highlighted. */
   intro?: boolean;
   /**
@@ -61,20 +63,24 @@ const CRISIS_GATE = 'Confirm availability, escalation and legal review';
 
 export const PLANS: Plan[] = [
   // Repair. Intro is the existing live plan, kept as-is (Cody, 29 Nov 2026).
-  { service: 'repair', name: 'Repair Intro', price: '$498', per: 'every 29 days', setup: '$0 for light cases; from $2,500 when negative results are on page one', cadence: 'Billed every 29 days', minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Ongoing monitoring of your name, new positive results on page one, social and profile cleanup, a plan for harmful results, proof of every move with links', releaseGate: 'Live plan', approved: true, intro: true },
-  { service: 'repair', name: 'Repair Core', price: '$2,500', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true },
-  { service: 'repair', name: 'Repair Plus', price: '$3,750', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Core, with wider search terms and more assets', releaseGate: REPAIR_GATE, approved: true },
-  { service: 'repair', name: 'Repair Intensive', price: '$5,625', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Plus, with a tighter review cadence', releaseGate: REPAIR_GATE, approved: true },
-  // Top tier (Cody, 29 Nov 2026): $7,500–$25,000/mo, by application and consult call.
-  { service: 'repair', name: 'Repair Private', price: '$7,500–$25,000', per: '/mo', setup: 'Setup quoted after your consult call', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'High-profile, heavier or multi-name cases, scoped in a written proposal', releaseGate: REPAIR_GATE, approved: true, apply: true },
+  { service: 'repair', name: 'Repair Intro', bestFor: 'Getting started, and lighter cases', price: '$498', per: 'every 29 days', setup: '$0 for light cases; from $2,500 when negative results are on page one', cadence: 'Billed every 29 days', minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Ongoing monitoring of your name, new positive results on page one, social and profile cleanup, a plan for harmful results, proof of every move with links', releaseGate: 'Live plan', approved: true, intro: true },
+  { service: 'repair', name: 'Repair Core', bestFor: 'Harmful results on page one', price: '$2,500', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true },
+  { service: 'repair', name: 'Repair Plus', bestFor: 'Problems across several searches', price: '$3,750', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Core, with wider search terms and more assets', releaseGate: REPAIR_GATE, approved: true },
+  { service: 'repair', name: 'Repair Intensive', bestFor: 'Heavier cases that need closer review', price: '$5,625', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Plus, with a tighter review cadence', releaseGate: REPAIR_GATE, approved: true },
+  // Top tier (Cody, 29 Nov 2026): one-time setup of $7,500–$25,000, then a
+  // monthly fee set by the severity of the case. By application and consult call.
+  { service: 'repair', name: 'Repair Private', price: '$7,500–$25,000', per: 'one-time setup', setup: 'Then a monthly fee set by the severity of the case, in your written proposal', cadence: 'Setup billed once, then monthly', minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'High-profile, heavier or multi-name cases. Scope, setup and the monthly fee are set in a written proposal after your consult call.', releaseGate: REPAIR_GATE, approved: true, apply: true },
   // Build
-  { service: 'build', name: 'Build Starter', price: '$497', per: '/mo', setup: '$1,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Business Profile setup or cleanup when eligible, core directories, branded search, profiles, review strategy, monthly report', releaseGate: BUILD_GATE, approved: true },
-  { service: 'build', name: 'Build Pro', price: '$997', per: '/mo', setup: '$3,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Starter, plus broader content, outreach, schema and AI-answer checks', releaseGate: BUILD_GATE, approved: true },
-  { service: 'build', name: 'Build Authority', price: '$1,997', per: '/mo', setup: '$7,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Pro, plus broader authority and entity work', releaseGate: BUILD_GATE, approved: true },
+  { service: 'build', name: 'Build Starter', bestFor: 'A business or person with little or no presence', price: '$497', per: '/mo', setup: '$1,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Business Profile setup or cleanup when eligible, core directories, branded search, profiles, review strategy, monthly report', releaseGate: BUILD_GATE, approved: true },
+  { service: 'build', name: 'Build Pro', bestFor: 'Growing businesses and creators who need more reach', price: '$997', per: '/mo', setup: '$3,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Starter, plus broader content, outreach, schema and AI-answer checks', releaseGate: BUILD_GATE, approved: true },
+  { service: 'build', name: 'Build Authority', bestFor: 'Established brands and public figures building authority', price: '$1,997', per: '/mo', setup: '$7,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Pro, plus broader authority and entity work', releaseGate: BUILD_GATE, approved: true },
   // Protect (managed). Setup not fixed in the ladder: stated honestly.
-  { service: 'protect', name: 'Protect Managed', price: '$497', per: '/mo', setup: 'Setup, if any, quoted after your audit', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Monitoring, alerts and human review for one name or brand', releaseGate: PROTECT_GATE, approved: true },
-  { service: 'protect', name: 'Protect Plus', price: '$997', per: '/mo', setup: 'Setup, if any, quoted after your audit', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'More terms and reviews, monthly scorecard', releaseGate: PROTECT_GATE, approved: true },
-  { service: 'protect', name: 'Protect Executive', price: '$1,497', per: '/mo', setup: 'Setup, if any, quoted after your audit', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Higher-frequency checks and a named monthly scorecard', releaseGate: PROTECT_GATE, approved: true },
+  { service: 'protect', name: 'Protect Managed', bestFor: 'One person or one business', price: '$497', per: '/mo', setup: 'Setup, if any, quoted after your audit', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Monitoring, alerts and human review for one name or brand', releaseGate: PROTECT_GATE, approved: true },
+  { service: 'protect', name: 'Protect Plus', bestFor: 'More search terms or reviews to watch', price: '$997', per: '/mo', setup: 'Setup, if any, quoted after your audit', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'More terms and reviews, monthly scorecard', releaseGate: PROTECT_GATE, approved: true },
+  { service: 'protect', name: 'Protect Executive', bestFor: 'Executives and public figures who need a closer watch', price: '$1,497', per: '/mo', setup: 'Setup, if any, quoted after your audit', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Higher-frequency checks and a named monthly scorecard', releaseGate: PROTECT_GATE, approved: true },
+  // Owner + Business (Cody, 29 Nov 2026): Repair + Protect for the owner's name
+  // and the business name. $4,500/mo vs $5,994 bought separately (Core x2 + Managed x2).
+  { service: 'owner', name: 'Owner + Business', bestFor: 'Business owners whose own name and business name both need work', price: '$4,500', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Cleanup and monitoring for two names, yours and your business: verified harmful findings, removal eligibility and suppression, plus monitoring, alerts and human review. Separate findings for each name.', releaseGate: REPAIR_GATE, approved: true },
   // Future software (never shown until built)
   { service: 'protect', name: 'Protect Digital', price: '$49', per: '/mo', setup: TBD, cadence: TBD, minimumTerm: TBD, cancellation: TBD, scope: 'Automated monitoring (software)', releaseGate: 'Software built and cost-validated', approved: false, future: true },
   { service: 'protect', name: 'Protect Personal', price: '$99', per: '/mo', setup: TBD, cadence: TBD, minimumTerm: TBD, cancellation: TBD, scope: 'Expanded personal monitoring (software)', releaseGate: 'Software built and cost-validated', approved: false, future: true },
@@ -87,7 +93,7 @@ export const PLANS: Plan[] = [
   { service: 'enterprise', name: 'Enterprise Managed', price: '$10,000+', per: '/mo', setup: 'Custom', cadence: TBD, minimumTerm: TBD, cancellation: TBD, scope: 'Managed execution', releaseGate: PRIVATE_GATE, approved: false, custom: true },
   { service: 'enterprise', name: 'Enterprise Strategic', price: '$20,000+', per: '/mo', setup: 'Custom', cadence: TBD, minimumTerm: TBD, cancellation: TBD, scope: 'Custom engagement', releaseGate: PRIVATE_GATE, approved: false, custom: true },
   // Crisis: custom proposal.
-  { service: 'crisis', name: 'Crisis', price: 'From $10,000', per: 'per project', setup: 'Complex projects $20,000–$30,000+', cadence: 'Ongoing work, if needed, billed monthly at $6,000–$15,000+', minimumTerm: 'Scoped per project', cancellation: 'Ongoing work: cancel anytime', scope: 'Urgent assessment and scoped response; legal questions go to counsel', releaseGate: CRISIS_GATE, approved: true, custom: true },
+  { service: 'crisis', name: 'Crisis', bestFor: 'An urgent issue that is spreading now', price: 'From $10,000', per: 'per project', setup: 'Complex projects $20,000–$30,000+', cadence: 'Ongoing work, if needed, billed monthly at $6,000–$15,000+', minimumTerm: 'Scoped per project', cancellation: 'Ongoing work: cancel anytime', scope: 'Urgent assessment and scoped response; legal questions go to counsel', releaseGate: CRISIS_GATE, approved: true, custom: true },
 ];
 
 const complete = (p: Plan) => [p.price, p.setup, p.cadence, p.minimumTerm, p.cancellation, p.scope].every((f) => f && f !== TBD);

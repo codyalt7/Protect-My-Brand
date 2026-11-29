@@ -5,7 +5,7 @@ import Logo from '../components/Logo.astro';
 import Limits from '../components/Limits.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { SITE, DECISIONS } from '../config/site';
-import { FEATURES, publishedProviders, hiddenProviders, providerProblems, compareReady, lastChecked, prettyDate, type Claim, type Provider } from '../data/compare';
+import { FEATURES, publishedProviders, hiddenProviders, providerProblems, compareReady, compareLive, lastChecked, prettyDate, type Claim, type Provider } from '../data/compare';
 import { breadcrumbSchema } from '../lib/schema';
 
 // Comparison & Pricing Handoff §02–03. Only fully verified, approved, fresh
@@ -15,7 +15,9 @@ const live = publishedProviders();
 const hidden = hiddenProviders();
 if (hidden.length) console.info(`[compare] unpublished rows:\n- ${hidden.flatMap((p) => providerProblems(p)).join('\n- ')}`);
 const ready = compareReady();
-if (DECISIONS.publishCompare && !ready.ok) throw new Error(`/compare cannot be published: ${ready.reason}`);
+const isLive = compareLive();
+// Stale or missing rows never break the build; the page unpublishes instead.
+if (DECISIONS.publishCompare && !ready.ok) console.warn(`[compare] /compare unpublished until re-verified: ${ready.reason}`);
 
 // Footnotes: one number per unique (source, date), numbered in reading order.
 const order: Provider[] = [...live.filter((p) => p.group === 'pmb'), ...live.filter((p) => p.group === 'firms'), ...live.filter((p) => p.group === 'software')];
@@ -34,7 +36,7 @@ const priceParts = (t: string) => {
   return m ? { pre: (m[1] || '').trim(), amount: m[2], post: m[3].trim() } : null;
 };
 const label = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-const pmb = order.find((p) => p.group === 'pmb')!;
+const pmb = order.find((p) => p.group === 'pmb');
 const groups = [
   { key: 'firms', title: 'Reputation management firms', blurb: 'Agencies focused on search reputation, suppression and removal.' },
   { key: 'software', title: 'Local search and review software', blurb: 'Platforms focused on listings, reviews and local visibility.' },
@@ -45,7 +47,7 @@ const checked = prettyDate(lastChecked());
   title="Compare reputation intelligence services | ProtectMyBrand"
   description="Publicly described focus, starting prices, and first steps for reputation and local search providers, with a source and verification date for every claim."
   path="/compare"
-  noindex={!DECISIONS.publishCompare}
+  noindex={!isLive}
   pageType="compare"
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Compare', path: '/compare' }])]}
 >
@@ -58,6 +60,7 @@ const checked = prettyDate(lastChecked());
     </div>
   </section>
 
+  {isLive && pmb ? (<>
   <section class="section cmp-section" aria-label="ProtectMyBrand">
     <div class="container">
       <article class="cmp-feature">
@@ -169,6 +172,13 @@ const checked = prettyDate(lastChecked());
       </Limits>
     </div>
   </section>
+  </>) : (
+  <section class="section" aria-label="Comparison status">
+    <div class="container reading">
+      <p class="lede">We are re-checking each provider's public information. The comparison returns once every claim is verified again with a source and a date.</p>
+    </div>
+  </section>
+  )}
 
   <CtaBand title="See what your own search shows." secondary="email" />
 </Base>

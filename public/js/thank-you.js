@@ -8,7 +8,6 @@
   try { saved = JSON.parse(stored('pmbScan') || '{}') || {}; } catch (_) {}
   var email = String(stored('pmbReportEmail') || saved.email || '').trim();
   var first = String(stored('pmbReportFirstName') || '').trim();
-  if (!first && saved.subject) first = String(saved.subject).trim().split(/\s+/)[0] || '';
   first = first.replace(/^[.,!?:;]+|[.,!?:;]+$/g, '');
 
   var headline = document.getElementById('thankYouHeadline');

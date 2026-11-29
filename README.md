@@ -12,7 +12,7 @@ Built to these documents, in this order of authority (newer wins where wording c
 
 **Strategy:** Acquire through free intelligence audits → Monetize through Build, Repair, Protect and Crisis → Retain through recurring intelligence and monitoring → Expand through Private Client and Enterprise → Scale through proprietary technology, white-label reports and API access.
 
-**What to build next, and what needs approval or infrastructure:** [`docs/roadmap.md`](docs/roadmap.md). It has three tracks: website now, backend, and future products. Each item is flagged `INFRA`, `API`, `PRICING`, `OPS`, `LEGAL`, or `BRANDEN`.
+**What to build next, and what needs approval or infrastructure:** [`docs/roadmap.md`](docs/roadmap.md). It has three tracks: website now, backend, and future products. Track B and C items are flagged `INFRA`, `API`, `PRICING`, `OPS`, `LEGAL`, or `BRANDEN`.
 
 More docs:
 - [`docs/brand/README.md`](docs/brand/README.md): brand kit and logo rules.
@@ -21,7 +21,7 @@ More docs:
 
 ## Stack
 
-- **[Astro](https://astro.build) 7, static output.** Plain HTML with inline CSS and almost no JavaScript. Home is about 27 KB gzipped, excluding the font.
+- **[Astro](https://astro.build) 7, static output.** Plain HTML with inline CSS and almost no JavaScript. Home is about 135 KB raw (HTML with inline CSS and JS, excluding the font); the HTML alone is about 21 KB gzipped. `npm run build` prints the current figures.
 - **Inter variable font**, self-hosted and latin-subset, in `public/fonts/`.
 - **Plain JavaScript** in `public/js/` for the scanner, tags, and page behavior. It is not bundled, so it can be diffed against the live `app.js`.
 - **Vercel** hosting. `vercel.json` holds redirects, security headers, and the CSP.
@@ -43,19 +43,20 @@ npm test             # end-to-end scanner tests, all network mocked
 | `/services/reputation-repair`, `/services/reputation-monitoring`, `/services/build-visibility`, `/services/crisis-response` | Repair, Protect, Build (presence-scan variant), Crisis. |
 | `/free-scan` | The audit form, inline, in two steps. `?variant=presence` switches the copy; `?path=personal` or `?path=business` preselects the path. |
 | `/thank-you` | Noindex. No timer; personalizes from sessionStorage. |
-| `/about`, `/contact`, `/compare` | `/compare` stays unpublished (noindex, not in the footer or sitemap) until competitor prices are re-verified. |
+| `/pricing` | Approved plans from `src/data/pricing.ts`, with a "Which one do you need?" guide. Repair Intro is highlighted, Repair Private is by application, Owner + Business covers an owner's name and the business, Crisis is a custom proposal. Generated only while a plan is public. |
+| `/about`, `/contact`, `/compare` | `/compare` is published (indexable, footer, sitemap): verified provider rows only, each claim sourced and dated. It unpublishes itself if claims pass 90 days; re-verify quarterly. |
 | `/legal/privacy`, `/legal/terms`, `/legal/cookies` | Drafts for counsel review. |
-| `/lp/*` | Ads landers, off-nav: `repair`, `executives`, `attorneys`, `doctors`, `creators`, `creator-reputation`, `brands`, `local-business`, `get-on-google`. Content is in `src/data/landers.ts`. |
+| `/lp/*` | Ads landers, off-nav: `repair`, `executives`, `attorneys`, `doctors`, `creators`, `creator-reputation`, `brands`, `local-business`, `contractors`, `get-on-google`. Content is in `src/data/landers.ts`. |
 
 ## Switches (open decisions)
 
 All in `src/config/site.ts` (`DECISIONS`) or `public/js/config.js`:
 
-- `showPrices`: publish the starting prices from brief §12. Default **off**; the master brief says pricing is still unapproved.
-- `showCrisisSetup`: show the $10k–$30k Crisis setup range. Default **off** until confirmed.
+- `showPrices`: **on** (Cody approved the ladder, 29 Nov 2026). Off hides every ProtectMyBrand price and stops generating `/pricing`.
+- `showCrisisSetup`: **on** (Crisis approved from $10,000 per project). Only `check:copy` reads it: off makes the check fail if Crisis figures appear.
 - `homeCompare`: the homepage comparison module in section 4 ("More than reputation management."), comparing service focus against categories. Default **on**. Only rows marked `ready` in `src/data/compare.ts` show.
-- `publishCompare`: **on**. `/compare` shows only providers whose every claim is verified, approved, and checked within 90 days. Review quarterly; the log is in [`docs/research/competitor-selection.md`](docs/research/competitor-selection.md).
-- Pricing: **on**, approved by Cody on 29 Nov 2026 (intro $498 every 29 days, plus the ladder). `src/data/pricing.ts` holds the plans and release gates. A plan shows only when `showPrices` is on, the plan is approved, and its setup, cadence, minimum term, cancellation, and scope are filled. `/pricing` is generated only then; remove the `/pricing` redirects from `vercel.json` when you approve.
+- `publishCompare`: **on**. `/compare` shows only providers whose every claim is verified, approved, and checked within 90 days. If fewer than ProtectMyBrand plus two providers qualify on the build date, the page unpublishes itself (noindex, out of the footer, sitemap and homepage link) rather than failing the build. Every claim is dated 29 Nov 2026, so re-verify by 26 Feb 2027; the log is in [`docs/research/competitor-selection.md`](docs/research/competitor-selection.md).
+- Pricing: **on**, approved by Cody on 29 Nov 2026 (intro $498 every 29 days, plus the ladder). `src/data/pricing.ts` holds the plans and release gates. A plan shows only when `showPrices` is on, the plan is approved, and its setup, cadence, minimum term, cancellation, and scope are filled. `/pricing` is generated only then. The old `/pricing` redirect has been removed; `check:copy` fails if it comes back while `/pricing` exists. Later decisions: Repair Core $2,500/mo; Repair Private by application (one-time setup $7,500–$25,000, then a monthly fee set by severity); Owner + Business $4,500/mo.
 - `auditPathSelector`: show the personal/business choice in the hero and form. Default **off** until Branden approves the backend contract. Launch is the existing single-subject scan with a rebranded UI.
 - `notePathInIntake` (in `public/js/config.js`): add an "Audit path:" line to the notes field. Default **off**, so the payload is identical to the live site's.
 - `bookingUrl`, `phone`, `sameAs`: empty until supplied. "Book a call" falls back to email.
@@ -124,5 +125,5 @@ These all fail the check:
 ## Regenerating images
 
 ```bash
-node scripts/assets/render-images.cjs   # public/og.png and public/apple-touch-icon.png
+node scripts/assets/render-images.cjs   # og.png, apple-touch-icon.png, favicon.ico, brand/pmb-mark-512.png
 ```

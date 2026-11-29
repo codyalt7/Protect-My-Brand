@@ -40,25 +40,27 @@ export const SITE = {
 /** Open decisions from the brief. Flip these only when Cody or Branden confirms. */
 export const DECISIONS = {
   /**
-   * Show the suggested competitive prices (brief §12) on service pages and /compare.
-   * Default false: the brief says do not publish them until Cody confirms.
+   * Publish ProtectMyBrand's approved prices (src/data/pricing.ts) on /pricing,
+   * service pages and /compare. Off hides every ProtectMyBrand price and stops
+   * generating /pricing.
    */
   showPrices: true, // Cody, 29 Nov 2026: intro $498 kept; ladder approved (see src/data/pricing.ts)
   /**
-   * Crisis setup range ($10k–$30k) is on the live site, but the master brief
-   * says pricing remains unapproved and Crisis setup is "subject to confirmation".
+   * Crisis figures (from $10,000 per project). Only check:copy reads this:
+   * off makes the check fail if Crisis figures appear.
    */
   showCrisisSetup: true, // Cody approved the ladder (Crisis from $10,000 per project), 29 Nov 2026
   /**
-   * /compare goes live (footer link, sitemap, indexable) only after competitor
-   * prices and scope are re-verified (master brief §06). Until then it is noindex.
+   * /compare is live (indexable, footer, sitemap) while this is on AND every
+   * published claim is verified within REVIEW_DAYS (src/data/compare.ts,
+   * compareLive). Stale claims unpublish the page; they never fail the build.
    */
   publishCompare: true, // competitor claims verified live 29 Nov 2026; unverified rows stay hidden
   /**
    * Homepage comparison chart (Cody, 29 Nov 2026). Lives inside homepage
-   * section 4 so Home keeps six sections. Renders only when every cell in
-   * the homepage rows is known, sourced, live-verified and under 45 days old;
-   * otherwise Home falls back to the method/limits line.
+   * section 4 so Home keeps six sections. Shows only service-focus rows marked
+   * `ready` in src/data/compare.ts (at least three); otherwise Home falls back
+   * to the method/limits line.
    */
   homeCompare: true,
   /** "Cancel anytime" is on the live pricing page. Keep only while billing works that way. */
@@ -88,6 +90,8 @@ export const mailto = (subject?: string) =>
   `mailto:${SITE.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 
 export const bookCallHref = () => DECISIONS.bookingUrl || mailto('Book a call');
+/** "Book a call" only when a real booking link exists; otherwise the button opens an email. */
+export const bookCallLabel = () => (DECISIONS.bookingUrl ? 'Book a call' : 'Request a call');
 
 /** Questions asked of top-tier applicants when no application form is configured. */
 export const APPLY_QUESTIONS = [
@@ -103,14 +107,7 @@ export const applyHref = (plan = 'Repair Private') =>
   DECISIONS.applyUrl || DECISIONS.bookingUrl ||
   `mailto:${SITE.email}?subject=${encodeURIComponent(`${plan} application`)}&body=${encodeURIComponent(APPLY_QUESTIONS.join('\n\n') + '\n')}`;
 
-/** Proposed prices and release gates live in src/data/pricing.ts (approval required). */
-
-/** Competitor figures, verified from each firm's own site (brief §12.1). */
-export const COMPARE_CHECKED = '28 November 2026';
-export const COMPARE_SOURCES = {
-  pros: 'https://www.reputationpros.com/',
-  x: 'https://www.reputationx.com/pricing',
-} as const;
+/** Prices and release gates: src/data/pricing.ts. Competitor claims and sources: src/data/compare.ts. */
 
 export const NAV = [
   { label: 'Repair', href: '/services/reputation-repair' },

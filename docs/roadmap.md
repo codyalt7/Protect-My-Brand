@@ -1,11 +1,12 @@
 # ProtectMyBrand: website build and product roadmap
 
-**Internal.** Built from three documents:
+**Internal.** Built from four documents:
 - the build brief ([`build-brief.md`](build-brief.md));
 - the Final Handoff ([`final-handoff.md`](final-handoff.md), which includes the master brief);
-- the Competitive Intelligence & Product Strategy Update ([`competitive-strategy-update.md`](competitive-strategy-update.md)).
+- the Competitive Intelligence & Product Strategy Update ([`competitive-strategy-update.md`](competitive-strategy-update.md));
+- the Comparison & Pricing Handoff ([`comparison-pricing-handoff.md`](comparison-pricing-handoff.md)).
 
-Nothing in Tracks B or C is on the public site. The website sells only confirmed services; the roadmap stays internal.
+Nothing in Track B is on the public site. In Track C, only the approved price ladder is published (Repair, Build, Protect Managed, Owner + Business, Crisis). The website sells only confirmed services; the roadmap stays internal.
 
 **Objective:** a premium, technology-enabled Reputation Intelligence company with managed execution, serving individuals, business owners, businesses, and enterprises. The **Free Digital Presence & Reputation Audit** is the flagship acquisition product, and the existing working scanner is its engine.
 
@@ -14,7 +15,7 @@ Nothing in Tracks B or C is on the public site. The website sells only confirmed
 | Stage | Strategy | What it means in practice | Public site today | Roadmap items |
 |---|---|---|---|---|
 | 1. **Acquire** | Through genuinely valuable free intelligence audits | Real search results, verified findings, a clear path forward. Evidence before payment. | ✅ Home audit block, `/free-scan`, 10 landers, homepage comparison | B1–B6, B11, B13; inbound and outbound acquisition |
-| 2. **Monetize** | Through Build, Repair, Protect and Crisis | Each finding routes to a scoped service, with any quote after the findings | ✅ Four service pages, routing table; prices hidden until approved | Repair, Build, and Protect Managed pricing (`PRICING`) |
+| 2. **Monetize** | Through Build, Repair, Protect and Crisis | Each finding routes to a scoped service, with any quote after the findings | ✅ Four service pages, routing table, approved prices on `/pricing` and the service pages | Commas checkout setup; Protect setup fee (`PRICING` `OPS`) |
 | 3. **Retain** | Through recurring intelligence and monitoring | Protect plans, monthly scorecards, change over time | ✅ Protect page (managed monitoring) | B7 AI capture, B9 historical snapshots, Protect software tiers (`INFRA`, `API`) |
 | 4. **Expand** | Through Private Client and Enterprise | Scoped personal advisory; multi-brand and executive programs | ❌ Not published until scope is confirmed | Private Client, Enterprise readiness (`OPS`, `LEGAL`, `INFRA`) |
 | 5. **Scale** | Through proprietary technology, white-label reports and API access | The audit engine as a product for agencies, PR and law firms | ❌ Not marketed until validated | Dashboard, white-label, API (`INFRA`, `API`, `LEGAL`, `PRICING`) |
@@ -56,11 +57,11 @@ The site keeps the following unchanged:
 | Presence-audit copy and notes prefill on Build, `/lp/local-business`, `/lp/get-on-google`, `/lp/contractors` | ✅ Same endpoint and payload | Build brief §4.6 |
 | `/lp/contractors`: roofing, HVAC, plumbing and contractors, the top outbound Build segment. One audience. | ✅ No outreach is sent | Strategy Update §07 |
 | **Homepage comparison module:** "More than reputation management." ProtectMyBrand vs Traditional ORM focus vs Local SEO focus, by service focus. Not named firms, and not a claim that anyone lacks something. Unready rows (AI search intelligence) are hidden. It sits in section 4, after How it works. | ✅ Live in build | Comparison & Pricing Handoff §01 |
-| **`/compare` provider table:** 7 providers verified live on 29 Nov 2026, each claim with its source, date, scope and approval. Unverified rows stay unpublished (BrandYourself price). Reviewed quarterly. | ✅ Published; linked from the module and the footer | Comparison & Pricing Handoff §02–03 |
-| **`/pricing` page:** setup next to monthly, cadence, minimum term, cancellation and scope. Repair Intro $498 every 29 days is highlighted; the approved ladder for Repair, Build and Protect; Crisis as a custom proposal | ✅ Live (Cody approved 29 Nov 2026). Private Client and Enterprise held by their release gate; software tiers are future | Comparison & Pricing Handoff §04 |
-| `/compare` rebuilt as a sourced benchmark of deliverables. "Unknown" means unconfirmed, not absent. There are no superiority claims, and prices appear only with their stated scope. | ✅ Built, **unpublished**. The build fails if it is switched on while any cell is unverified, pending, or older than 45 days. | Final Handoff §10 |
-| Pricing hidden everywhere: services quote after the audit, Crisis setup is hidden, and the $498 headline is gone | ✅ | Master brief §06; Strategy Update §05 |
-| `/enterprise`, `/private-client`, reputation score, AI or combined audits, software tiers | ❌ Not built. `check:copy` fails if they appear. | Strategy Update §02, §06 |
+| **`/compare` provider table:** 7 providers verified live on 29 Nov 2026, each claim with its source, date, scope and approval. BrandYourself was left off by Cody (29 Nov 2026); any unverified row stays unpublished. Reviewed quarterly. | ✅ Published; linked from the module and the footer | Comparison & Pricing Handoff §02–03 |
+| **`/pricing` page:** setup next to monthly, cadence, minimum term, cancellation and scope. Repair Intro $498 every 29 days is highlighted; a "Which one do you need?" guide; the approved ladder for Repair, Build and Protect; Repair Private by application; Owner + Business; Crisis as a custom proposal | ✅ Live (Cody approved 29 Nov 2026). Private Client and Enterprise held by their release gate; software tiers are future | Comparison & Pricing Handoff §04 |
+| `/compare` rebuilt as a sourced benchmark of deliverables. "Unknown" means unconfirmed, not absent. There are no superiority claims, and prices appear only with their stated scope. | ✅ Published. Rows with an unverified, unapproved or 90-day-old claim are hidden. If fewer than ProtectMyBrand plus two providers remain, the page unpublishes itself; the build never fails on dates. | Final Handoff §10 |
+| ~~Pricing hidden everywhere~~ | Superseded 29 Nov 2026: approved prices are live; Repair Intro $498 every 29 days is highlighted | Master brief §06; Strategy Update §05 |
+| `/enterprise`, `/private-client`, reputation score, AI or combined audits, software tiers | ❌ Not built. `check:copy` fails on an `/enterprise` or `/private-client` page, held plan names and prices, or "reputation score" on Home. AI and combined-audit claims are checked by review. | Strategy Update §02, §06 |
 | Privacy: no names or findings in analytics or ad payloads | ✅ Events carry only page, variant, path context, and submission ID. The name is never in a URL. | Final Handoff §10 |
 
 ## Track B. Backend development (Branden)
@@ -69,7 +70,7 @@ The order follows Strategy Update §09: first preserve and restyle the working r
 
 | # | Work | Flags | Notes |
 |---|---|---|---|
-| B1 | **Inventory the current report.** Get a consented staging example and map every field against the 10-section report contract: executive summary, Google search, media analysis, identity verification, digital presence, Business Profile, AI, owner/company, action plan, engagement. | `BRANDEN` | Gate for everything below. The website copy about links, positions, and positive or neutral findings waits on this (the `/compare` pending cells). |
+| B1 | **Inventory the current report.** Get a consented staging example and map every field against the 10-section report contract: executive summary, Google search, media analysis, identity verification, digital presence, Business Profile, AI, owner/company, action plan, engagement. | `BRANDEN` | Gate for everything below. The website copy about links, positions, and positive or neutral findings waits on this. |
 | B2 | Add the evidence fields to every finding where missing: title, URL, publisher, query and observed rank, publish date, capture time, match status, classification, factual summary, impact, and recommended action. Say "No negative results identified within the searches performed" when that is true. Distinguish *not found*, *not checked*, and *confirmed absent*. | `BRANDEN` `INFRA` | Never invent ranks, dates, counts, or articles. Keep allegations separate from established facts. |
 | B3 | Add positive and neutral results if the report only shows negatives, with counts that reconcile with the evidence | `BRANDEN` | Positive and neutral findings matter as much as negative ones |
 | B4 | **Business subject support.** Confirm the scanner handles business names, plus the age field rule for business subjects. | `BRANDEN` `LEGAL` | The existing contract keeps `age_range` required until approved |
@@ -104,7 +105,7 @@ The order follows Strategy Update §09: first preserve and restyle the working r
 
 ## Track C. Future products and services
 
-Proposals only. None are advertised. Each needs the flags shown.
+Proposals, except the plans marked published below. Each unpublished item needs the flags shown.
 
 The ladder, with its release gates, is in [`src/data/pricing.ts`](../src/data/pricing.ts) (Comparison & Pricing Handoff §04–05).
 
@@ -113,9 +114,10 @@ The ladder, with its release gates, is in [`src/data/pricing.ts`](../src/data/pr
 | Plan | Setup | Monthly | Release gate | Flags |
 |---|---|---|---|---|
 | Repair Core / Plus / Intensive | $0 | $2,500 / $3,750 / $5,625 | Confirm labor, content costs, exclusions, realistic timelines | `PRICING` `OPS` |
-| Repair Private (by application: apply, consult call, written proposal) | Quoted after the consult call | $7,500–$25,000 | Same | `PRICING` `OPS` |
+| Repair Private (by application: apply, consult call, written proposal) | One-time $7,500–$25,000 | Set by severity in the written proposal | Same | `PRICING` `OPS` |
+| Owner + Business (owner's name and business name: Repair + Protect) | None | $4,500 (vs $5,994 bought separately) | Same as Repair, for two subjects with separate findings | `PRICING` `OPS` |
 | Build Starter / Pro / Authority | $1,500 / $3,500 / $7,500 | $497 / $997 / $1,997 (year one: $7,464 / $15,464 / $31,464) | Confirm eligibility, deliverable quantities, setup capacity | `PRICING` `OPS` |
-| Protect Managed / Plus / Executive | TBD | $497 / $997 / $1,497 | Confirm frequency, sources, SLA, escalation | `PRICING` `OPS` |
+| Protect Managed / Plus / Executive | If any, quoted after the audit (Branden to confirm) | $497 / $997 / $1,497 | Confirm frequency, sources, SLA, escalation | `PRICING` `OPS` |
 | Protect Digital / Personal / Business (future software) | TBD | $49 / $99 / $199 | Software built and cost-validated | `INFRA` `API` `PRICING` |
 | Private Client / Executive / Family Office | Custom | $2,500+ / $5,000+ / $10,000+ | Confirm security, access, contracts, staffing | `PRICING` `OPS` `LEGAL` |
 | Enterprise Intelligence / Managed / Strategic | Custom | $5,000+ / $10,000+ / $20,000+ | Same, plus the enterprise readiness list below | `INFRA` `OPS` `LEGAL` `PRICING` |
@@ -123,12 +125,7 @@ The ladder, with its release gates, is in [`src/data/pricing.ts`](../src/data/pr
 
 **Pricing page recommendation.** Show approved starting prices for Repair, Build and Protect, and custom proposals for Private Client, Enterprise and Crisis. Setup fees sit next to monthly fees, along with billing cadence, minimum term, cancellation and scope.
 
-**To publish:**
-1. Set `DECISIONS.showPrices`.
-2. Set `approved: true` on each plan and fill in its TBD fields.
-3. Remove the `/pricing` redirects from `vercel.json`.
-
-`check:copy` enforces each step.
+**Published 29 Nov 2026.** To add a plan later, set `approved: true` and fill its TBD fields; `publicPlans()` keeps incomplete plans off the site. `check:copy` fails if `/pricing` exists while prices are off, or if the old `/pricing` redirect returns.
 
 **Target gross margins:**
 
@@ -151,13 +148,13 @@ At $2,500 a month (Repair Core) and a 65% margin, the direct fulfillment budget 
 **Enterprise readiness (requirements, not current claims).** Multiple brands, authorized executive monitoring, languages, board reports, encryption, access controls, audit logs, NDAs, retention, a named account owner, API and webhooks, and security documents.
 
 **Pricing facts to settle first (Cody).**
-- **The current billing period.** The live $498 Repair is billed every 29 days, which works out to about $522 per calendar month. Confirm what checkout actually does.
+- **The current billing period.** The live $498 Repair is billed every 29 days (12 or 13 charges a year, about $522 per calendar month on average). Confirm this against the plan in Commas.
 - **Existing customers.** Do not migrate them silently.
 - **Cancellation wording.** "Cancel anytime" stays only if billing supports it.
 
 ## Acquisition
 
-- **Inbound.** The free audit is the call to action everywhere. One audience per lander, all on the same scanner. Segment order from the research:
+- **Inbound.** The free audit is the call to action everywhere. One audience per lander, all on the same scanner. Segment order from [`strategy.md`](strategy.md) §3 (the research in `segments-and-policy.md` §7.1 ranks professionals ahead of creators):
   1. local and service businesses stuck on Google;
   2. thin-presence brands and founders;
   3. problem-aware repair;
@@ -178,9 +175,9 @@ At $2,500 a month (Repair Core) and a 65% margin, the direct fulfillment budget 
 ## Measurement
 
 **Site (in place):**
-- GA4 events: `start_scan`, `scan_step_1`, `scan_submitted`, `scan_confirmed` (key event), `view_service`, `book_call_click`.
+- GA4 events: `start_scan`, `scan_step_1`, `scan_submitted`, `scan_confirmed` (key event), `view_service`, `book_call_click`, `compare_cta_click`, `checkout_click`, `private_apply_click`.
 - These need a GA4 ID before they report.
-- The Ads and ChatGPT lead conversion fires only on a confirmed or started scan, with a stable submission ID.
+- The Ads and ChatGPT lead conversion fires only when a scan is accepted (started), with a stable submission ID. The confirmation-link path is B11.
 
 **Business (needs CRM and backend data, `BRANDEN` `OPS`):**
 - confirmed audits;

@@ -166,7 +166,7 @@ These come from Google's help pages. I could not open them, so recheck the wordi
 |---|---|---|
 | Instagram and Threads | Impersonation report form; you do not need an account. It asks for ID (and possibly a selfie), and the ID is deleted within 30 days. In the app: Report → "Pretending to be someone" → Me. | https://help.instagram.com/contact/636276399721841 ; https://help.instagram.com/446663175382270 |
 | Facebook | Imposter form, usable without an account | https://www.socialmediaexaminer.com/how-to-report-fake-accounts-on-instagram-facebook-linkedin-youtube-twitter-and-tiktok/ |
-| TikTok | In the app: Report → account → "Pretending to be someone". On the web: "Report a problem" → Account violation → Impersonation. A US web form reportedly takes up to 10 links per report [VERIFY]. IP complaints use separate forms. | https://support.tiktok.com/en/safety-hc/report-a-problemA ; https://swgfl.org.uk/services/professionals-online-safety-helpline/the-professionals-online-safety-helpline-and-tiktok/ ; https://www.redpoints.com/blog/report-fake-accounts-on-tiktok/ |
+| TikTok | In the app: Report → account → "Pretending to be someone". On the web: "Report a problem" → Account violation → Impersonation. A US web form reportedly takes up to 10 links per report [VERIFY]. IP complaints use separate forms. | https://support.tiktok.com/en/safety-hc/report-a-problem ; https://swgfl.org.uk/services/professionals-online-safety-helpline/the-professionals-online-safety-helpline-and-tiktok/ ; https://www.redpoints.com/blog/report-fake-accounts-on-tiktok/ |
 | YouTube | The impersonation policy covers channels that copy another channel's look. Fan channels must say "fan" in the channel name or handle. Report from the channel page: Report user → Impersonation. The copyright webform is separate. AI likeness can be handled through likeness detection in Studio, and through the privacy complaint process [UNVERIFIED]. | https://support.google.com/youtube/answer/2801947 |
 | Paid option | Meta Verified includes impersonation protection [UNVERIFIED] | — |
 
@@ -204,7 +204,7 @@ CreatorIQ (July 2025) found creators rank algorithm volatility (18%) and inconsi
 ### 2.5 Agencies in this space, and prices
 
 - **Few publish prices.** Examples:
-  - Minclaw lists YouTubers, TikTokers, Twitch streamers and OnlyFans creators among its clients and claims 200k+ content removals (self-reported): https://www.minclaw.com/?p=10022034
+  - Minc Law lists YouTubers, TikTokers, Twitch streamers and OnlyFans creators among its clients and claims 200k+ content removals (self-reported): https://www.minclaw.com/?p=10022034
   - Erase.com shows a "minimum campaign $1,000+" on an undated Influencer Marketing Hub listing: https://influencermarketinghub.com/reputation-management-agencies/
   - Viral Nation sells brand safety and talent management.
 - **General pricing for individuals:**

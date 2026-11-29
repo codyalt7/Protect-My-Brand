@@ -2,7 +2,7 @@
 
 Prepared 29 November 2026 from two research passes (full reports with sources in [`research/competitors.md`](research/competitors.md) and [`research/segments-and-policy.md`](research/segments-and-policy.md)) and the build brief ([`build-brief.md`](build-brief.md)).
 
-> **Superseded in part (Competitive Strategy Update, 28 Nov 2026).** Product priorities, internal pricing proposals, and the backend and future-product plan now live in [`roadmap.md`](roadmap.md). The "where PMB wins" points below are **hypotheses**. Competitor capabilities were reviewed from public descriptions, not hands-on tests; absence of evidence is not evidence of absence. Do not publish any comparison until it has been validated with authorized test subjects and sourced cell by cell.
+> **Superseded in part (Competitive Strategy Update, 28 Nov 2026).** Product priorities, internal pricing proposals, and the backend and future-product plan now live in [`roadmap.md`](roadmap.md). The "where PMB wins" points below are **hypotheses**. Competitor capabilities were reviewed from public descriptions, not hands-on tests; absence of evidence is not evidence of absence. Comparisons are now published only as sourced, dated claims (see `research/competitor-selection.md`); the points below stay hypotheses until tested with authorized subjects.
 >
 > **Terminology update (master brief).** The lead magnet is now the **Free Digital Presence & Reputation Audit** and the brand is **ProtectMyBrand, Reputation Intelligence**. Read "scan" below as the audit; the scanner is still the engine behind it.
 >
@@ -74,7 +74,7 @@ Prepared 29 November 2026 from two research passes (full reports with sources in
 
 > **Decided 29 Nov 2026.** Cody kept the intro $498 (Repair Intro, billed every 29 days) and approved the Comparison & Pricing Handoff ladder, with Repair Core set at $2,500 a month instead of the proposed $2,250. It is now live on `/pricing`. The options below are kept for history.
 
-The site currently shows **no suggested prices** (brief default). Crisis setup ($10k–$30k) is shown because it is already public. Two directions are on the table:
+Before 29 Nov 2026 the site showed no suggested prices; Crisis setup ($10k–$30k) was shown because it was already public. Two directions are on the table:
 
 **A. The brief's §12 "25% under Pros and X" table.** Repair Core from $2,250/mo, Protect from $497/mo, Build Starter $1,500 setup + $497/mo. Flip `DECISIONS.showPrices` in `src/config/site.ts` and every service page and `/compare` updates.
 
@@ -104,7 +104,7 @@ The site promises "a private report of what we can verify on page one, what belo
 - **Removal requests only where a policy or the law applies.** Never file fake DMCA notices or forged court orders; both are documented fraud patterns in this industry.
 - **Google spam policies:** do not sell backlinks, "premium placements", or parasite pages as suppression deliverables (site-reputation-abuse and link-scheme rules).
 - **Attorneys:** ABA Model Rules 7.1–7.3; Florida Bar Rule 4-7.13 (testimonials only from real clients with consent and no payment; past results must be objectively verifiable). The attorneys lander already says "we will not ask you to break them."
-- **Doctors and dentists:** review replies must never confirm someone is a patient. HHS OCR has fined dental practices for review replies ($10k–$50k, 2019–2023).
+- **Doctors and dentists:** review replies must never confirm someone is a patient. HHS OCR has fined dental and other practices for review replies ($10k–$50k, 2019–2023).
 - **Florida mugshot law (s. 901.43):** removal must be free within 10 days of a written request. Point people to it; never charge to do what the law makes free.
 - **Minors:** the scan form still has an "Under 18" option from the live site. Counsel decides.
 

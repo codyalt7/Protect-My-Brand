@@ -331,7 +331,11 @@
     intakeFailed = false;
   }
 
+  // Personalize /thank-you only for what looks like a person's name: never for
+  // a business context or a name with a company marker ("Acme Plumbing LLC").
+  var BUSINESS_MARKER = /(^|\s)(llc|l\.l\.c\.|inc\.?|corp\.?|co\.|ltd\.?|llp|pllc|company|group|agency|studio|clinic|&)(\s|$)|\d/i;
   function reportFirstName(subject) {
+    if (currentPath() === 'business' || BUSINESS_MARKER.test(String(subject || ''))) return '';
     var token = String(subject || '').trim().split(/\s+/)[0] || '';
     var name = token.replace(/^[.,!?:;]+|[.,!?:;]+$/g, '');
     return /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’-]{0,39}$/.test(name) ? name : '';
@@ -476,8 +480,8 @@
     captcha: ['The security check expired.', 'Please complete a fresh security check, then start the audit again.'],
     'rate-limit': ['Too many audits were requested.', 'Please wait a little while before trying again from this network.'],
     'scan-session': ['We could not open this audit securely.', 'Please try again. If it keeps happening, email us and we will run it for you.'],
-    network: ['We could not reach the scan service.', 'Your audit did not start. Check your connection and try again.'],
-    'scan-timeout': ['This is taking longer than expected.', 'Your audit did not finish. Please try again.'],
+    network: ['We could not reach the audit service.', 'Check your connection and try again.'],
+    'scan-timeout': ['This is taking longer than expected.', 'Please try again.'],
     'scan-failed': ['We could not complete this audit.', 'No incomplete or unverified results were shown. Please try again.'],
     'retry-limit': ['This audit has reached its retry limit.', 'Please start a new audit.'],
     'retry-expired': ['This audit’s retry window has expired.', 'Please start a new audit.'],
@@ -513,7 +517,7 @@
       showAlert([{ id: info.id, message: info.copy }], 'Please check your audit details.');
       return;
     }
-    setStatus('error', ERROR_COPY[lastErrorCode] || ['We could not start your audit.', 'Your audit did not start. Please try again.']);
+    setStatus('error', ERROR_COPY[lastErrorCode] || ['We could not start your audit.', 'Please try again.']);
   }
 
   function setStatus(mode, copy) {
@@ -529,7 +533,8 @@
       if (error) error.hidden = true;
       return;
     }
-    if (title) title.textContent = 'Your audit did not start.';
+    var unfinished = lastErrorCode === 'scan-timeout' || lastErrorCode === 'scan-failed';
+    if (title) title.textContent = unfinished ? 'Your audit did not finish.' : 'Your audit did not start.';
     if (panel) panel.classList.add('is-error');
     if (sending) sending.hidden = true;
     if (error) error.hidden = false;

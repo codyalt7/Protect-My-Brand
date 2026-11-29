@@ -10,6 +10,10 @@ const cancel = DECISIONS.cancelAnytime ? ' Cancel anytime.' : '';
 const perText = (per: string) => (per === '/mo' ? '/mo' : ` ${per}`);
 const intro = plans.find((p) => p.intro);
 const others = plans.filter((p) => !p.intro);
+const hasApply = plans.some((p) => p.apply);
+const figureLine = service === 'crisis'
+  ? 'We quote after your first call, before you pay.'
+  : `Your audit names the figure for your case before you pay.${hasApply ? ' Repair Private is set in a written proposal after a consult call.' : ''}`;
 const billingLine = intro && others.length
   ? `${intro.name} is billed every 29 days; other plans are ${others[0].cadence.toLowerCase()}.`
   : `${plans[0]?.cadence ?? ''}.`;
@@ -32,7 +36,7 @@ const billingLine = intro && others.length
           </li>
         ))}
       </ul>
-      <p class="plan-terms">{billingLine} {plans[0].minimumTerm}. {plans[0].cancellation}. Your audit names the figure for your case before you pay. Results vary.</p>
+      <p class="plan-terms">{billingLine} {plans[0].minimumTerm}. {plans[0].cancellation}. {figureLine} Results vary.</p>
       {service !== 'crisis' && <p class="mt-8 small"><a href="/pricing">See every plan on the pricing page</a></p>}
     </>
   ) : service === 'crisis' ? (

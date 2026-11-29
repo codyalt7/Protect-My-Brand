@@ -23,7 +23,7 @@ const COPY = {
   },
   presence: {
     title: 'Start your free presence audit.',
-    line: 'We check what appears for your name or business, what is missing, and a recommended next step. Your report is private.',
+    line: 'We check what appears for your name or business and what is missing, and recommend a next step. Your report is private.',
   },
 };
 const copy = COPY[variant];
@@ -123,7 +123,7 @@ const showHead = mode === 'dialog';
             </div>
           </div>
         </details>
-        <p class="scan-covers"><b>Every scan covers:</b> reviews, arrest and court records, old news, explicit content, and negative articles.</p>
+        <p class="scan-covers"><b>Every audit covers:</b> reviews, arrest and court records, old news, explicit content, and negative articles.</p>
         <div class="field">
           <label for="scanIssue">Anything specific? <span class="optional">(optional)</span></label>
           <textarea id="scanIssue" name="specific_issue" maxlength="1000" rows="3" placeholder="A URL or issue you want us to check"></textarea>
@@ -135,7 +135,7 @@ const showHead = mode === 'dialog';
         </div>
         <label class="consent-field">
           <input id="scanConsent" name="search_consent" type="checkbox" required />
-          <span>I authorize Protect My Brand to search public web, news, legal, forum and social results for this scan and agree to the <a href="/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/legal/terms" target="_blank" rel="noopener">Terms</a>.</span>
+          <span>I authorize Protect My Brand to search public web, news, legal, forum and social results for this audit and agree to the <a href="/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/legal/terms" target="_blank" rel="noopener">Terms</a>.</span>
         </label>
         <div class="scan-actions">
           <button class="back-link" type="button" data-back>Back</button>
@@ -164,7 +164,7 @@ const showHead = mode === 'dialog';
       <div class="sending" data-status-sending><span class="spinner" aria-hidden="true"></span><span>Sending your details securely…</span></div>
       <div data-status-error hidden>
         <b data-error-title>We could not start your audit.</b>
-        <span data-error-detail>Your audit did not start. Please try again.</span>
+        <span data-error-detail>Please try again.</span>
         <div class="actions">
           <button class="btn btn--primary btn--sm" type="button" id="retryScan">Try again</button>
           <button class="back-link" type="button" data-edit>Edit details</button>

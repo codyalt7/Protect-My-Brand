@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE, mailto, bookCallHref } from '../config/site';
+import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
 ---
 <Base
   title="Your audit is running | Protect My Brand"
@@ -19,7 +19,7 @@ import { SITE, mailto, bookCallHref } from '../config/site';
       <p class="mt-16 muted">If you do not see it, check your spam or promotions folder for {SITE.email}. You can close this page; the report still arrives by email.</p>
 
       <div class="status-panel mt-32" id="scanStatus" hidden aria-live="polite">
-        <b id="scanStatusTitle">Scan status</b>
+        <b id="scanStatusTitle">Audit status</b>
         <span id="scanStatusDetail"></span>
       </div>
 
@@ -31,7 +31,7 @@ import { SITE, mailto, bookCallHref } from '../config/site';
       </ol>
 
       <hr class="rule mt-48" />
-      <p class="mt-24 muted">Questions while you wait? <a href={bookCallHref()} data-track="book_call_click">Book a call</a> or email <a href={mailto()}>{SITE.email}</a>.</p>
+      <p class="mt-24 muted">Questions while you wait? {DECISIONS.bookingUrl ? <><a href={bookCallHref()} data-track="book_call_click">Book a call</a> or email</> : 'Email'} <a href={mailto()}>{SITE.email}</a>.</p>
     </div>
   </section>
   <script src="/js/thank-you.js" defer></script>
