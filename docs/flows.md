@@ -54,6 +54,32 @@ docs.whop.com is blocked by this environment's network, so these facts come from
 - "Monthly" is a 30-day billing period in Whop.
 - Node's built-in `fetch` ignores the proxy, so run these scripts with `NODE_USE_ENV_PROXY=1`; the npm script sets it.
 
+## Payment webhook (built 29 Nov 2026)
+
+`api/whop-webhook.mjs` is a Vercel function at `POST /api/whop-webhook`; the logic is in `lib/whop-webhook.mjs`. It works in this order:
+
+1. Verifies Whop's signature with `unwrapWebhook` from `@whop/sdk/helpers`. An unsigned delivery gets a 401.
+2. Skips deliveries already processed (`webhook_events`).
+3. Saves the customer (`people`, by email), the order (`orders`, by `whop_payment_id`, with the plan name from `whop/plans.<env>.json`, and the audit when the checkout metadata carries `report_id`) and memberships (`memberships`, by `whop_membership_id`).
+4. Hands the event to Inngest, using the delivery ID as the event ID: `pmb/purchase.completed`, `pmb/payment.failed`, `pmb/payment.refunded`, `pmb/payment.disputed` or `pmb/membership.canceling`.
+5. Records the delivery last. If anything fails, it returns a 500, Whop retries, and every write is an upsert, so the retry is safe.
+
+**Checks**
+- `npm run test:flows` (offline): signatures, duplicates, retries, status changes.
+- `npm run flows:live-check`: one signed test payment through the real Supabase project, then deletes what it created. Passed on 29 Nov 2026.
+
+**Vercel environment variables** (the Preview environment first):
+
+| Variable | Value |
+|---|---|
+| `SUPABASE_URL` | `https://dlpovwfuwfriydznwajk.supabase.co` |
+| `SUPABASE_SECRET_KEY` | the `sb_secret_` key |
+| `WHOP_ENVIRONMENT` | `sandbox` (Preview); `production` at launch |
+| `WHOP_WEBHOOK_SECRET` | the `ws_` secret Whop shows when the webhook is created |
+| `INNGEST_EVENT_KEY` | optional until the email flows are live |
+
+**Register the webhook in Whop** once a preview URL exists: `https://<preview>/api/whop-webhook` for `payment.succeeded`, `payment.failed`, `refund.created`, `dispute.created`, `membership.activated` and `membership.updated`.
+
 ## Flows (Inngest)
 
 1. **Purchase.** Trigger: `payment.succeeded` or `membership.activated`.
