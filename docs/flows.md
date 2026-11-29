@@ -78,6 +78,10 @@ docs.whop.com is blocked by this environment's network, so these facts come from
 | `WHOP_WEBHOOK_SECRET` | the `ws_` secret Whop shows when the webhook is created |
 | `INNGEST_EVENT_KEY` | optional until the email flows are live |
 
+`vercel.json` ships `whop/*.json` with the function (`includeFiles`), so it can name the plan from the Whop plan ID.
+
+**Vercel access (checked 29 Nov 2026).** The Vercel token we have is a Contributor's: it sees only Branden's `protectmybrand` project (his Next.js rework, linked to `CondyB/website-rework-2025`) and cannot create projects. The project serving protectmybrand.com is in a team or account it cannot see. We need either a Member role in that team, or access to the team that serves protectmybrand.com.
+
 **Register the webhook in Whop** once a preview URL exists: `https://<preview>/api/whop-webhook` for `payment.succeeded`, `payment.failed`, `refund.created`, `dispute.created`, `membership.activated` and `membership.updated`.
 
 ## Flows (Inngest)

@@ -5,6 +5,11 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/whop-webhook.mjs": {
+      "includeFiles": "whop/*.json"
+    }
+  },
   "redirects": [
     {
       "source": "/",
