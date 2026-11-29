@@ -37,6 +37,11 @@ export type Plan = {
   /** The entry plan; highlighted. */
   intro?: boolean;
   /**
+   * Sold by application only: apply, consult call, written proposal. Never
+   * gets a checkout button; the CTA is DECISIONS.applyUrl (see applyHref).
+   */
+  apply?: boolean;
+  /**
    * Optional Commas checkout link for this plan (checkout runs on Commas,
    * not on this site). When set, the plan card on /pricing shows a
    * "Start this plan" button. Leave empty to keep the free audit as the only CTA.
@@ -60,7 +65,8 @@ export const PLANS: Plan[] = [
   { service: 'repair', name: 'Repair Core', price: '$2,500', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true },
   { service: 'repair', name: 'Repair Plus', price: '$3,750', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Core, with wider search terms and more assets', releaseGate: REPAIR_GATE, approved: true },
   { service: 'repair', name: 'Repair Intensive', price: '$5,625', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Plus, with a tighter review cadence', releaseGate: REPAIR_GATE, approved: true },
-  { service: 'repair', name: 'Repair Private', price: '$7,500+', per: '/mo', setup: 'Custom', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Heavier or multi-name cases, quoted in writing', releaseGate: REPAIR_GATE, approved: true },
+  // Top tier (Cody, 29 Nov 2026): $7,500–$25,000/mo, by application and consult call.
+  { service: 'repair', name: 'Repair Private', price: '$7,500–$25,000', per: '/mo', setup: 'Setup quoted after your consult call', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'High-profile, heavier or multi-name cases, scoped in a written proposal', releaseGate: REPAIR_GATE, approved: true, apply: true },
   // Build
   { service: 'build', name: 'Build Starter', price: '$497', per: '/mo', setup: '$1,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Business Profile setup or cleanup when eligible, core directories, branded search, profiles, review strategy, monthly report', releaseGate: BUILD_GATE, approved: true },
   { service: 'build', name: 'Build Pro', price: '$997', per: '/mo', setup: '$3,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Starter, plus broader content, outreach, schema and AI-answer checks', releaseGate: BUILD_GATE, approved: true },

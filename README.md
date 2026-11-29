@@ -59,6 +59,7 @@ All in `src/config/site.ts` (`DECISIONS`) or `public/js/config.js`:
 - `auditPathSelector`: show the personal/business choice in the hero and form. Default **off** until Branden approves the backend contract. Launch is the existing single-subject scan with a rebranded UI.
 - `notePathInIntake` (in `public/js/config.js`): add an "Audit path:" line to the notes field. Default **off**, so the payload is identical to the live site's.
 - `bookingUrl`, `phone`, `sameAs`: empty until supplied. "Book a call" falls back to email.
+- `applyUrl`: the application link for Repair Private (by application and consult call). Best: a booking page that asks the application questions first (for example a Calendly routing form). Empty falls back to `bookingUrl`, then to an email with the application questions filled in.
 - `ga4Id`: GA4 measurement ID. Empty means GA4 is off.
 - `sendAttribution`: send stored UTMs and gclid with the intake. Off until Branden confirms the API accepts the field.
 - `thankYouStatusPolling`: show real scan status on `/thank-you`. Off until Branden confirms.

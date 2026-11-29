@@ -1,7 +1,7 @@
 ---
 // Approved, released plans only (src/data/pricing.ts). Setup sits beside the
 // price, with billing cadence, minimum term and cancellation stated per plan.
-import { DECISIONS } from '../config/site';
+import { DECISIONS, applyHref } from '../config/site';
 import { publicPlans, PRICE_FALLBACK } from '../data/pricing';
 interface Props { service: 'repair' | 'protect' | 'build' | 'crisis'; fallback?: string }
 const { service, fallback } = Astro.props;
@@ -22,8 +22,8 @@ const billingLine = intro && others.length
         {plans.map((plan) => (
           <li class:list={['plan-row', plan.intro && 'plan-row--intro']}>
             <div class="plan-name">
-              <b>{plan.name}</b>{plan.intro && <span class="plan-flag">Intro</span>}
-              <small>{plan.scope}</small>
+              <b>{plan.name}</b>{plan.intro && <span class="plan-flag">Intro</span>}{plan.apply && <span class="plan-flag plan-flag--quiet">By application</span>}
+              <small>{plan.scope}{plan.apply && <> <a href={applyHref(plan.name)} data-track="private_apply_click">Apply for a consult call</a>.</>}</small>
             </div>
             <div class="plan-price">
               <span class="plan-amt">{plan.price}</span><span class="plan-per">{perText(plan.per)}</span>

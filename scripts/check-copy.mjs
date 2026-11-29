@@ -13,7 +13,7 @@ const BANNED_PHRASES = ['we bury', 'bury it', 'we will get it taken down', 'we c
   'act now', 'countdown', 'complaint found', 'guaranteed removal', 'guaranteed ranking', 'as seen in', '#1', 'number one'];
 // Suggested prices (brief §12) must not appear until Cody confirms.
 // ($7,500/mo alone is Reputation Pros' published Elite price, so PMB's suggestion is matched as 'From $7,500/mo'.)
-const SUGGESTED = ['$2,500', '$3,750', '$5,625', '$7,500+', '$497', '$997', '$1,497', '$1,500', '$3,500', '$1,997', '$49/mo', '$99/mo', '$199/mo', '$2,500+', '$6,000', 'Managed from $599'];
+const SUGGESTED = ['$2,500', '$3,750', '$5,625', '$7,500–$25,000', '$25,000', '$497', '$997', '$1,497', '$1,500', '$3,500', '$1,997', '$49/mo', '$99/mo', '$199/mo', '$2,500+', '$6,000', 'Managed from $599'];
 
 const site = readFileSync(new URL('../src/config/site.ts', import.meta.url), 'utf8');
 const showPrices = /showPrices:\s*true/.test(site);

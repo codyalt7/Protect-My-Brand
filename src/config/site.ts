@@ -71,6 +71,13 @@ export const DECISIONS = {
   auditPathSelector: false,
   /** Booking URL (Calendly, SavvyCal...). Empty = mailto fallback per the brief. */
   bookingUrl: '',
+  /**
+   * Application link for plans sold by application (Repair Private): ideally a
+   * booking page that asks the application questions before the consult call
+   * (e.g. a Calendly routing form). Empty = bookingUrl, else an email with the
+   * application questions filled in.
+   */
+  applyUrl: '',
   /** Published phone number. Empty = email only (brief default). */
   phone: '',
   /** LinkedIn company page etc. Only profiles that really exist. */
@@ -81,6 +88,20 @@ export const mailto = (subject?: string) =>
   `mailto:${SITE.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 
 export const bookCallHref = () => DECISIONS.bookingUrl || mailto('Book a call');
+
+/** Questions asked of top-tier applicants when no application form is configured. */
+export const APPLY_QUESTIONS = [
+  'Name or business:',
+  'Website or main profile:',
+  'What shows up now when people search (links help):',
+  'How many names or brands are involved:',
+  'When do you need this handled:',
+  'Best phone number and times for a consult call:',
+];
+
+export const applyHref = (plan = 'Repair Private') =>
+  DECISIONS.applyUrl || DECISIONS.bookingUrl ||
+  `mailto:${SITE.email}?subject=${encodeURIComponent(`${plan} application`)}&body=${encodeURIComponent(APPLY_QUESTIONS.join('\n\n') + '\n')}`;
 
 /** Proposed prices and release gates live in src/data/pricing.ts (approval required). */
 

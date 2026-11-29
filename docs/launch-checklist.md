@@ -28,7 +28,8 @@ This file tracks two things:
 - **BrandYourself: left off** `/compare` entirely.
 - **Intro $498 kept.** Repair Intro is shown as **$498 every 29 days** (that's how checkout bills it: 13 charges a year), with setup by severity as on the live site: $0 for light cases, from $2,500 when negatives are on page one. It is the highlighted entry plan on `/pricing` and on the Repair page.
 - **Ladder approved and published:**
-  - Repair Core ($2,500/mo; raised from the proposed $2,250 so it matches the $2,500 Intro setup for page-one negatives), Plus, Intensive and Private;
+  - Repair Core ($2,500/mo; raised from the proposed $2,250 so it matches the $2,500 Intro setup for page-one negatives), Plus and Intensive;
+  - Repair Private, the top tier: $7,500–$25,000/mo, **by application and consult call** only. It never gets a checkout button. Its "Apply" button uses `DECISIONS.applyUrl`, then `bookingUrl`, then an email with the application questions filled in;
   - Build Starter, Pro and Authority;
   - Protect Managed, Plus and Executive;
   - Crisis, as a custom proposal from $10,000 per project.

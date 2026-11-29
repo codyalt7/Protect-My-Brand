@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Limits from '../components/Limits.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE } from '../config/site';
+import { SITE, DECISIONS, applyHref } from '../config/site';
 import { publicPlans, type Plan } from '../data/pricing';
 import { breadcrumbSchema, faqSchema, type QA } from '../lib/schema';
 
@@ -22,11 +22,18 @@ const groups: { key: Plan['service']; title: string; line: string; href: string 
   { key: 'crisis', title: 'Crisis', line: 'Get human help when a new issue spreads.', href: '/services/crisis-response' },
 ];
 const plans = publicPlans();
+const applyByEmail = !DECISIONS.applyUrl && !DECISIONS.bookingUrl;
+const applySteps = [
+  { b: 'Apply.', t: 'Tell us about the case in a few short answers.' },
+  { b: 'Consult call.', t: 'If it is a fit, we book a call and review what we found.' },
+  { b: 'Written proposal.', t: 'Scope and your monthly figure, in writing, before you pay.' },
+];
 const perText = (per: string) => (per === '/mo' ? '/mo' : per);
 const faqs: QA[] = [
   { q: 'Why does the intro plan bill every 29 days?', a: 'That is how the existing Repair Intro plan is billed today: 13 charges a year. Other plans are billed monthly. Your checkout states the exact billing before you pay.' },
   { q: 'Do I have to choose a plan before the audit?', a: 'No. Start with the free audit. Your report recommends a route and names the figure for your case before you pay anything.' },
   { q: 'Is there a contract?', a: 'No long-term contract. Plans are month to month, and you can cancel anytime.' },
+  { q: 'How do I get Repair Private?', a: 'Repair Private is by application. Apply first; if your case is a fit, we book a consult call. You then get a written proposal, from $7,500 to $25,000 a month depending on scope, before you pay anything.' },
 ];
 ---
 <Base
@@ -46,8 +53,9 @@ const faqs: QA[] = [
   </section>
 
   {groups.map((g) => {
-    const list = plans.filter((p) => p.service === g.key);
-    return list.length > 0 && (
+    const list = plans.filter((p) => p.service === g.key && !p.apply);
+    const applyList = plans.filter((p) => p.service === g.key && p.apply);
+    return list.length + applyList.length > 0 && (
       <section class="section price-group" aria-labelledby={`price-${g.key}`}>
         <div class="container">
           <div class="cmp-group-head">
@@ -69,12 +77,35 @@ const faqs: QA[] = [
                   <li>{p.minimumTerm}</li>
                   <li>{p.cancellation}</li>
                 </ul>
-                {p.checkoutUrl && /^https:\/\//.test(p.checkoutUrl) && (
+                {!p.apply && p.checkoutUrl && /^https:\/\//.test(p.checkoutUrl) && (
                   <a class="btn btn--quiet btn--sm plan-card-buy" href={p.checkoutUrl} rel="noopener" data-track="checkout_click">Start this plan</a>
                 )}
               </article>
             ))}
           </div>
+          {applyList.map((p) => (
+            <article class="plan-apply" aria-labelledby={`plan-${p.name.replace(/\W+/g, '-').toLowerCase()}`}>
+              <div class="plan-apply-main">
+                <span class="plan-flag plan-flag--apply">By application</span>
+                <h3 id={`plan-${p.name.replace(/\W+/g, '-').toLowerCase()}`}>{p.name}</h3>
+                <p class="plan-card-price"><span class="plan-amt">{p.price}</span> <span class="plan-per">{perText(p.per)}</span></p>
+                <p class="plan-card-setup">{p.setup}</p>
+                <p class="plan-apply-scope">{p.scope}</p>
+                <ul class="plan-card-terms" aria-label="Billing terms">
+                  <li>{p.cadence}</li>
+                  <li>{p.minimumTerm}</li>
+                  <li>{p.cancellation}</li>
+                </ul>
+              </div>
+              <div class="plan-apply-side">
+                <ol class="plan-apply-steps">
+                  {applySteps.map((s) => <li><b>{s.b}</b> {s.t}</li>)}
+                </ol>
+                <a class="btn btn--primary plan-apply-cta" href={applyHref(p.name)} data-track="private_apply_click">Apply for {p.name} <Icon name="arrow" class="arrow" /></a>
+                {applyByEmail && <p class="plan-apply-note">Opens an email with the application questions. Send it to {SITE.email}.</p>}
+              </div>
+            </article>
+          ))}
         </div>
       </section>
     );

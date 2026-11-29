@@ -113,7 +113,7 @@ The ladder, with its release gates, is in [`src/data/pricing.ts`](../src/data/pr
 | Plan | Setup | Monthly | Release gate | Flags |
 |---|---|---|---|---|
 | Repair Core / Plus / Intensive | $0 | $2,500 / $3,750 / $5,625 | Confirm labor, content costs, exclusions, realistic timelines | `PRICING` `OPS` |
-| Repair Private | Custom | $7,500+ | Same | `PRICING` `OPS` |
+| Repair Private (by application: apply, consult call, written proposal) | Quoted after the consult call | $7,500–$25,000 | Same | `PRICING` `OPS` |
 | Build Starter / Pro / Authority | $1,500 / $3,500 / $7,500 | $497 / $997 / $1,997 (year one: $7,464 / $15,464 / $31,464) | Confirm eligibility, deliverable quantities, setup capacity | `PRICING` `OPS` |
 | Protect Managed / Plus / Executive | TBD | $497 / $997 / $1,497 | Confirm frequency, sources, SLA, escalation | `PRICING` `OPS` |
 | Protect Digital / Personal / Business (future software) | TBD | $49 / $99 / $199 | Software built and cost-validated | `INFRA` `API` `PRICING` |
