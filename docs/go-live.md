@@ -1,20 +1,22 @@
 # Go-live plan
 
-Written 29 Nov 2026. Three stages. The site can launch first, because the form sends exactly what the live site sends today. Payments and email flows come next. The scanner hand-off comes last, because it needs Branden.
+Written 29 Nov 2026. Three stages. The site can launch today, because the form sends exactly what the live site sends. Payments and email flows come next. The scanner hand-off comes last, because it needs Branden.
 
-## Stage 1: new site live (about a week)
+## Stage 1: new site live (same day, about 20 minutes)
 
-| # | Step | Who |
+The site needs no environment variables or keys. All of its config is in the repo.
+
+| # | Step | Where |
 |---|---|---|
-| 1 | Add Cody to the Vercel project that serves protectmybrand.com, and connect this GitHub repo to it | Owner of the Vercel project |
-| 2 | Deploy this branch as a preview; review every page on a phone and a desktop | Claude, then Cody |
-| 3 | Run one staging scan from the preview: the form reaches the scanner and the report email arrives | Branden |
-| 4 | Booking link for calls with Branden (`bookingUrl`), GA4 ID (optional) | Cody, Branden |
-| 5 | Counsel reviews the Privacy Policy and Terms (they now name Whop, and still note older Commas plans) | Counsel |
-| 6 | Merge to the production branch; Vercel deploys. Instant Rollback stays ready | Cody approves, Claude merges |
-| 7 | After launch: one real scan with permission, conversion tags firing, sitemap submitted in Search Console | Cody, Branden, Claude |
+| 1 | Connect `codyalt7/Protect-My-Brand` to the existing protectmybrand.com project (Settings → Git). The Vercel GitHub app needs access to the repo | Vercel |
+| 2 | Build settings: Framework **Astro**, Build command `npm run build`, Output directory `dist`, Node.js **22.x** | Vercel → Settings → Build & Deployment |
+| 3 | Vercel builds a **preview** of branch `claude/clever-pascal-3rdojz`. Review it on a phone and a desktop. On preview links the audit form shows a "preview only" message and tags stay off; that is by design | Vercel → Deployments |
+| 4 | On that deployment, choose **Promote to Production**. protectmybrand.com switches to the new site. The old site stays one click away under Instant Rollback | Vercel |
+| 5 | Run one real scan on protectmybrand.com (with permission) and confirm the report email arrives. Check that the Google Ads and ChatGPT tags load and that a few old URLs redirect | Live site |
+| 6 | Submit `https://www.protectmybrand.com/sitemap.xml` in Google Search Console | Search Console |
+| 7 | Set the production branch (e.g. `main`), so future merges deploy automatically | Vercel → Settings → Git |
 
-What isn't needed for stage 1: Whop links (without them, "Start this plan" buttons stay hidden), Supabase, and Resend.
+Can follow after launch: Branden's booking link (until then, "Book a call" opens an email), the GA4 ID, the Whop plan links (until then, "Start this plan" buttons stay hidden), and counsel's review of the legal pages. Launching before counsel's review is Cody's call.
 
 ## Stage 2: payments and email flows (1–2 weeks after the accounts exist)
 
