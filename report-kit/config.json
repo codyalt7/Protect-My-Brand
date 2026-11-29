@@ -9,5 +9,8 @@
   "apply_url": "",
   "privacy_url": "https://www.protectmybrand.com/legal/privacy",
   "pricing_url": "https://www.protectmybrand.com/pricing",
-  "timezone": "America/New_York"
+  "timezone": "America/New_York",
+  "checkout_hosts": [],
+  "checkout_ref_param": "",
+  "scoring_enabled": true
 }

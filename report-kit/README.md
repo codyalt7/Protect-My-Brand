@@ -19,6 +19,7 @@ scanner ──> report.json ──> render.mjs ──> report.pdf + email-report
 |---|---|
 | `schema/audit-report.schema.json` | The data contract (JSON Schema 2020-12). Every field is documented inline. |
 | `render.mjs` | Validates a report, builds the view, renders the HTML and text, and prints the PDF with headless Chromium. |
+| `score.mjs`, [`SCORING.md`](SCORING.md) | PMB Reputation Score v1.0 (approved by Cody, 29 Nov 2026): Reputation and Visibility, computed from the evidence. |
 | `templates/*.mustache` | Logic-less Mustache templates: report, report email (HTML and text), confirmation email (HTML and text). |
 | `config.json` | Company name, sender, links, the **mailing address** (required before sending), booking and apply links, timezone. |
 | `samples/` | Fictional sample data: a person with a court case and a forum allegation, a local business with a thin presence, and a confirmation request. |
@@ -65,11 +66,12 @@ These block rendering:
   - So are guarantees, unless negated.
 - **Business Profile:** business audits only, and "unclaimed" only when verified.
 - **Plans:** an `engagement.plan_name` must be a plan published on `/pricing` (read from `src/data/pricing.ts`).
-- **Score:** the PMB Reputation Score is **never shown** unless `score.methodology_approved` is true (Final Handoff §09).
+- **Score:** the kit computes the PMB Reputation Score (method v1.0, [`SCORING.md`](SCORING.md)); the scanner never supplies it, so it always matches the evidence. Reputation and Visibility are kept apart, and a person with too few verified results is not scored.
+- **Plans:** the recommended plan, its upgrade and the Protect add-on come from `/plans.json`, the same data as `/pricing`. A by-application plan can never carry a checkout link, and checkout links can be limited to approved hosts (`config.checkout_hosts`).
 
 These come back as warnings (fatal with `--strict`):
 - an empty mailing address;
-- a hidden score;
+- a recommended plan with no checkout link yet (the report then offers a reply);
 - a snapshot row captured under another query;
 - a first name that looks like the first word of a business name.
 
@@ -102,7 +104,13 @@ These come back as warnings (fatal with `--strict`):
    - routes (Repair, Build, Protect, Crisis, no action, clarify identity), each tied to finding numbers;
    - an optional four-step timeline, labelled as a plan, not a promise;
    - an optional plan and price, always after the findings.
-8. **Next step:**
+8. **Your plan options**, after the findings. Each option has its own button:
+   - the plan we recommend, with its checkout;
+   - the next tier up (`upgrade_to`), shown with the monthly difference;
+   - **Protect Managed as protection moving forward**, shown with the combined monthly total.
+
+   Buttons go to the Commas checkout links in `src/data/pricing.ts`, served through `/plans.json`, or to a case-specific link the scanner passes (`checkout_url`, `upgrade_checkout_url`, `protect_checkout_url`, `bundle_checkout_url`). With no link, the option offers a reply or a call. Repair Private is always "Apply".
+9. **Next step:**
    - reply to the email, or book a call when `booking_url` is set;
    - the Repair Private application when `plan.private_candidate` is set;
    - Owner + Business when `plan.owner_business_candidate` is set.
@@ -113,7 +121,7 @@ This compares the current emailed report (seen in a consented test, 28 Nov 2026)
 
 | Current report | In this kit | Why |
 |---|---|---|
-| 0–100 risk gauge ("Moderate risk") on page 1 | `score`, hidden until the methodology is approved | Final Handoff §09: no score until the weights, denominators and missing-data rules are approved |
+| 0–100 risk gauge ("Moderate risk") with no documented method | Reputation and Visibility scores, method v1.0 ([`SCORING.md`](SCORING.md)), computed from the evidence, with the working printed | Approved by Cody, 29 Nov 2026. Meets Final Handoff §09: documented weights and missing-data rules; absence is never scored as risk |
 | Verdict headline written as a fear statement | `summary.headline`, factual; the renderer refuses fear and urgency language | Build brief §7 copy rules; the report is the deliverable, not a pitch |
 | "Your 3 biggest risks" with "Could cost you" | Top findings with "Why it matters" | Same information, calmer framing |
 | "What people see when they Google you" | `snapshot` | Kept: it is the strongest part of page 1 |
@@ -127,6 +135,18 @@ This compares the current emailed report (seen in a consented test, 28 Nov 2026)
 | Red closing banner with urgency copy | Navy "Questions?" block: reply, book, and Private or Owner + Business when flagged | No pressure copy in the deliverable |
 | Old black and red styling | Approved navy and blue identity, vector logo | Master brief §02 |
 | Not present | Search context (location, locale, device), digital presence table, Business Profile status | §08–09 |
+
+## Checkout and upsell setup (Commas)
+
+1. Create each fixed-price plan in Commas, then paste its link into `checkoutUrl` in `src/data/pricing.ts`. The site's "Start this plan" buttons and the report's plan options both use it.
+2. **Order bump:** on every Repair, Build and Crisis checkout, add Protect Managed ($497/mo) as a one-click add-on, if Commas supports it. Otherwise create a combined product and set its link as `bundleCheckoutUrl` on the plan; the report then shows "Start {plan} + Protect Managed" as one checkout.
+3. **Post-purchase upsell:** on each checkout, offer the next tier. The ladder lives in `upgradeTo`:
+   - Intro → Core → Plus → Intensive → Repair Private (apply);
+   - Build Starter → Pro → Authority;
+   - Protect Managed → Plus → Executive;
+   - Owner + Business → Repair Private.
+4. **Repair Intro with a setup fee:** for cases with negatives on page one, use a Commas link that includes the $2,500 setup, passed per report as `engagement.checkout_url`, with `engagement.quote` stating the figure.
+5. Set `config.checkout_hosts` to the Commas checkout domain, so a report can never link anywhere else. Optionally set `checkout_ref_param` so each purchase carries the report ID.
 
 ## Sending the email (backend checklist)
 

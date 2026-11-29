@@ -1,66 +1,339 @@
 {
   "schema_version": "1.0",
   "report_id": "SAMPLE-B-2207",
-  "subject": { "name": "Harbor Point Roofing", "audit_type": "business", "location": "Clearwater, FL", "website": "harborpoint.example.com" },
-  "recipient": { "email": "office@example.com" },
+  "subject": {
+    "name": "Harbor Point Roofing",
+    "audit_type": "business",
+    "location": "Clearwater, FL",
+    "website": "harborpoint.example.com"
+  },
+  "recipient": {
+    "email": "office@example.com"
+  },
+  "concern": "Customers say they read bad reviews before they call us.",
   "search": {
     "started_at": "2026-11-28T16:10:00Z",
-    "completed_at": "2026-11-28T16:24:00Z",
-    "searches_run": 16,
+    "completed_at": "2026-11-28T16:27:00Z",
+    "searches_run": 22,
     "engine": "Google",
     "locale": "en-US",
     "geo": "Clearwater, FL",
     "device": "mobile",
-    "queries": ["\"Harbor Point Roofing\"", "Harbor Point Roofing Clearwater", "Harbor Point Roofing reviews"],
-    "sources_checked": ["Google web results", "Business directories", "Review sites", "Social profiles"]
+    "queries": [
+      "\"Harbor Point Roofing\"",
+      "Harbor Point Roofing Clearwater",
+      "Harbor Point Roofing reviews",
+      "Harbor Point Roofing complaints"
+    ],
+    "sources_checked": [
+      "Google web results",
+      "Review and complaint sites",
+      "Local news",
+      "Business directories",
+      "Social profiles"
+    ]
   },
   "results": [
-    { "id": "r1", "query": "\"Harbor Point Roofing\"", "position": 1, "result_type": "web", "title": "Harbor Point Roofing | Clearwater roof repair", "url": "https://harborpoint.example.com/", "publisher": "Harbor Point Roofing", "captured_at": "2026-11-28T16:14:00Z", "category": "official", "match": "confirmed", "classification": "positive", "owned": true },
-    { "id": "r2", "query": "\"Harbor Point Roofing\"", "position": 2, "result_type": "local", "title": "Harbor Point Marina: slips and boat storage", "url": "https://marina.example.net/", "publisher": "Harbor Point Marina", "captured_at": "2026-11-28T16:14:00Z", "category": "other", "match": "not_you" },
-    { "id": "r3", "query": "\"Harbor Point Roofing\"", "position": 3, "result_type": "web", "title": "Harbor Point Roofing, 412 Old Bay Rd (listing)", "url": "https://directory.example.com/fl/clearwater/harbor-point-roofing", "publisher": "Business directory", "captured_at": "2026-11-28T16:14:00Z", "category": "official", "match": "confirmed", "classification": "neutral" },
-    { "id": "r4", "query": "\"Harbor Point Roofing\"", "position": 4, "result_type": "social", "title": "Harbor Point Roofing (@harborpointroofs)", "url": "https://social.example.com/harborpointroofs", "publisher": "Social profile", "captured_at": "2026-11-28T16:14:00Z", "category": "profiles_social", "match": "confirmed", "classification": "positive", "owned": true },
-    { "id": "r5", "query": "Harbor Point Roofing Clearwater", "position": 1, "result_type": "web", "title": "Harbor Point Roofing | Clearwater roof repair", "url": "https://harborpoint.example.com/", "publisher": "Harbor Point Roofing", "captured_at": "2026-11-28T16:18:00Z", "category": "official", "match": "confirmed", "classification": "positive", "owned": true },
-    { "id": "r6", "query": "Harbor Point Roofing Clearwater", "position": 5, "result_type": "web", "title": "Harbor Point Roofing: Clearwater contractors", "url": "https://listings.example.org/contractors/harbor-point-roofing", "publisher": "Contractor directory", "captured_at": "2026-11-28T16:18:00Z", "category": "official", "match": "confirmed", "classification": "neutral" },
-    { "id": "r7", "query": "Harbor Point Roofing reviews", "position": 3, "result_type": "review", "title": "Harbor Point Roofing reviews (5.0, 3 reviews)", "url": "https://reviews.example.com/biz/harbor-point-roofing", "publisher": "Review site", "captured_at": "2026-11-28T16:21:00Z", "category": "reviews_complaints", "match": "confirmed", "classification": "positive" },
-    { "id": "r8", "query": "Harbor Point Roofing reviews", "position": 6, "result_type": "web", "title": "Harbor Point Roofing & Gutters, Harbor Point, MI", "url": "https://directory.example.net/mi/harbor-point-roofing-gutters", "publisher": "Business directory", "captured_at": "2026-11-28T16:21:00Z", "category": "other", "match": "not_you" }
+    {
+      "id": "r1",
+      "query": "\"Harbor Point Roofing\"",
+      "position": 1,
+      "result_type": "web",
+      "title": "Harbor Point Roofing | Clearwater roof repair",
+      "url": "https://harborpoint.example.com/",
+      "publisher": "Harbor Point Roofing",
+      "captured_at": "2026-11-28T16:14:00Z",
+      "category": "official",
+      "match": "confirmed",
+      "classification": "positive",
+      "owned": true
+    },
+    {
+      "id": "r2",
+      "query": "\"Harbor Point Roofing\"",
+      "position": 2,
+      "result_type": "review",
+      "title": "Harbor Point Roofing left our roof half-finished after the deposit",
+      "url": "https://complaints.example.org/fl/harbor-point-roofing-unfinished",
+      "publisher": "Complaint board",
+      "published_at": "2025-09-18",
+      "captured_at": "2026-11-28T16:14:00Z",
+      "category": "reviews_complaints",
+      "match": "confirmed",
+      "classification": "negative"
+    },
+    {
+      "id": "r3",
+      "query": "\"Harbor Point Roofing\"",
+      "position": 3,
+      "result_type": "review",
+      "title": "Harbor Point Roofing reviews (2.6 stars, 14 reviews)",
+      "url": "https://reviews.example.com/biz/harbor-point-roofing",
+      "publisher": "Review site",
+      "captured_at": "2026-11-28T16:14:00Z",
+      "category": "reviews_complaints",
+      "match": "confirmed",
+      "classification": "negative"
+    },
+    {
+      "id": "r4",
+      "query": "\"Harbor Point Roofing\"",
+      "position": 4,
+      "result_type": "local",
+      "title": "Harbor Point Marina: slips and boat storage",
+      "url": "https://marina.example.net/",
+      "publisher": "Harbor Point Marina",
+      "captured_at": "2026-11-28T16:14:00Z",
+      "category": "other",
+      "match": "not_you"
+    },
+    {
+      "id": "r5",
+      "query": "\"Harbor Point Roofing\"",
+      "position": 5,
+      "result_type": "web",
+      "title": "Harbor Point Roofing, 412 Old Bay Rd (listing)",
+      "url": "https://directory.example.com/fl/clearwater/harbor-point-roofing",
+      "publisher": "Business directory",
+      "captured_at": "2026-11-28T16:14:00Z",
+      "category": "official",
+      "match": "confirmed",
+      "classification": "neutral"
+    },
+    {
+      "id": "r6",
+      "query": "Harbor Point Roofing Clearwater",
+      "position": 1,
+      "result_type": "web",
+      "title": "Harbor Point Roofing | Clearwater roof repair",
+      "url": "https://harborpoint.example.com/",
+      "publisher": "Harbor Point Roofing",
+      "captured_at": "2026-11-28T16:18:00Z",
+      "category": "official",
+      "match": "confirmed",
+      "classification": "positive",
+      "owned": true
+    },
+    {
+      "id": "r7",
+      "query": "Harbor Point Roofing Clearwater",
+      "position": 3,
+      "result_type": "news",
+      "title": "After the storms, roofing complaints climb in Pinellas",
+      "url": "https://localnews.example.com/2025/11/roofing-complaints-pinellas",
+      "publisher": "Pinellas local news",
+      "published_at": "2025-11-04",
+      "captured_at": "2026-11-28T16:18:00Z",
+      "category": "news",
+      "match": "confirmed",
+      "classification": "negative"
+    },
+    {
+      "id": "r8",
+      "query": "Harbor Point Roofing reviews",
+      "position": 1,
+      "result_type": "review",
+      "title": "Harbor Point Roofing reviews (2.6 stars, 14 reviews)",
+      "url": "https://reviews.example.com/biz/harbor-point-roofing",
+      "publisher": "Review site",
+      "captured_at": "2026-11-28T16:21:00Z",
+      "category": "reviews_complaints",
+      "match": "confirmed",
+      "classification": "negative"
+    },
+    {
+      "id": "r9",
+      "query": "Harbor Point Roofing complaints",
+      "position": 1,
+      "result_type": "review",
+      "title": "Harbor Point Roofing left our roof half-finished after the deposit",
+      "url": "https://complaints.example.org/fl/harbor-point-roofing-unfinished",
+      "publisher": "Complaint board",
+      "published_at": "2025-09-18",
+      "captured_at": "2026-11-28T16:24:00Z",
+      "category": "reviews_complaints",
+      "match": "confirmed",
+      "classification": "negative"
+    },
+    {
+      "id": "r10",
+      "query": "Harbor Point Roofing Clearwater",
+      "position": 4,
+      "result_type": "social",
+      "title": "Harbor Point Roofing (@harborpointroofs)",
+      "url": "https://social.example.com/harborpointroofs",
+      "publisher": "Social profile",
+      "captured_at": "2026-11-28T16:18:00Z",
+      "category": "profiles_social",
+      "match": "confirmed",
+      "classification": "positive",
+      "owned": true
+    },
+    {
+      "id": "r11",
+      "query": "Harbor Point Roofing reviews",
+      "position": 5,
+      "result_type": "review",
+      "title": "Harbor Point Roofing (4.8 stars, 6 reviews)",
+      "url": "https://homepros.example.net/pro/harbor-point-roofing",
+      "publisher": "Contractor review site",
+      "captured_at": "2026-11-28T16:21:00Z",
+      "category": "reviews_complaints",
+      "match": "confirmed",
+      "classification": "positive"
+    },
+    {
+      "id": "r12",
+      "query": "Harbor Point Roofing Clearwater",
+      "position": 6,
+      "result_type": "web",
+      "title": "Harbor Point Roofing: Clearwater contractors",
+      "url": "https://listings.example.org/contractors/harbor-point-roofing",
+      "publisher": "Contractor directory",
+      "captured_at": "2026-11-28T16:18:00Z",
+      "category": "official",
+      "match": "confirmed",
+      "classification": "neutral"
+    },
+    {
+      "id": "r13",
+      "query": "Harbor Point Roofing complaints",
+      "position": 3,
+      "result_type": "review",
+      "title": "Complaint: Harbor Point Roofing & Gutters (Harbor Point, MI)",
+      "url": "https://complaints.example.org/mi/harbor-point-roofing-gutters",
+      "publisher": "Complaint board",
+      "captured_at": "2026-11-28T16:24:00Z",
+      "category": "reviews_complaints",
+      "match": "not_you"
+    }
   ],
   "snapshot": {
     "query": "\"Harbor Point Roofing\"",
-    "rows": ["r1", "r2", "r3", "r4"],
-    "note": "Your website ranks first. No Google Business Profile appeared for your name and city."
+    "rows": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "note": "A complaint post and a 2.6-star review page sit directly under your website. No Google Business Profile appeared for your name and city."
   },
   "summary": {
-    "headline": "Nothing negative found. Harbor Point Roofing is hard to find beyond its own website.",
-    "text": "We counted 8 results across 3 searches. Your website ranks first and your three reviews are all five stars. No Google Business Profile appeared for your name in Clearwater, and two directory listings show an old address. A marina and a Michigan roofer with similar names take up part of the first page."
+    "headline": "A complaint post and a 2.6-star review page sit right under your website.",
+    "text": "We counted 13 results across 4 searches. Your website ranks first, but the next two results for your company name are a 2025 complaint alleging an unfinished job and a review page averaging 2.6 stars. A local news roundup of storm-season complaints names your company. No Google Business Profile appeared, two listings show an old address, and a marina and a Michigan roofer with similar names share your first page."
   },
   "findings": [
     {
-      "id": "f1", "severity": "low", "label": "Directory listings · Consistency",
-      "title": "Two directory listings show an old address",
-      "summary": "Two directories list 412 Old Bay Rd. Your website lists your current address. One directory ranks third for your business name.",
-      "evidence": ["r3", "r6"],
-      "impact": "Mismatched details make it harder for Google to connect your listings, and customers may go to the wrong place.",
-      "recommended_action": "Correct both listings to match your website, then keep one consistent name, address and phone everywhere.",
-      "route": "build"
+      "id": "f1",
+      "severity": "high",
+      "label": "Complaint board · Second result for your name",
+      "title": "A complaint alleging an unfinished roof ranks second for your company",
+      "summary": "A September 2025 post says your crew took a deposit and left a roof half-finished. It ranks second for your company name and first for “Harbor Point Roofing complaints”.",
+      "allegation": true,
+      "evidence": [
+        "r2",
+        "r9"
+      ],
+      "impact": "Homeowners comparing roofers read this before they reach your reviews or your phone number.",
+      "context": "No reply from your company appears on the post. We did not find a court case or licensing action about this job.",
+      "recommended_action": "Post one factual reply with the resolution, check the site's rules for a removal or update request, and build pages that compete for your name.",
+      "route": "repair"
+    },
+    {
+      "id": "f2",
+      "severity": "medium",
+      "label": "Reviews · Third result for your name",
+      "title": "Your main review page averages 2.6 stars, and recent reviews are unanswered",
+      "summary": "The review site that ranks third for your name and first for “Harbor Point Roofing reviews” shows 14 reviews averaging 2.6 stars. The four newest reviews have no reply.",
+      "evidence": [
+        "r3",
+        "r8"
+      ],
+      "impact": "Most homeowners filter out contractors under 4 stars.",
+      "context": "A contractor review site shows 4.8 stars from 6 reviews, but it ranks fifth for the reviews search.",
+      "recommended_action": "Reply to every review, ask recent happy customers for reviews where they rank, and flag any review that breaks the site's rules.",
+      "route": "repair"
+    },
+    {
+      "id": "f3",
+      "severity": "medium",
+      "label": "Local news · Name and city search",
+      "title": "A local news roundup of storm-season complaints names your company",
+      "summary": "A November 2025 article about rising roofing complaints after the storms lists your company among firms with open complaints. It ranks third for your name with Clearwater.",
+      "evidence": [
+        "r7"
+      ],
+      "impact": "News carries weight with homeowners and ranks for years.",
+      "context": "The article does not say any complaint was upheld.",
+      "recommended_action": "Ask the publisher to add your resolution, and publish your own record of storm-season jobs completed.",
+      "route": "repair"
     }
   ],
   "working": [
-    { "title": "Your website ranks first", "text": "It leads for your name and for your name with Clearwater.", "result_ids": ["r1", "r5"] },
-    { "title": "Five-star reviews", "text": "Three reviews, all five stars. More reviews would carry more weight.", "result_ids": ["r7"] }
+    {
+      "title": "Your website ranks first",
+      "text": "It leads for your name and for your name with Clearwater.",
+      "result_ids": [
+        "r1",
+        "r6"
+      ]
+    },
+    {
+      "title": "Some strong reviews",
+      "text": "A contractor review site shows 4.8 stars from 6 reviews.",
+      "result_ids": [
+        "r11"
+      ]
+    }
   ],
   "identity": {
     "not_you": [
-      { "label": "Harbor Point Marina, a marina with a similar name", "result_ids": ["r2"] },
-      { "label": "Harbor Point Roofing & Gutters in Michigan", "result_ids": ["r8"] }
+      {
+        "label": "Harbor Point Marina, a marina with a similar name",
+        "result_ids": [
+          "r4"
+        ]
+      },
+      {
+        "label": "A complaint about Harbor Point Roofing & Gutters in Michigan",
+        "result_ids": [
+          "r13"
+        ]
+      }
     ]
   },
   "presence": [
-    { "asset": "Website", "status": "found", "url": "https://harborpoint.example.com/" },
-    { "asset": "Google Business Profile", "status": "missing", "note": "Not found for your name and city; see below." },
-    { "asset": "Directory listings", "status": "inconsistent", "note": "2 of 2 found show an old address." },
-    { "asset": "Social profile", "status": "found", "url": "https://social.example.com/harborpointroofs" },
-    { "asset": "Review profile", "status": "found", "url": "https://reviews.example.com/biz/harbor-point-roofing", "note": "3 reviews." },
-    { "asset": "Press or local news", "status": "missing" }
+    {
+      "asset": "Website",
+      "status": "found",
+      "url": "https://harborpoint.example.com/"
+    },
+    {
+      "asset": "Google Business Profile",
+      "status": "missing",
+      "note": "Not found for your name and city; see below."
+    },
+    {
+      "asset": "Directory listings",
+      "status": "inconsistent",
+      "note": "2 of 2 found show an old address."
+    },
+    {
+      "asset": "Social profile",
+      "status": "found",
+      "url": "https://social.example.com/harborpointroofs"
+    },
+    {
+      "asset": "Review profiles",
+      "status": "found",
+      "note": "Two sites, with very different ratings."
+    },
+    {
+      "asset": "Press or local news",
+      "status": "missing",
+      "note": "No positive coverage found."
+    }
   ],
   "business_profile": {
     "status": "missing",
@@ -68,26 +341,93 @@
     "note": "No listing appeared for your business name in Clearwater. Service-area businesses can usually qualify; we confirm eligibility before any setup."
   },
   "coverage": [
-    { "category": "news", "status": "none_found" },
-    { "category": "official", "status": "found" },
-    { "category": "profiles_social", "status": "found" },
-    { "category": "reviews_complaints", "status": "found", "note": "Three positive reviews. No complaints found." },
-    { "category": "legal", "status": "none_found" },
-    { "category": "forums", "status": "none_found" },
-    { "category": "explicit", "status": "not_applicable" },
-    { "category": "ai", "status": "not_checked" }
+    {
+      "category": "news",
+      "status": "found",
+      "note": "One article, a complaints roundup."
+    },
+    {
+      "category": "official",
+      "status": "found"
+    },
+    {
+      "category": "profiles_social",
+      "status": "found"
+    },
+    {
+      "category": "reviews_complaints",
+      "status": "found",
+      "note": "A complaint post and two review sites."
+    },
+    {
+      "category": "legal",
+      "status": "none_found"
+    },
+    {
+      "category": "forums",
+      "status": "none_found"
+    },
+    {
+      "category": "explicit",
+      "status": "not_applicable"
+    },
+    {
+      "category": "ai",
+      "status": "not_checked"
+    }
   ],
-  "not_checked": ["AI answers (not part of this audit yet)", "State licensing records"],
+  "not_checked": [
+    "AI answers (not part of this audit yet)",
+    "State licensing records"
+  ],
   "plan": {
     "routes": [
-      { "route": "build", "reason": "Thin presence: no Business Profile appeared, two listings are out of date, and similar names share your first page.", "finding_ids": ["f1"] }
+      {
+        "route": "repair",
+        "reason": "Three verified negative results sit on page one for your company: a complaint post, a 2.6-star review page and a news roundup.",
+        "finding_ids": [
+          "f1",
+          "f2",
+          "f3"
+        ]
+      },
+      {
+        "route": "build",
+        "reason": "Thin presence: no Business Profile appeared and two listings are out of date."
+      },
+      {
+        "route": "protect",
+        "reason": "Watch your company name and reviews, so a new complaint or review is answered the day it appears."
+      }
     ],
     "steps": [
-      { "when": "Week 1", "title": "Confirm eligibility", "text": "Check Business Profile eligibility and agree the setup list." },
-      { "when": "Weeks 2–4", "title": "Fix the basics", "text": "Profile setup when eligible; correct and match every listing." },
-      { "when": "Months 2–3", "title": "Build reach", "text": "Core directories, review requests and local pages." },
-      { "when": "Ongoing", "title": "Report monthly", "text": "What changed, with links and positions." }
+      {
+        "when": "Week 1",
+        "title": "Confirm the plan",
+        "text": "Agree the searches, review sites and goals in writing."
+      },
+      {
+        "when": "Weeks 2–4",
+        "title": "Respond and correct",
+        "text": "Reply to the complaint and reviews; request updates; fix listings."
+      },
+      {
+        "when": "Months 2–3",
+        "title": "Build what ranks",
+        "text": "Business Profile when eligible, review requests, local pages."
+      },
+      {
+        "when": "Ongoing",
+        "title": "Watch and report",
+        "text": "Monthly report with links, positions and ratings."
+      }
     ]
   },
-  "engagement": { "plan_name": "Build Starter", "price": "$497/mo + $1,500 setup", "note": "Billed monthly; no minimum term." }
+  "engagement": {
+    "plan_name": "Repair Core",
+    "note": "Covers the complaint post, the review pages and the news roundup above.",
+    "checkout_url": "https://checkout.example.com/pmb/repair-core",
+    "upgrade_checkout_url": "https://checkout.example.com/pmb/repair-plus",
+    "protect_checkout_url": "https://checkout.example.com/pmb/protect-managed"
+  }
 }

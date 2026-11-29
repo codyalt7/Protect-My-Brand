@@ -2,10 +2,10 @@
 // ProtectMyBrand report kit: validate an audit report, then render the PDF
 // report, the report email (HTML + text) and the confirmation email.
 //
-//   node report-kit/render.mjs report  <report.json>  [--out dir] [--pdf] [--view] [--strict] [--report-url URL --report-expires TEXT]
+//   node report-kit/render.mjs report  <report.json>  [--out dir] [--pdf] [--view] [--strict] [--plans plans.json] [--report-url URL --report-expires TEXT]
 //   node report-kit/render.mjs confirm <confirm.json> [--out dir] [--strict]
 //
-// Library use: import { validateReport, buildReportView, renderReport, renderConfirm } from './render.mjs'.
+// Library use: import { loadPlans, validateReport, buildReportView, renderReport, renderConfirm } from './render.mjs'.
 // Templates are logic-less Mustache, so a Python backend can render the same
 // files with `chevron` from the view this module builds (see README).
 
@@ -16,6 +16,7 @@ import Mustache from 'mustache';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import juice from 'juice';
+import { computeScore } from './score.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -79,23 +80,41 @@ const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 const schemaCheck = ajv.compile(SCHEMA);
 
-/** Published plan names from src/data/pricing.ts (approved, not future). */
-function publishedPlanNames() {
+/**
+ * Published plans, from the site's /plans.json (built from src/data/pricing.ts),
+ * so the report shows the same prices, terms and checkout links as /pricing.
+ * Order: opts.plans (array) → a local file (opts.plansFile, or dist/plans.json
+ * after `npm run build`) → https://www.protectmybrand.com/plans.json.
+ */
+export async function loadPlans(opts = {}) {
+  if (Array.isArray(opts.plans)) return opts.plans;
+  const file = opts.plansFile ?? join(ROOT, 'dist/plans.json');
+  try { return JSON.parse(readFileSync(file, 'utf8')).plans; } catch {}
+  if (opts.fetchPlans === false) return null;
+  const cfg = { ...CONFIG, ...(opts.config ?? {}) };
   try {
-    const src = readFileSync(join(ROOT, 'src/data/pricing.ts'), 'utf8');
-    return [...src.matchAll(/\{ service: '[a-z]+', name: '([^']+)'[^\n]*approved: true[^\n]*\}/g)]
-      .filter((m) => !/future: true/.test(m[0])).map((m) => m[1]);
-  } catch { return []; }
+    const res = await fetch(`${cfg.site}/plans.json`);
+    if (res.ok) return (await res.json()).plans;
+  } catch {}
+  return null;
 }
+
+const withRef = (url, cfg, reportId) => {
+  if (!cfg.checkout_ref_param) return url;
+  const u = new URL(url);
+  u.searchParams.set(cfg.checkout_ref_param, reportId);
+  return u.toString();
+};
 
 /**
  * Validate a report. Returns { errors, warnings }. Errors block rendering:
  * schema problems, dangling references, findings without a linked source,
  * and banned language. Warnings are for people to review.
  */
-export function validateReport(r) {
+export function validateReport(r, plans = null, config = {}) {
   const errors = [];
   const warnings = [];
+  const cfg = { ...CONFIG, ...config };
   if (!schemaCheck(r)) {
     for (const e of schemaCheck.errors) errors.push(`schema ${e.instancePath || '/'} ${e.message}${e.params?.allowedValues ? ` (${e.params.allowedValues.join(', ')})` : ''}`);
     return { errors, warnings };
@@ -129,10 +148,23 @@ export function validateReport(r) {
   const negatives = r.results.filter((x) => x.match === 'confirmed' && x.classification === 'negative').length;
   if (!negatives && r.findings.some((f) => f.severity === 'high')) errors.push('a high finding exists but no confirmed negative result is counted');
   if (r.ai_answers?.length && !r.coverage.some((c) => c.category === 'ai' && c.status !== 'not_checked')) warnings.push('ai_answers present but coverage does not list the "ai" category as checked');
-  if (r.score && !r.score.methodology_approved) warnings.push('score present but methodology_approved is false: it will NOT be shown (Final Handoff §09)');
   if (r.engagement) {
-    const names = publishedPlanNames();
-    if (names.length && !names.includes(r.engagement.plan_name)) errors.push(`engagement.plan_name "${r.engagement.plan_name}" is not a published plan (${names.join(', ')})`);
+    const e = r.engagement;
+    const plan = plans?.find((p) => p.name === e.plan_name);
+    if (!plans) errors.push('the plan list (/plans.json) is not available, so the recommended plan cannot be checked: run `npm run build` or pass plans');
+    else if (!plan) errors.push(`engagement.plan_name "${e.plan_name}" is not a published plan (${plans.map((p) => p.name).join(', ')})`);
+    else {
+      if (plan.purchase === 'apply' && e.checkout_url) errors.push(`${plan.name} is by application: it cannot carry a checkout link`);
+      if (plan.purchase === 'quote' && !e.checkout_url) warnings.push(`${plan.name} is priced per case and has no case checkout link: the report will offer a call instead`);
+      if (plan.purchase === 'checkout' && !e.checkout_url && !plan.checkout_url) warnings.push(`${plan.name} has no checkout link yet (set checkoutUrl in src/data/pricing.ts): the report will offer a reply instead`);
+      if (plan.purchase === 'quote' && !e.quote) warnings.push(`${plan.name} is priced per case: add engagement.quote with the figure for this case`);
+    }
+    if (plan && e.upgrade_checkout_url && !plan.upgrade_to) errors.push(`${plan.name} has no upgrade tier, so upgrade_checkout_url is not used`);
+    if (plan && (e.protect_checkout_url || e.bundle_checkout_url) && !plan.offers_protect) errors.push(`${plan.name} does not offer the Protect add-on`);
+    const upTier = plan?.upgrade_to && plans.find((p) => p.name === plan.upgrade_to);
+    if (upTier && upTier.purchase === 'apply' && e.upgrade_checkout_url) errors.push(`${upTier.name} is by application: it cannot carry a checkout link`);
+    const link = e.checkout_url || plan?.checkout_url;
+    if (link && cfg.checkout_hosts?.length && !cfg.checkout_hosts.includes(new URL(link).hostname)) errors.push(`checkout link host "${new URL(link).hostname}" is not in config.checkout_hosts`);
   }
   const text = JSON.stringify([r.summary, r.findings.map((f) => [f.title, f.impact, f.recommended_action]), r.plan]).toLowerCase();
   for (const phrase of BANNED) {
@@ -183,6 +215,90 @@ export function computeCounts(results) {
   };
 }
 
+/** PMB Reputation Score v1.0 (report-kit/SCORING.md), with its working shown. */
+function scoreView(r, cfg) {
+  if (cfg.scoring_enabled === false) return { show: false };
+  const s = computeScore(r);
+  const rep = s.reputation;
+  const vis = s.visibility;
+  const visParts = [
+    `Your own pages hold ${vis.owned} of the ${vis.shown} top results for ${r.snapshot.query} (${vis.owned_pts} of 40 points).`,
+    vis.presence_pts == null ? '' : `${vis.presence_found} of ${vis.presence_total} key sites, profiles and listings are in place (${vis.presence_pts} of 40).`,
+    vis.gbp_pts == null
+      ? (r.subject.audit_type === 'business' ? 'Business Profile status unknown, so it is left out.' : 'Business Profile does not apply to a personal audit, so it is left out.')
+      : `Google Business Profile: ${vis.gbp_pts} of 20.`,
+  ].filter(Boolean);
+  return {
+    show: true,
+    version: s.version,
+    approved_label: dateLabel(`${s.approved_on}T12:00:00Z`),
+    rep_scored: rep.scored,
+    rep_value: rep.value ?? '',
+    rep_band: rep.band,
+    rep_band_class: rep.scored ? rep.band.toLowerCase().replace(/\s+/g, '-') : 'not-scored',
+    rep_confidence: rep.confidence,
+    rep_explain: rep.scored
+      ? `${rep.negative_share}% of what people see about you is negative, after weighting each of the ${rep.confirmed} results confirmed as yours by where it ranks, which search it came from, and how serious it is. Reputation score: 100 − ${rep.negative_share} = ${rep.value}. Confidence is ${rep.confidence.toLowerCase()}.`
+      : `Fewer than 3 results could be confirmed as yours, so reputation is not scored. Being absent online is never scored as a risk.`,
+    vis_value: vis.value,
+    vis_band: vis.band,
+    vis_explain: `${visParts.join(' ')} Visibility: ${vis.earned} of ${vis.possible} points, shown as ${vis.value}/100.`,
+  };
+}
+
+const priceLabel = (p) => `${p.price}${p.per === '/mo' ? '/mo' : ` ${p.per}`}`;
+const monthly = (p) => (p.per === '/mo' && /^\$[\d,]+$/.test(p.price) ? Number(p.price.replace(/[$,]/g, '')) : null);
+const money = (n) => `$${n.toLocaleString('en-US')}`;
+
+/** How to start one plan: checkout, apply, or talk to us. */
+function ctaFor(plan, link, cfg, r, applyUrl, label) {
+  if (plan.purchase !== 'apply' && link) return { kind: 'checkout', label: label ?? `Start ${plan.name}`, url: withRef(link, cfg, r.report_id), note: `Secure checkout. ${plan.cadence}. ${plan.cancellation}.` };
+  if (plan.purchase === 'apply') return { kind: 'apply', label: `Apply for ${plan.name}`, url: applyUrl, note: 'By application: apply, consult call, then a written proposal before you pay.' };
+  const talk = cfg.booking_url || `mailto:${cfg.email}?subject=${encodeURIComponent(`Start ${plan.name} (report ${r.report_id})`)}`;
+  return { kind: 'talk', label: cfg.booking_url ? `Book a call: ${plan.name}` : `Reply to start ${plan.name}`, url: talk, note: plan.purchase === 'quote' ? 'We confirm the figure for your case before you pay.' : 'We send your secure checkout link by email.' };
+}
+
+/**
+ * The plan we recommend, plus the next tier up and Protect as protection moving
+ * forward, each with its own way to start. Upgrade and add-on come from
+ * /plans.json (upgrade_to, offers_protect), so they always match /pricing.
+ */
+function engagementView(r, plans, cfg, applyUrl, addOnName) {
+  const e = r.engagement;
+  const plan = e && plans.find((p) => p.name === e.plan_name);
+  if (!e || !plan) return { show: false };
+  const main = ctaFor(plan, e.checkout_url || plan.checkout_url, cfg, r, applyUrl);
+  const up = plan.upgrade_to && plans.find((p) => p.name === plan.upgrade_to);
+  const addOn = plan.offers_protect && plans.find((p) => p.name === addOnName);
+  const options = [{
+    tag: 'Recommended for you', featured: true, plan_name: plan.name, price_label: priceLabel(plan), setup: plan.setup,
+    quote: e.quote ?? '', why: plan.scope, note: e.note ?? '', terms: [plan.cadence, plan.minimum_term, plan.cancellation].join(' · '),
+    cta_label: main.label, cta_url: main.url, cta_note: main.note,
+  }];
+  if (up) {
+    const cta = ctaFor(up, e.upgrade_checkout_url || up.checkout_url, cfg, r, applyUrl, up.purchase === 'apply' ? undefined : `Upgrade to ${up.name}`);
+    const diff = monthly(up) != null && monthly(plan) != null ? `+${money(monthly(up) - monthly(plan))}/mo over ${plan.name}` : '';
+    options.push({
+      tag: 'Upgrade', featured: false, plan_name: up.name, price_label: priceLabel(up), setup: up.setup, quote: '',
+      why: `${up.best_for ? `${up.best_for}. ` : ''}${up.scope}.`, note: diff, terms: [up.cadence, up.cancellation].join(' · '),
+      cta_label: cta.label, cta_url: cta.url, cta_note: cta.note,
+    });
+  }
+  if (addOn) {
+    const bundle = e.bundle_checkout_url || plan.bundle_checkout_url;
+    const cta = bundle
+      ? { label: `Start ${plan.name} + ${addOn.name}`, url: withRef(bundle, cfg, r.report_id), note: 'One secure checkout for both.' }
+      : ctaFor(addOn, e.protect_checkout_url || addOn.checkout_url, cfg, r, applyUrl, `Add ${addOn.name}`);
+    const together = monthly(addOn) != null && monthly(plan) != null ? `Together with ${plan.name}: ${money(monthly(addOn) + monthly(plan))}/mo` : '';
+    options.push({
+      tag: 'Protection moving forward', featured: false, plan_name: `Add ${addOn.name}`, price_label: `+${priceLabel(addOn)}`, setup: addOn.setup, quote: '',
+      why: `Keeps what we fix from coming back: ${addOn.scope.charAt(0).toLowerCase()}${addOn.scope.slice(1)}.`, note: together,
+      terms: [addOn.cadence, addOn.cancellation].join(' · '), cta_label: cta.label, cta_url: cta.url, cta_note: cta.note,
+    });
+  }
+  return { show: true, plan_name: plan.name, options, cols: `c${options.length}`, has_more: options.length > 1, first: options[0], more: options.slice(1) };
+}
+
 export function buildReportView(r, opts = {}) {
   const cfg = { ...CONFIG, ...(opts.config ?? {}) };
   const byId = new Map(r.results.map((x) => [x.id, x]));
@@ -190,13 +306,13 @@ export function buildReportView(r, opts = {}) {
   const findings = [...r.findings].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
   const numberOf = new Map(findings.map((f, i) => [f.id, i + 1]));
   const counts = [
-    { label: 'Results counted', n: c.results, cls: '' },
-    { label: 'Confirmed as yours', n: c.confirmed, cls: '' },
+    { label: 'Results', n: c.results, cls: '' },
+    { label: 'Yours', n: c.confirmed, cls: '' },
     { label: 'Positive', n: c.positive, cls: c.positive ? 'c-pos' : '' },
     { label: 'Neutral', n: c.neutral, cls: '' },
     { label: 'Negative', n: c.negative, cls: c.negative ? 'c-neg' : '' },
     { label: 'Unresolved', n: c.unresolved, cls: '' },
-    { label: 'Not you (same name)', n: c.not_you, cls: '' },
+    { label: 'Not you', n: c.not_you, cls: '' },
   ];
   const findingView = findings.map((f) => {
     const sources = f.evidence.map((id) => sourceRow(byId.get(id)));
@@ -244,6 +360,7 @@ export function buildReportView(r, opts = {}) {
       locale: r.search.locale ?? '',
       device_label: DEVICE[r.search.device] ?? '',
       queries_count: r.search.queries.length,
+      results_count: c.results,
       unique_urls: c.unique_urls,
     },
     counts,
@@ -309,8 +426,8 @@ export function buildReportView(r, opts = {}) {
       has_steps: !!r.plan.steps?.length,
       steps: r.plan.steps ?? [],
     },
-    engagement: r.engagement ? { show: true, ...r.engagement, note: r.engagement.note ?? '' } : { show: false },
-    score: r.score?.methodology_approved ? { show: true, value: r.score.value, label: r.score.label } : { show: false },
+    engagement: engagementView(r, opts.plans ?? [], cfg, applyUrl, opts.addOn ?? 'Protect Managed'),
+    score: scoreView(r, cfg),
     private_candidate: !!r.plan.private_candidate,
     owner_business_candidate: !!r.plan.owner_business_candidate,
     booking_url: cfg.booking_url ?? '',
@@ -345,7 +462,9 @@ function addressCheck(cfg, strict) {
 
 /** Render everything for one report. Returns { files, warnings }. */
 export async function renderReport(r, opts = {}) {
-  const { errors, warnings } = validateReport(r);
+  const plans = r?.engagement ? await loadPlans(opts) : [];
+  opts = { ...opts, plans: plans ?? [] };
+  const { errors, warnings } = validateReport(r, plans, opts.config);
   if (errors.length) throw new Error(`Report ${r?.report_id ?? ''} is not valid:\n- ${errors.join('\n- ')}`);
   if (opts.strict && warnings.length) throw new Error(`Warnings in strict mode:\n- ${warnings.join('\n- ')}`);
   const cfg = { ...CONFIG, ...(opts.config ?? {}) };
@@ -418,7 +537,7 @@ async function main(argv) {
   const data = JSON.parse(readFileSync(file, 'utf8'));
   const out = resolve(value('out') ?? join(HERE, 'out', String(data.report_id ?? 'confirm')));
   const result = kind === 'report'
-    ? await renderReport(data, { pdf: flag('pdf'), view: flag('view'), strict: flag('strict'), reportUrl: value('report-url'), reportExpires: value('report-expires') })
+    ? await renderReport(data, { pdf: flag('pdf'), view: flag('view'), strict: flag('strict'), plansFile: value('plans'), reportUrl: value('report-url'), reportExpires: value('report-expires') })
     : renderConfirm(data, { strict: flag('strict') });
   mkdirSync(out, { recursive: true });
   for (const [name, body] of Object.entries(result.files)) writeFileSync(join(out, name), body);

@@ -211,6 +211,7 @@ Checkout runs on **Commas** (formerly FanBasis), not on this site. The site neve
   - Build: $1,500, $3,500, $7,500;
   - Repair Intro: from $2,500 for negatives on page one.
 - [ ] Confirm Commas cancellation settings match "cancel anytime, no minimum term", and that Smart Retries and dunning emails are acceptable to counsel.
+- [ ] **Audit report checkout and upsells:** follow [`report-kit/README.md`](../report-kit/README.md#checkout-and-upsell-setup-commas): plan links, Protect Managed as an order bump (or bundle links), the next-tier upsell, and the Repair Intro with-setup link.
 - [ ] *Optional:* paste each plan's Commas checkout link into `checkoutUrl` in `src/data/pricing.ts`. The `/pricing` card then shows a "Start this plan" button, which fires a `checkout_click` event. With no links, the free audit stays the only call to action, as the brief intends.
 - [ ] If Commas checkout is ever **embedded** (script or iframe) rather than linked, add its domains to the CSP in `vercel.json` in the same deploy. Plain links need no CSP change.
 - [ ] Existing $498 subscribers keep their current Commas billing. Nothing on the site migrates them.

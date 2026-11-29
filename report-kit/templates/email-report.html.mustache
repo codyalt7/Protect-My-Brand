@@ -25,6 +25,8 @@ a { color: #0868e8; }
 .count span { font-size: 11px; line-height: 15px; color: #475569; }
 .count.c-neg b { color: #b42318; }
 .count.c-pos b { color: #17714a; }
+.scorebox { padding: 12px 14px; border: 1px solid #c6dbfb; background: #f5f9ff; }
+.scorenum { font-size: 26px; line-height: 32px; color: #071b31; }
 .clean { padding: 10px 14px; background: #eaf6ef; color: #17714a; font-size: 14px; font-weight: 600; border-radius: 8px; }
 .finding td { padding: 14px 0; border-top: 1px solid #e3eaf2; }
 .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
@@ -35,6 +37,15 @@ a { color: #0868e8; }
 .fimpact { font-size: 14px; line-height: 21px; color: #475569; margin: 4px 0 0; }
 .route { padding: 14px 16px; background: #ebf3fe; border-radius: 10px; }
 .btn { display: inline-block; padding: 12px 20px; border-radius: 10px; background: #0868e8; color: #ffffff !important; font-size: 15px; font-weight: 700; text-decoration: none; }
+.plan { border: 1px solid #c6dbfb; border-top: 3px solid #0868e8; border-radius: 12px; }
+.plan-cell { padding: 18px 20px; background: #f5f9ff; border-radius: 12px; }
+.plan-name { font-size: 18px; line-height: 24px; font-weight: 700; color: #071b31; margin: 6px 0 0; }
+.plan-price { font-size: 24px; line-height: 30px; font-weight: 800; color: #071b31; margin: 6px 0 0; }
+.btn-cell { border-radius: 10px; }
+.offer { border: 1px solid #e3eaf2; border-radius: 12px; }
+.offer-cell { padding: 14px 18px; }
+.offer-name { font-size: 16px; line-height: 22px; font-weight: 700; color: #071b31; margin: 4px 0 0; }
+.offer-price { font-weight: 600; color: #475569; }
 .btn-quiet { display: inline-block; padding: 11px 18px; border-radius: 10px; border: 1px solid #cfdbe8; color: #071b31 !important; font-size: 15px; font-weight: 600; text-decoration: none; }
 .fcell { padding: 20px 32px 26px; border-top: 1px solid #e3eaf2; }
 .missing { background: #fdf0ee; color: #b42318; font-weight: 700; }
@@ -76,6 +87,13 @@ a { color: #0868e8; }
     </table>
   </td></tr>
 
+  {{#score.show}}<tr><td class="pad" style="padding-top:14px">
+    <table role="presentation" width="100%"><tr>
+      <td class="scorebox" width="50%"><span class="label">Reputation score</span><br>{{#score.rep_scored}}<b class="scorenum">{{score.rep_value}}</b><span class="small">/100 · {{score.rep_band}}</span>{{/score.rep_scored}}{{^score.rep_scored}}<span class="small">Not scored: too few verified results</span>{{/score.rep_scored}}</td>
+      <td class="scorebox" width="50%"><span class="label">Visibility</span><br><b class="scorenum">{{score.vis_value}}</b><span class="small">/100 · {{score.vis_band}}</span></td>
+    </tr></table>
+  </td></tr>{{/score.show}}
+
   {{#clean}}<tr><td class="pad" style="padding-top:14px"><p class="clean">No negative results identified within the searches performed.</p></td></tr>{{/clean}}
 
   {{#has_top}}
@@ -104,6 +122,38 @@ a { color: #0868e8; }
       {{#plan.routes}}<p class="p" style="margin-top:6px"><b>{{route_label}}:</b> {{reason}}</p>{{/plan.routes}}
     </div>
   </td></tr>
+
+  {{#engagement.show}}
+  {{#engagement.first}}
+  <tr><td class="pad" style="padding-top:20px">
+    <table role="presentation" width="100%" class="plan">
+      <tr><td class="plan-cell">
+        <p class="label" style="color:#0868e8">{{tag}}</p>
+        <p class="plan-name">{{plan_name}}</p>
+        <p class="plan-price">{{price_label}}</p>
+        <p class="small" style="margin:2px 0 0;color:#1b2a3d;font-weight:600">{{setup}}</p>
+        {{#quote}}<p class="p" style="margin-top:8px">For your case: <b>{{quote}}</b></p>{{/quote}}
+        <p class="p muted" style="margin-top:8px">{{why}}</p>
+        <table role="presentation" style="margin-top:16px"><tr><td class="btn-cell" bgcolor="#0868e8"><a class="btn" href="{{cta_url}}">{{cta_label}}</a></td></tr></table>
+        <p class="small" style="margin-top:10px">{{cta_note}}</p>
+      </td></tr>
+    </table>
+  </td></tr>
+  {{/engagement.first}}
+  {{#engagement.more}}
+  <tr><td class="pad" style="padding-top:12px">
+    <table role="presentation" width="100%" class="offer"><tr>
+      <td class="offer-cell">
+        <p class="label">{{tag}}</p>
+        <p class="offer-name">{{plan_name}} <span class="offer-price">{{price_label}}</span></p>
+        <p class="small" style="margin:4px 0 0">{{why}}</p>
+        {{#note}}<p class="small" style="margin:4px 0 0;color:#071b31;font-weight:700">{{note}}</p>{{/note}}
+        <p style="margin:12px 0 0"><a class="btn-quiet" href="{{cta_url}}">{{cta_label}}</a></p>
+      </td>
+    </tr></table>
+  </td></tr>
+  {{/engagement.more}}
+  {{/engagement.show}}
 
   <tr><td class="pad" style="padding-top:22px">
     {{#report_url}}

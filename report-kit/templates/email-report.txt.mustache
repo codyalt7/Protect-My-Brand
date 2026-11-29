@@ -6,7 +6,10 @@ Your private audit for {{meta.subject_name}} is ready.
 {{summary.headline}}
 {{summary.text}}
 
-{{#counts}}{{label}}: {{n}}
+{{#score.show}}Reputation score: {{#score.rep_scored}}{{score.rep_value}}/100 ({{score.rep_band}}){{/score.rep_scored}}{{^score.rep_scored}}not scored (too few verified results){{/score.rep_scored}}
+Visibility: {{score.vis_value}}/100 ({{score.vis_band}})
+
+{{/score.show}}{{#counts}}{{label}}: {{n}}
 {{/counts}}
 {{#clean}}
 No negative results identified within the searches performed.
@@ -22,7 +25,16 @@ TOP FINDINGS
 RECOMMENDED NEXT STEP
 {{#plan.routes}}- {{route_label}}: {{reason}}
 {{/plan.routes}}
-{{#report_url}}Open your private report: {{report_url}}{{#report_expires}} (expires {{report_expires}}){{/report_expires}}
+{{#engagement.show}}YOUR PLAN OPTIONS
+{{#engagement.options}}
+{{tag}}: {{plan_name}} ({{price_label}})
+{{#quote}}For your case: {{quote}}
+{{/quote}}{{why}}
+{{#note}}{{note}}
+{{/note}}{{cta_label}}: {{cta_url}}
+{{/engagement.options}}
+
+{{/engagement.show}}{{#report_url}}Open your private report: {{report_url}}{{#report_expires}} (expires {{report_expires}}){{/report_expires}}
 {{/report_url}}{{^report_url}}Your full report is attached as a PDF, with every source linked and dated.
 {{/report_url}}
 Questions about anything in it? Reply to this email and a person on our team will walk you through it. If nothing needs work, we will say so.

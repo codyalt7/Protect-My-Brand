@@ -47,6 +47,7 @@ npm run report:samples  # render the sample report PDFs and emails to report-kit
 | `/free-scan` | The audit form, inline, in two steps. `?variant=presence` switches the copy; `?path=personal` or `?path=business` preselects the path. |
 | `/thank-you` | Noindex. No timer; personalizes from sessionStorage. |
 | `/pricing` | Approved plans from `src/data/pricing.ts`, with a "Which one do you need?" guide. Repair Intro is highlighted, Repair Private is by application, Owner + Business covers an owner's name and the business (setup from $4,500, then monthly), Crisis is a custom proposal. Generated only while a plan is public. |
+| `/plans.json` | Machine-readable public plans for the audit report kit (prices, terms, checkout links, upgrade ladder, Protect add-on). Noindex. |
 | `/about`, `/contact`, `/compare` | `/compare` is published (indexable, footer, sitemap): verified provider rows only, each claim sourced and dated. It unpublishes itself if claims pass 90 days; re-verify quarterly. |
 | `/legal/privacy`, `/legal/terms`, `/legal/cookies` | Drafts for counsel review. |
 | `/lp/*` | Ads landers, off-nav: `repair`, `executives`, `attorneys`, `doctors`, `creators`, `creator-reputation`, `brands`, `local-business`, `contractors`, `get-on-google`. Content is in `src/data/landers.ts`. |
