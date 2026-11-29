@@ -9,6 +9,18 @@ Nothing in Tracks B or C is on the public site. The website sells only confirmed
 
 **Objective:** a premium, technology-enabled Reputation Intelligence company with managed execution, serving individuals, business owners, businesses, and enterprises. The **Free Digital Presence & Reputation Audit** is the flagship acquisition product, and the existing working scanner is its engine.
 
+## The strategy (Cody, 29 Nov 2026)
+
+| Stage | Strategy | What it means in practice | Public site today | Roadmap items |
+|---|---|---|---|---|
+| 1. **Acquire** | Through genuinely valuable free intelligence audits | Real search results, verified findings, a clear path forward. Evidence before payment. | ✅ Home audit block, `/free-scan`, 10 landers, homepage comparison | B1–B6, B11, B13; inbound and outbound acquisition |
+| 2. **Monetize** | Through Build, Repair, Protect and Crisis | Each finding routes to a scoped service, with any quote after the findings | ✅ Four service pages, routing table; prices hidden until approved | Repair, Build, and Protect Managed pricing (`PRICING`) |
+| 3. **Retain** | Through recurring intelligence and monitoring | Protect plans, monthly scorecards, change over time | ✅ Protect page (managed monitoring) | B7 AI capture, B9 historical snapshots, Protect software tiers (`INFRA`, `API`) |
+| 4. **Expand** | Through Private Client and Enterprise | Scoped personal advisory; multi-brand and executive programs | ❌ Not published until scope is confirmed | Private Client, Enterprise readiness (`OPS`, `LEGAL`, `INFRA`) |
+| 5. **Scale** | Through proprietary technology, white-label reports and API access | The audit engine as a product for agencies, PR and law firms | ❌ Not marketed until validated | Dashboard, white-label, API (`INFRA`, `API`, `LEGAL`, `PRICING`) |
+
+The website sells only what is live (stages 1–3). Stages 4–5 stay internal until their scope, operations, security, and economics are validated.
+
 **Flags used below:**
 
 | Flag | Needs |
@@ -43,6 +55,7 @@ The site keeps the following unchanged:
 | The "Audit path:" line in the intake notes | ⏸ Built but **off** (`notePathInIntake`). The payload is identical to the live site's. | Final Handoff §06, §09 |
 | Presence-audit copy and notes prefill on Build, `/lp/local-business`, `/lp/get-on-google`, `/lp/contractors` | ✅ Same endpoint and payload | Build brief §4.6 |
 | `/lp/contractors`: roofing, HVAC, plumbing and contractors, the top outbound Build segment. One audience. | ✅ No outreach is sent | Strategy Update §07 |
+| **Homepage comparison chart:** Reputation Pros, Reputation X, ReputationDefender vs ProtectMyBrand. It covers 4 rows, every cell live-verified on 29 Nov 2026 and sourced. It sits inside homepage section 4, so Home keeps six sections. It hides itself if any cell becomes unknown or older than 45 days. | ✅ Live in build. Selection rationale: [`research/competitor-selection.md`](research/competitor-selection.md) | Cody, 29 Nov 2026 |
 | `/compare` rebuilt as a sourced benchmark of deliverables. "Unknown" means unconfirmed, not absent. There are no superiority claims, and prices appear only with their stated scope. | ✅ Built, **unpublished**. The build fails if it is switched on while any cell is unverified, pending, or older than 45 days. | Final Handoff §10 |
 | Pricing hidden everywhere: services quote after the audit, Crisis setup is hidden, and the $498 headline is gone | ✅ | Master brief §06; Strategy Update §05 |
 | `/enterprise`, `/private-client`, reputation score, AI or combined audits, software tiers | ❌ Not built. `check:copy` fails if they appear. | Strategy Update §02, §06 |

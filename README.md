@@ -9,6 +9,8 @@ Built to these documents, in this order of authority (newer wins where wording c
 2. [`docs/final-handoff.md`](docs/final-handoff.md): the brand and website handoff. It contains the master brief (§01–07) plus the evidence-first audit spec (§08–10). `.docx` alongside.
 3. [`docs/competitive-strategy-update.md`](docs/competitive-strategy-update.md): the competitive intelligence and product strategy update. It is internal and supplements the handoff. `.docx` alongside.
 
+**Strategy:** Acquire through free intelligence audits → Monetize through Build, Repair, Protect and Crisis → Retain through recurring intelligence and monitoring → Expand through Private Client and Enterprise → Scale through proprietary technology, white-label reports and API access.
+
 **What to build next, and what needs approval or infrastructure:** [`docs/roadmap.md`](docs/roadmap.md). It has three tracks: website now, backend, and future products. Each item is flagged `INFRA`, `API`, `PRICING`, `OPS`, `LEGAL`, or `BRANDEN`.
 
 More docs:
@@ -51,6 +53,7 @@ All in `src/config/site.ts` (`DECISIONS`) or `public/js/config.js`:
 - `showPrices`: publish the starting prices from brief §12. Default **off**; the master brief says pricing is still unapproved.
 - `showCrisisSetup`: show the $10k–$30k Crisis setup range. Default **off** until confirmed.
 - `publishCompare`: put `/compare` live (footer link, sitemap, indexable). Default **off**. The build fails if it is switched on while any cell in `src/data/compare.ts` is unverified, pending, or older than 45 days.
+- `homeCompare`: show the homepage comparison chart in section 4. Default **on**. It renders only while every homepage cell in `src/data/compare.ts` is known, sourced, and checked within 45 days; otherwise Home falls back to the method and limits line. Re-check the cells monthly (see [`docs/research/competitor-selection.md`](docs/research/competitor-selection.md)).
 - `auditPathSelector`: show the personal/business choice in the hero and form. Default **off** until Branden approves the backend contract. Launch is the existing single-subject scan with a rebranded UI.
 - `notePathInIntake` (in `public/js/config.js`): add an "Audit path:" line to the notes field. Default **off**, so the payload is identical to the live site's.
 - `bookingUrl`, `phone`, `sameAs`: empty until supplied. "Book a call" falls back to email.

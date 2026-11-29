@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import Limits from '../components/Limits.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { SITE, DECISIONS } from '../config/site';
-import { ROWS, COMPETITORS, compareBlockers, type Cell } from '../data/compare';
+import { ROWS, COMPETITORS, compareBlockers, lastChecked as lastCheckedOf } from '../data/compare';
 import { breadcrumbSchema } from '../lib/schema';
 
 // Publish gate: the build fails if /compare is switched on while any cell is
@@ -13,12 +13,11 @@ const blockers = compareBlockers();
 if (DECISIONS.publishCompare && blockers.length) {
   throw new Error(`/compare cannot be published yet:\n- ${blockers.join('\n- ')}`);
 }
-const dates = [...new Set(ROWS.flatMap((r) => [r.pros, r.x].filter(Boolean).map((c) => (c as NonNullable<Cell>).checked)))].sort();
-const lastChecked = dates[dates.length - 1] ?? '';
+const lastChecked = lastCheckedOf(ROWS);
 ---
 <Base
   title="Compare Approaches | Protect My Brand"
-  description="What Reputation Pros, Reputation X, and Protect My Brand publicly describe: first step, report, coverage, monitoring, prices, and terms. Sourced and dated."
+  description="What Reputation Pros, Reputation X, ReputationDefender, and Protect My Brand publicly offer: first step, coverage, monitoring, prices, terms. Sourced and dated."
   path="/compare"
   noindex={!DECISIONS.publishCompare}
   pageType="compare"
@@ -53,7 +52,7 @@ const lastChecked = dates[dates.length - 1] ?? '';
             {ROWS.map((row) => (
               <tr>
                 <th scope="row">{row.label}</th>
-                {[row.pros, row.x].map((cell) => (
+                {COMPETITORS.map((c) => row[c.key]).map((cell) => (
                   <td>{cell ? <>{cell.text}{cell.note && <small>{cell.note}</small>}</> : <span class="muted">Unknown</span>}</td>
                 ))}
                 <td class="us">{row.pmb ? <>{row.pmb.text}{row.pmb.note && <small>{row.pmb.note}</small>}</> : <span class="muted">Unknown</span>}</td>
@@ -64,7 +63,7 @@ const lastChecked = dates[dates.length - 1] ?? '';
       </div>
       <div class="footnotes">
         {COMPETITORS.map((c) => <p>{c.name}: <a href={c.url} rel="nofollow noopener" target="_blank">{c.url.replace(/^https?:\/\/(www\.)?/, '')}</a>, checked {lastChecked}.</p>)}
-        <p>Reputation X describes its prices as sample investments that may vary. Prices are listed only where the firm states a scope; scopes differ, so prices are not a like-for-like comparison.</p>
+        <p>Reputation X describes its prices as sample investments that may vary. Prices are listed only where the firm states a scope; scopes differ, so prices are not a like-for-like comparison. Unknown means not confirmed from public pages.</p>
       </div>
     </div>
   </section>

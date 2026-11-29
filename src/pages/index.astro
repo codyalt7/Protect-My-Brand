@@ -7,6 +7,15 @@ import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, SERVICES, AUDIENCES } from '../config/site';
 import { faqSchema, webSiteSchema, type QA } from '../lib/schema';
+import HomeCompare from '../components/HomeCompare.astro';
+import { homeCompareBlockers } from '../data/compare';
+import { DECISIONS } from '../config/site';
+
+const compareProblems = homeCompareBlockers();
+const showCompare = DECISIONS.homeCompare && compareProblems.length === 0;
+if (DECISIONS.homeCompare && compareProblems.length) {
+  console.warn(`[home] comparison chart hidden until fixed:\n- ${compareProblems.join('\n- ')}`);
+}
 
 /*
   Hero per the master brief (approved rebrand, controls over the original §2.1).
@@ -106,13 +115,23 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
     </div>
   </section>
 
-  <!-- 4. Proof: verified assets only. Until they exist, link to method and limits.
-       [PLACEHOLDER: needs real asset from Branden] review source, one consented result, founder name. -->
-  <section class="section" aria-label="Our method and limits">
-    <div class="container">
-      <p class="proof-strip"><a href="/about#method">How we verify results</a>, and <a href="/about#limits">what we cannot promise</a>.</p>
-    </div>
-  </section>
+  <!-- 4. Proof and comparison. Verified assets only.
+       [PLACEHOLDER: needs real asset from Branden] review source, one consented result, founder name.
+       The comparison chart (Cody, 29 Nov 2026) renders only when every cell is live-verified,
+       sourced and fresh; otherwise this section falls back to the method/limits line. -->
+  {showCompare ? (
+    <section class="section" aria-labelledby="how-we-compare">
+      <div class="container">
+        <HomeCompare />
+      </div>
+    </section>
+  ) : (
+    <section class="section" aria-label="Our method and limits">
+      <div class="container">
+        <p class="proof-strip"><a href="/about#method">How we verify results</a>, and <a href="/about#limits">what we cannot promise</a>.</p>
+      </div>
+    </section>
+  )}
 
   <!-- 5. FAQ -->
   <section class="section" aria-labelledby="questions">

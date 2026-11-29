@@ -54,6 +54,13 @@ export const DECISIONS = {
    * prices and scope are re-verified (master brief §06). Until then it is noindex.
    */
   publishCompare: false,
+  /**
+   * Homepage comparison chart (Cody, 29 Nov 2026). Lives inside homepage
+   * section 4 so Home keeps six sections. Renders only when every cell in
+   * the homepage rows is known, sourced, live-verified and under 45 days old;
+   * otherwise Home falls back to the method/limits line.
+   */
+  homeCompare: true,
   /** "Cancel anytime" is on the live pricing page. Keep only while billing works that way. */
   cancelAnytime: true,
   /**

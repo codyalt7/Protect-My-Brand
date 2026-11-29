@@ -115,6 +115,16 @@ const auditSelector = /auditPathSelector:\s*true/.test(site);
 const home = existsSync(join(DIST, 'index.html')) ? readFileSync(join(DIST, 'index.html'), 'utf8') : '';
 if (!auditSelector && /name="(quick_path|audit_path)"/.test(home)) problems.push('personal/business selector is visible before backend approval');
 if (/reputation score/i.test(visibleText(home))) problems.push('Home mentions a reputation score (not approved for launch)');
+// Homepage comparison chart: verified cells only, every firm sourced and dated.
+const hc = (home.match(/<div class="home-compare"[\s\S]*?<\/table>[\s\S]*?<\/div>\s*<\/div>/) || [''])[0];
+if (hc) {
+  if (/>\s*Unknown\s*</.test(hc)) problems.push('home comparison chart shows "Unknown" (only fully verified rows may appear)');
+  for (const host of ['reputationpros.com', 'reputationx.com', 'reputationdefender.com']) {
+    if (!hc.includes(host)) problems.push(`home comparison chart is missing a source link for ${host}`);
+  }
+  if (!/checked \d{1,2} \w+ \d{4}/.test(visibleText(hc))) problems.push('home comparison chart is missing its check date');
+  if (/\b(best|#1|number one|only firm|better than|cheaper than|faster than)\b/i.test(visibleText(hc))) problems.push('home comparison chart contains a superiority claim');
+}
 const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : '';
 if (/Disallow:\s*\/thank-you/.test(robots)) problems.push('robots.txt blocks /thank-you; it must rely on noindex (master brief)');
 for (const required of ['robots.txt', 'llms.txt', 'og.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png']) {

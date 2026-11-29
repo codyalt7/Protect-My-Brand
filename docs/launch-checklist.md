@@ -23,6 +23,17 @@ This file tracks two things:
 - ✅ **robots.txt** no longer blocks `/thank-you`. It relies on noindex, as the master brief asks.
 - ✅ **Advertising tools never receive audit findings.** Conversions carry only the submission ID and, with Enhanced Conversions, a hashed email.
 
+## Homepage comparison chart (29 Nov 2026)
+
+- ✅ **The chart.** Reputation Pros, Reputation X, ReputationDefender vs ProtectMyBrand, in four rows:
+  1. Free first step
+  2. How the free check treats results
+  3. Who it serves
+  4. Published starting price
+- ✅ **Verified.** Every cell was checked live on 29 Nov 2026, with a source link and date. No "Unknown" cells, no superiority wording (`check:copy` enforces both).
+- ✅ **Lean homepage kept.** The chart sits inside homepage section 4, so Home still has six sections.
+- ⏳ **Re-check by 13 Jan 2027.** After 45 days the chart hides itself until the cells are re-verified. Rationale and the update process are in [`research/competitor-selection.md`](research/competitor-selection.md).
+
 ## Final Handoff §08–10 and Competitive Strategy Update: status
 
 - ✅ **Evidence-first audit copy.**

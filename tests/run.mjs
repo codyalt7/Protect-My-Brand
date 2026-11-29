@@ -299,6 +299,27 @@ await test('Contractors lander: presence audit copy, same endpoint and payload s
   assert(log.intake[0].body.specific_issue.startsWith('Presence scan:'), 'presence note missing');
 });
 
+await test('Homepage comparison chart: 3 firms + PMB, verified rows only, sourced, six sections kept', async (browser) => {
+  const { page } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/');
+  const info = await page.evaluate(() => {
+    const box = document.querySelector('.home-compare');
+    return box && {
+      heads: [...box.querySelectorAll('thead th')].slice(1).map((th) => th.textContent.trim()),
+      rows: box.querySelectorAll('tbody tr').length,
+      unknown: /\bUnknown\b/.test(box.textContent),
+      sources: [...box.querySelectorAll('.hc-foot a[href^="https://"]')].map((a) => new URL(a.href).hostname),
+      sections: document.querySelectorAll('main > section').length,
+    };
+  });
+  assert(info, 'comparison chart missing');
+  assert(JSON.stringify(info.heads) === JSON.stringify(['Reputation Pros', 'Reputation X', 'ReputationDefender', 'ProtectMyBrand']), 'columns: ' + info.heads.join(', '));
+  assert(info.rows === 4, 'expected 4 verified rows, got ' + info.rows);
+  assert(!info.unknown, 'chart shows Unknown');
+  assert(info.sources.length === 3, 'missing source links');
+  assert(info.sections === 6, 'homepage must keep six sections, has ' + info.sections);
+});
+
 await test('Old link /?access=scan opens the scan form', async (browser) => {
   const { page } = await setup(browser, { intake: accepted });
   await page.goto(PROD + '/?access=scan');

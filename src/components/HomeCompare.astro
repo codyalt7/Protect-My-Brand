@@ -1,0 +1,55 @@
+---
+// Homepage comparison chart: verified, sourced, dated. Only rows where every
+// firm has public information (no "Unknown" column next to ours).
+import { COMPETITORS, HOME_ROWS, lastChecked } from '../data/compare';
+import { DECISIONS } from '../config/site';
+
+const checked = lastChecked(HOME_ROWS);
+const pretty = checked ? new Date(checked + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+const cols = [...COMPETITORS.map((c) => ({ key: c.key, name: c.name })), { key: 'pmb' as const, name: 'ProtectMyBrand' }];
+---
+<div class="home-compare">
+  <div class="section-head">
+    <h2 id="how-we-compare">How we compare.</h2>
+    <p>What each firm publicly offers, from its own website, checked {pretty}. Your quote and scope may differ.</p>
+  </div>
+
+  <div class="hc-table-wrap" role="region" aria-label="Comparison with other reputation firms" tabindex="0">
+    <table class="hc-table">
+      <thead>
+        <tr>
+          <th scope="col"><span class="sr-only">Compared item</span></th>
+          {cols.map((c) => <th scope="col" class:list={[c.key === 'pmb' && 'hc-us']}>{c.name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {HOME_ROWS.map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            {cols.map((c) => {
+              const cell = row[c.key];
+              return (
+                <td class:list={[c.key === 'pmb' && 'hc-us']} data-firm={c.name}>
+                  <span class="hc-text">{cell?.text}</span>
+                  {cell?.note && <small>{cell.note}</small>}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="hc-foot">
+    <p>
+      Sources, checked {pretty}:
+      {COMPETITORS.map((c, i) => <>{i > 0 && ' · '}<a href={c.url} rel="nofollow noopener" target="_blank">{c.name}</a></>)}.
+      Reputation X describes its prices as sample investments. Scopes differ, so prices are not like for like.
+    </p>
+    <p>
+      <a href="/about#method">How we verify results</a>, and <a href="/about#limits">what we cannot promise</a>.
+      {DECISIONS.publishCompare && <> <a href="/compare">See the full comparison</a>.</>}
+    </p>
+  </div>
+</div>
