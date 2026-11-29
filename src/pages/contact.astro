@@ -5,7 +5,7 @@ import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
 ---
 <Base
   title="Contact | Protect My Brand"
-  description="Email pmb@protectmybrand.com, book a call, or start a free scan to see what page one says about you."
+  description="Email pmb@protectmybrand.com, book a call, or start a free audit to see what page one says about you."
   path="/contact"
   pageType="contact"
 >
@@ -30,12 +30,12 @@ import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
         <h2 class="h-sm">Book a call</h2>
         <!-- [PLACEHOLDER: booking URL from Cody/Branden]. Falls back to email with subject "Book a call". -->
         <p><a href={bookCallHref()} data-track="book_call_click">{DECISIONS.bookingUrl ? 'Pick a time' : 'Ask for a time by email'}</a></p>
-        <p>Not required. The scan never needs a sales call.</p>
+        <p>Not required. The audit never needs a sales call.</p>
       </div>
       <div class="card">
         <span class="card-icon"><Icon name="search" /></span>
-        <h2 class="h-sm">Free scan</h2>
-        <p><a href="/free-scan" data-scan-trigger>Start your free scan</a></p>
+        <h2 class="h-sm">Free audit</h2>
+        <p><a href="/free-scan" data-scan-trigger>Start your free audit</a></p>
         <p>See what page one says about you, in a private report.</p>
       </div>
     </div>

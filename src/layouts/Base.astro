@@ -21,6 +21,8 @@ interface Props {
   /** Include the scan dialog on this page. /free-scan renders the form inline instead. */
   scanDialog?: boolean;
   variant?: 'default' | 'presence';
+  /** Preselected audit path for this page (personal / business). Empty = visitor chooses. */
+  auditPath?: 'personal' | 'business' | '';
   /** Load the scanner without a dialog (used by /free-scan, which renders the form inline). */
   loadScanner?: boolean;
   /** Used for the GA4 view_service event and page-level analytics. */
@@ -38,6 +40,7 @@ const {
   chrome = 'site',
   scanDialog = true,
   variant = 'default',
+  auditPath = '',
   loadScanner = false,
   pageType = 'page',
 } = Astro.props;
@@ -49,9 +52,11 @@ const organization = {
   '@type': 'Organization',
   '@id': `${SITE.url}/#organization`,
   name: SITE.name,
+  alternateName: SITE.wordmark,
   legalName: SITE.legalName,
+  description: `${SITE.descriptor}. ${SITE.positioning}`,
   url: `${SITE.url}/`,
-  logo: `${SITE.url}/apple-touch-icon.png`,
+  logo: `${SITE.url}/brand/pmb-mark-512.png`,
   image: SITE.ogImage,
   email: SITE.email,
   slogan: SITE.tagline,
@@ -84,7 +89,7 @@ const jsonLd = [organization, ...schema];
     <meta property="og:image" content={SITE.ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Protect My Brand: your name, fixed and built in Google and AI search." />
+    <meta property="og:image:alt" content="ProtectMyBrand, Reputation Intelligence. Be Found. Be Trusted. Be Protected." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={ogTitle} />
     <meta name="twitter:description" content={ogDescription} />
@@ -100,13 +105,13 @@ const jsonLd = [organization, ...schema];
     <script src="/js/site.js" defer></script>
     {(scanDialog || loadScanner) && <script src="/js/scanner.js" defer></script>}
   </head>
-  <body data-page-type={pageType} data-scan-variant={variant}>
+  <body data-page-type={pageType} data-scan-variant={variant} data-audit-path={auditPath}>
     <a class="skip-link" href="#main">Skip to content</a>
     {chrome === 'site' && <Header />}
     {chrome !== 'site' && (
       <header class="lander-header">
         <div class="container">
-          <a class="brand" href="/" aria-label="Protect My Brand, home"><Logo /><span>{SITE.name}</span></a>
+          <a class="brand" href="/" aria-label="ProtectMyBrand, home"><Logo /></a>
           {chrome === 'lander' && <a class="text-link small" href={mailto()}>{SITE.email}</a>}
         </div>
       </header>
@@ -128,13 +133,13 @@ const jsonLd = [organization, ...schema];
 
     {scanDialog && (
       <dialog class="scan-dialog" id="scanDialog" aria-labelledby="scanTitle">
-        <button class="dialog-close" type="button" data-scan-close aria-label="Close the scan form"><Icon name="close" /></button>
-        <ScanForm mode="dialog" variant={variant} />
+        <button class="dialog-close" type="button" data-scan-close aria-label="Close the audit form"><Icon name="close" /></button>
+        <ScanForm mode="dialog" variant={variant} path={auditPath} />
       </dialog>
     )}
 
     <div class="consent" id="consentBanner" role="region" aria-label="Cookie choices" hidden>
-      <p>We use cookies to measure which ads bring people to the free scan. You can decline; the site and the scan still work. <a href="/legal/cookies">Cookie notice</a></p>
+      <p>We use cookies to measure which ads bring people to the free audit. You can decline; the site and the audit still work. <a href="/legal/cookies">Cookie notice</a></p>
       <div class="actions">
         <button class="btn btn--quiet btn--sm" type="button" data-consent="denied">Decline</button>
         <button class="btn btn--primary btn--sm" type="button" data-consent="granted">Accept</button>

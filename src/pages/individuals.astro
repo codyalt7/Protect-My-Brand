@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import QuickScan from '../components/QuickScan.astro';
+import SamplePreview from '../components/SamplePreview.astro';
+import Limits from '../components/Limits.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { faqSchema, breadcrumbSchema, type QA } from '../lib/schema';
+
+// Audience page (master brief §03–04). Only confirmed capabilities; no implied clients.
+const faqs: QA[] = [
+  { q: 'Is my audit private?', a: 'Yes. The report goes only to the email you give us.' },
+  { q: 'What if someone else has my name?', a: 'That is common. We check which results are actually about you before anything goes in your report.' },
+  { q: 'Do I need to get on a call?', a: 'No. The audit does not require a sales call. Book one only if you want to.' },
+];
+const routes = [
+  { name: 'Repair', href: '/services/reputation-repair', icon: 'repair', text: 'Remove what qualifies under a platform or publisher policy, and work to push down the rest.' },
+  { name: 'Protect', href: '/services/reputation-monitoring', icon: 'protect', text: 'Monitor your name and verify new results before you react.' },
+  { name: 'Build', href: '/services/build-visibility', icon: 'build', text: 'Accurate biographies, profiles, and pages when your name search is thin.' },
+  { name: 'Crisis', href: '/services/crisis-response', icon: 'crisis', text: 'A person to talk to when something about you is spreading now.' },
+];
+---
+<Base
+  title="For Individuals | Protect My Brand"
+  description="For founders, executives, professionals, creators and public figures. A free audit of what people find when they search your name. No promised removal or date."
+  path="/individuals"
+  pageType="audience"
+  auditPath="personal"
+  schema={[faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'For individuals', path: '/individuals' }])]}
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">For individuals</p>
+        <h1 class="lander-h1">Your name should lead to the real you.</h1>
+        <p class="lede">For founders, executives, professionals, creators and public figures. We help you build an accurate presence, repair what is wrong, and protect what you have built.</p>
+        <QuickScan id="scanIndividuals" path="personal" showPath={false} />
+      </div>
+      <div><SamplePreview /></div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="personal-audit">
+    <div class="container split">
+      <div>
+        <h2 id="personal-audit">What a personal audit looks at.</h2>
+        <p class="lede">Credibility and accurate identity come first.</p>
+      </div>
+      <ul class="check-list">
+        <li>Search results for your name, and which ones are really about you.</li>
+        <li>Same-name matches, so you are not judged by someone else’s record.</li>
+        <li>Your professional profiles and biographies, and whether they agree.</li>
+        <li>Accounts or pages that may be pretending to be you.</li>
+        <li>Where supported, how major AI assistants describe you.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="personal-routes">
+    <div class="container">
+      <div class="section-head"><h2 id="personal-routes">How each service helps.</h2></div>
+      <div class="card-grid card-grid--2">
+        {routes.map((r) => (
+          <a class="card card--link" href={r.href}>
+            <span class="card-icon"><Icon name={r.icon} /></span>
+            <h3>{r.name}</h3>
+            <p>{r.text}</p>
+            <span class="card-more">Learn about {r.name} <Icon name="arrow" class="arrow" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="personal-who">
+    <div class="container split">
+      <div><h2 id="personal-who">Who this is for.</h2></div>
+      <ul class="dash-list">
+        <li>Founders and executives that investors, partners, and hires will look up.</li>
+        <li>Attorneys, doctors, and other professionals whose clients search first.</li>
+        <li>Creators and public figures dealing with impersonators or a thin search.</li>
+        <li>Anyone who shares a name with someone else.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Limits">
+    <div class="container reading">
+      <Limits>
+        <p>We do not promise removals, rankings, a knowledge panel, what an AI assistant will say, or a date. Search engines, platforms, and publishers decide what stays and what moves. If nothing needs work, we will say so.</p>
+      </Limits>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="personal-faq">
+    <div class="container reading">
+      <div class="section-head"><h2 id="personal-faq">Questions from individuals.</h2></div>
+      <Faq items={faqs} />
+      <p class="related mt-48">Running a business too? <a href="/businesses">For businesses</a></p>
+    </div>
+  </section>
+
+  <CtaBand title="Find out what people see when they search your name." path="personal" />
+</Base>

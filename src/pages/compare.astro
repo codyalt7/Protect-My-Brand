@@ -3,11 +3,11 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Limits from '../components/Limits.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { DECISIONS, SUGGESTED_PRICES, COMPARE_CHECKED, COMPARE_SOURCES } from '../config/site';
+import { SITE, DECISIONS, SUGGESTED_PRICES, COMPARE_CHECKED, COMPARE_SOURCES } from '../config/site';
 import { breadcrumbSchema } from '../lib/schema';
 
 const show = DECISIONS.showPrices;
-const quoted = 'Quoted after your scan';
+const quoted = 'Quoted after your audit';
 const none = 'No public price for this exact service';
 const p = SUGGESTED_PRICES;
 
@@ -59,7 +59,7 @@ const rows = [
     service: 'First step',
     pros: ['Free 30-minute consultation', ''],
     x: ['Free assessment and tools', ''],
-    us: ['Free scan with a private report', 'No sales call required'],
+    us: ['Free audit with a private report', 'No sales call required'],
   },
   {
     service: 'Contract terms',
@@ -71,8 +71,9 @@ const rows = [
 ---
 <Base
   title="Compare Plans | Protect My Brand"
-  description={`Published starting prices from Reputation Pros, Reputation X, and Protect My Brand, last checked ${COMPARE_CHECKED}. Free scan. No promised ranking or date.`}
+  description={`Published starting prices from Reputation Pros, Reputation X, and Protect My Brand, last checked ${COMPARE_CHECKED}. Free audit. No promised ranking or date.`}
   path="/compare"
+  noindex={!DECISIONS.publishCompare}
   pageType="compare"
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Compare us', path: '/compare' }])]}
 >
@@ -82,7 +83,7 @@ const rows = [
       <h1>How our plans compare.</h1>
       <p class="lede">Starting prices from each firm’s own site, last checked {COMPARE_CHECKED}. Their quote for your case may differ. We do not promise a better ranking, a removal, or a date.</p>
       <div class="actions">
-        <a class="btn btn--primary" href="/free-scan" data-scan-trigger>Get my free scan <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn--primary" href="/free-scan" data-scan-trigger>{SITE.cta} <Icon name="arrow" class="arrow" /></a>
         <span class="small muted">Start with a sourced report, then see the figure for your case.</span>
       </div>
     </div>
@@ -117,7 +118,7 @@ const rows = [
       <div class="footnotes">
         <p>1. Reputation Pros public pricing section, <a href={COMPARE_SOURCES.pros} rel="nofollow noopener" target="_blank">reputationpros.com</a>, checked {COMPARE_CHECKED}.</p>
         <p>2. <a href={COMPARE_SOURCES.x} rel="nofollow noopener" target="_blank">reputationx.com/pricing</a>, checked {COMPARE_CHECKED}. Reputation X describes these as sample investments and says pricing may vary.</p>
-        {!show && <p>3. Protect My Brand quotes each case after the free scan, in writing, before you pay.</p>}
+        {!show && <p>3. Protect My Brand quotes each case after the free audit, in writing, before you pay.</p>}
         <p>Wikipedia services are not compared here because we do not sell the same work.</p>
       </div>
     </div>
@@ -127,7 +128,7 @@ const rows = [
     <div class="container split">
       <div><h2 id="differently">How we work differently.</h2></div>
       <ul class="check-list">
-        <li><b>A free scan that leads to a private report</b> <span>with links, dates, and ranks. No sales call required. If nothing needs work, we say so.</span></li>
+        <li><b>A free audit that leads to a private report</b> <span>with links, dates, and ranks. No sales call required. If nothing needs work, we say so.</span></li>
         <li><b>AI-answer checks are included</b> <span>in Protect and Repair plans. This is monitoring and source work, not a claim that we control what an assistant says.</span></li>
         <li><b>A written monthly scorecard</b> <span>with sources and dates.</span></li>
         <li><b>A dedicated Build path</b> <span>for people and businesses with little or no presence, not only a repair campaign.</span></li>

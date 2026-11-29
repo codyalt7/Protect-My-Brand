@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import QuickScan from '../components/QuickScan.astro';
+import SamplePreview from '../components/SamplePreview.astro';
+import Limits from '../components/Limits.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { faqSchema, breadcrumbSchema, type QA } from '../lib/schema';
+
+// Audience page (master brief §03–04). Enterprise and multi-location service
+// levels are not offered here until scope is confirmed (master brief §05).
+const faqs: QA[] = [
+  { q: 'Do we qualify for a Business Profile?', a: 'Only if the business meets Google’s current rules. We will check and tell you.' },
+  { q: 'Can you remove a bad review?', a: 'Only when it breaks the platform’s rules. Genuine reviews stay. We help you respond and build accurate pages that compete.' },
+  { q: 'Do we need to get on a call?', a: 'No. The audit does not require a sales call. Book one only if you want to.' },
+];
+const routes = [
+  { name: 'Build', href: '/services/build-visibility', icon: 'build', text: 'Business Profile setup or cleanup when you qualify, accurate listings, and pages that compete for your name.' },
+  { name: 'Repair', href: '/services/reputation-repair', icon: 'repair', text: 'Remove what qualifies under a platform policy, and work to push down copycats and complaint threads.' },
+  { name: 'Protect', href: '/services/reputation-monitoring', icon: 'protect', text: 'Monitor your brand, reviews, and listings, and verify new results before you react.' },
+  { name: 'Crisis', href: '/services/crisis-response', icon: 'crisis', text: 'A person to talk to when a story or post about your business is spreading now.' },
+];
+---
+<Base
+  title="For Businesses | Protect My Brand"
+  description="For local companies, ecommerce, established brands and franchises. A free audit of how customers find and judge your business. No promised ranking or date."
+  path="/businesses"
+  pageType="audience"
+  auditPath="business"
+  schema={[faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'For businesses', path: '/businesses' }])]}
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">For businesses</p>
+        <h1 class="lander-h1">Be easy to find, and trusted when customers look.</h1>
+        <p class="lede">For local companies, ecommerce stores, established brands and franchises. We help you get discovered, keep your profiles accurate, and earn customer trust across Google and AI search.</p>
+        <QuickScan id="scanBusinesses" path="business" showPath={false} />
+      </div>
+      <div><SamplePreview kind="presence" /></div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="business-audit">
+    <div class="container split">
+      <div>
+        <h2 id="business-audit">What a business audit looks at.</h2>
+        <p class="lede">Discoverability, accurate profiles, and customer trust.</p>
+      </div>
+      <ul class="check-list">
+        <li>What appears when customers search your business name.</li>
+        <li>Your Google Business Profile: missing, unclaimed, or inaccurate, and whether you qualify.</li>
+        <li>Listings and profiles that disagree on your name, address, or hours.</li>
+        <li>Review sites and complaint threads that rank for your name.</li>
+        <li>Copycats and look-alike businesses.</li>
+        <li>Where supported, how major AI assistants describe your business.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="business-routes">
+    <div class="container">
+      <div class="section-head"><h2 id="business-routes">How each service helps.</h2></div>
+      <div class="card-grid card-grid--2">
+        {routes.map((r) => (
+          <a class="card card--link" href={r.href}>
+            <span class="card-icon"><Icon name={r.icon} /></span>
+            <h3>{r.name}</h3>
+            <p>{r.text}</p>
+            <span class="card-more">Learn about {r.name} <Icon name="arrow" class="arrow" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="business-who">
+    <div class="container split">
+      <div><h2 id="business-who">Who this is for.</h2></div>
+      <div>
+        <ul class="dash-list">
+          <li>Local businesses with no Business Profile, or one they never claimed.</li>
+          <li>Ecommerce and consumer brands whose name search shows copycats or complaints.</li>
+          <li>Established brands and franchises that want accurate, consistent profiles.</li>
+        </ul>
+        <p class="mt-24 muted">Several locations or brands? Tell us in the audit notes. We will say in writing what we can cover before any work starts.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Reviews and limits">
+    <div class="container card-grid card-grid--2">
+      <div class="price-box">
+        <h2 class="h-sm">Reviews, the right way</h2>
+        <p>The same invitation sent to every customer. No incentives, no fake reviews.</p>
+      </div>
+      <Limits>
+        <p>Google decides Business Profile verification and what ranks. We cannot promise a listing, a rank, a knowledge panel, or a date. If nothing needs work, we will say so.</p>
+      </Limits>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="business-faq">
+    <div class="container reading">
+      <div class="section-head"><h2 id="business-faq">Questions from businesses.</h2></div>
+      <Faq items={faqs} />
+      <p class="related mt-48">Looking for yourself? <a href="/individuals">For individuals</a></p>
+    </div>
+  </section>
+
+  <CtaBand title="Find out what customers see when they search for you." path="business" />
+</Base>

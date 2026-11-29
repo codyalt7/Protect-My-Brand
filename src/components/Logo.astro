@@ -1,9 +1,21 @@
 ---
-// Existing shield-and-check mark, redrawn as one clean SVG.
-interface Props { class?: string }
-const { class: className } = Astro.props;
+// ProtectMyBrand lockup (master brief §01–02, approved direction 01).
+// Mark: inline SVG, same geometry as public/brand/pmb-mark.svg.
+// Wordmark: live text in the self-hosted Inter, matching the outlined files.
+// The descriptor is omitted at small sizes (header), shown where it is legible.
+interface Props { descriptor?: boolean; reversed?: boolean; markOnly?: boolean; class?: string }
+const { descriptor = false, reversed = false, markOnly = false, class: className } = Astro.props;
+const shield = reversed ? '#FFFFFF' : '#071B31';
 ---
-<svg class={className} viewBox="0 0 24 28" aria-hidden="true" focusable="false">
-  <path d="M12 1.6 21.4 5.2v7.4c0 6.3-3.9 11-9.4 13.8C6.5 23.6 2.6 18.9 2.6 12.6V5.2Z" fill="#1764d0"/>
-  <path d="m7.9 13.6 2.9 2.9 5.5-6.2" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<span class:list={['lockup', reversed && 'lockup--reversed', className]}>
+  <svg class="lockup-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <path d="M80 20 L48 8.5 L16 20 V46 C16 69 29 84.5 48 93.5 C67 84.5 80 69 80 46 V41" fill="none" stroke={shield} stroke-width="8.5" stroke-miterlimit="10"/>
+    <path d="M28.5 49 L46 66.5 L93 13.5" fill="none" stroke="#0868E8" stroke-width="12" stroke-miterlimit="10"/>
+  </svg>
+  {!markOnly && (
+    <span class="lockup-text">
+      <span class="wordmark">Protect<span>My</span>Brand</span>
+      {descriptor && <span class="descriptor">Reputation Intelligence</span>}
+    </span>
+  )}
+</span>

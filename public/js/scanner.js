@@ -70,6 +70,33 @@
     }
   }
 
+  // ---------- Audit path (personal / business) ----------
+  // Sent inside the existing notes field ("Audit path: ..."), never as a new
+  // API field (master brief §06: no undeclared intake fields).
+  function setPath(next) {
+    if (next !== 'personal' && next !== 'business') return;
+    var radio = form.querySelector('input[name="audit_path"][value="' + next + '"]');
+    if (radio) radio.checked = true;
+    syncPath();
+  }
+
+  function currentPath() {
+    var checked = form.querySelector('input[name="audit_path"]:checked');
+    return checked ? checked.value : '';
+  }
+
+  function syncPath() {
+    var path = currentPath();
+    var hint = document.getElementById('scanAgeHint');
+    if (hint && path) hint.textContent = hint.getAttribute('data-hint-' + path) || hint.textContent;
+    var group = form.querySelector('.path-choice');
+    if (group && path) group.classList.remove('is-invalid');
+  }
+
+  form.querySelectorAll('input[name="audit_path"]').forEach(function (radio) {
+    radio.addEventListener('change', syncPath);
+  });
+
   // ---------- Steps ----------
   function showStep(name) {
     root.querySelectorAll('.scan-step').forEach(function (step) {
@@ -101,6 +128,7 @@
     options = options || {};
     var value = String(query || '').trim().slice(0, 120);
     if (options.variant) setVariant(options.variant);
+    if (options.path) setPath(options.path);
     state.subject = value || form.elements.subject.value.trim();
     state.submissionId = newSubmissionId();
     state.requestId = null;
@@ -112,12 +140,13 @@
     if (dialog && !dialog.open) {
       try { dialog.showModal(); } catch (_) { dialog.setAttribute('open', ''); }
     }
-    track('start_scan', { scan_variant: variant, page_path: window.location.pathname });
+    track('start_scan', { scan_variant: variant, audit_path: currentPath() || 'unset', page_path: window.location.pathname });
   }
 
   // ---------- Validation ----------
   var FIELD_LABELS = {
-    subject: 'Enter the name or business you want us to scan.',
+    audit_path: 'Choose who this audit is for: you, or your business.',
+    subject: 'Enter the name or business you want us to audit.',
     email: 'Enter a complete email address, like name@example.com.',
     city: 'Enter your city.',
     region: 'Enter your state or region.',
@@ -167,6 +196,13 @@
       var field = form.elements[name];
       if (!field) return;
       var ok;
+      if (name === 'audit_path') {
+        ok = !!currentPath();
+        var group = form.querySelector('.path-choice');
+        if (group) group.classList.toggle('is-invalid', !ok);
+        if (!ok) problems.push({ id: 'scanPathPersonal', message: FIELD_LABELS.audit_path });
+        return;
+      }
       if (name === 'search_consent') ok = field.checked;
       else if (name === 'email') ok = emailPattern.test(String(field.value || '').trim().toLowerCase());
       else ok = String(field.value || '').trim().length > 0;
@@ -195,11 +231,14 @@
     state.searchConsent = data.get('search_consent') === 'on';
     state.website = '';
     state.variant = variant;
+    state.auditPath = currentPath();
   }
 
   // Optional matching answers stay inside the existing notes field.
   function matchNotes(data) {
     var lines = [];
+    var path = String(data.get('audit_path') || '');
+    if (path) lines.push('Audit path: ' + (path === 'business' ? 'Business' : 'Personal'));
     var typed = String(data.get('specific_issue') || '').trim();
     if (typed) lines.push(typed);
     [['Other names', 'other_names'], ['Past cities', 'past_cities'], ['Website or business', 'website_or_business']].forEach(function (pair) {
@@ -211,11 +250,11 @@
 
   // ---------- Form wiring ----------
   root.querySelector('[data-next]').addEventListener('click', function () {
-    var problems = check(['subject', 'email']);
+    var problems = check(['audit_path', 'subject', 'email']);
     if (problems.length) return showAlert(problems);
     hideAlert();
     state.subject = form.elements.subject.value.trim();
-    track('scan_step_1', { scan_variant: variant });
+    track('scan_step_1', { scan_variant: variant, audit_path: currentPath() });
     showPart(2);
   });
 
@@ -243,12 +282,12 @@
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
     if (submitting) return;
-    var part1 = check(['subject', 'email']);
+    var part1 = check(['audit_path', 'subject', 'email']);
     if (part1.length) { showPart(1, false); return showAlert(part1); }
     var problems = check(['city', 'region', 'age_range', 'search_consent']);
     if (problems.length) return showAlert(problems);
     if (config.intakeUrl && !state.captchaToken) {
-      setCaptchaMessage('Please complete the security check before starting your scan.', false);
+      setCaptchaMessage('Please complete the security check before starting your audit.', false);
       var host = document.getElementById('turnstileWidget');
       if (host) host.classList.add('invalid');
       return showAlert([{ id: '', message: 'Complete the security check above the consent box.' }]);
@@ -352,7 +391,7 @@
           scan.mode = 'queued-live';
         }
         saveScan();
-        track('scan_submitted', { scan_variant: variant });
+        track('scan_submitted', { scan_variant: variant, audit_path: scan.auditPath || '' });
         return { queued: true, result: result, duplicate: result.duplicate === true };
       } catch (error) {
         networkError = error;
@@ -374,7 +413,7 @@
     var response = result && result.result ? result.result : {};
 
     if (result && result.previewOnly) {
-      setStatus('error', ['Preview only. No scan was started.', 'Live scans run on protectmybrand.com and the staging host. Nothing was sent from this address.']);
+      setStatus('error', ['Preview only. No audit was started.', 'Live audits run on protectmybrand.com and the staging host. Nothing was sent from this address.']);
       return;
     }
 
@@ -386,7 +425,7 @@
         var lead = response.duplicate
           ? 'We already sent a confirmation link to ' + email + '.'
           : 'We sent a confirmation link to ' + email + '.';
-        detail.textContent = lead + ' Open it to start your free scan. The scan does not start until you click the link.';
+        detail.textContent = lead + ' Open it to start your free audit. The scan does not start until you click the link.';
       }
       finishClientRequest();
       showStep('confirm-email');
@@ -417,7 +456,7 @@
     state.mode = 'queued-live';
     try { sessionStorage.setItem('pmbScanSessionToken', token); } catch (_) {}
     saveScan();
-    track('scan_confirmed', { scan_variant: variant, transaction_id: state.submissionId });
+    track('scan_confirmed', { scan_variant: variant, audit_path: state.auditPath || '', transaction_id: state.submissionId });
     try {
       if (typeof window.pmbLeadConversion === 'function') await window.pmbLeadConversion(state.submissionId, state.email);
     } catch (_) {}
@@ -426,16 +465,16 @@
 
   // ---------- Errors ----------
   var ERROR_COPY = {
-    captcha: ['The security check expired.', 'Please complete a fresh security check, then start the scan again.'],
-    'rate-limit': ['Too many scans were requested.', 'Please wait a little while before trying again from this network.'],
-    'scan-session': ['We could not open this scan securely.', 'Please try again. If it keeps happening, email us and we will run it for you.'],
-    network: ['We could not reach the scan service.', 'Your scan did not start. Check your connection and try again.'],
-    'scan-timeout': ['This is taking longer than expected.', 'Your scan did not finish. Please try again.'],
-    'scan-failed': ['We could not complete this scan.', 'No incomplete or unverified results were shown. Please try again.'],
-    'retry-limit': ['This scan has reached its retry limit.', 'Please start a new scan.'],
-    'retry-expired': ['This scan’s retry window has expired.', 'Please start a new scan.'],
+    captcha: ['The security check expired.', 'Please complete a fresh security check, then start the audit again.'],
+    'rate-limit': ['Too many audits were requested.', 'Please wait a little while before trying again from this network.'],
+    'scan-session': ['We could not open this audit securely.', 'Please try again. If it keeps happening, email us and we will run it for you.'],
+    network: ['We could not reach the scan service.', 'Your audit did not start. Check your connection and try again.'],
+    'scan-timeout': ['This is taking longer than expected.', 'Your audit did not finish. Please try again.'],
+    'scan-failed': ['We could not complete this audit.', 'No incomplete or unverified results were shown. Please try again.'],
+    'retry-limit': ['This audit has reached its retry limit.', 'Please start a new audit.'],
+    'retry-expired': ['This audit’s retry window has expired.', 'Please start a new audit.'],
     budget: ['Live scanning is paused for a moment.', 'Please try again later, or email us and we will run it for you.'],
-    'scan-session-required': ['This scan session has expired.', 'Please return to the form and start a fresh scan.']
+    'scan-session-required': ['This audit session has expired.', 'Please return to the form and start a fresh audit.']
   };
 
   function badInputCopy(message) {
@@ -463,10 +502,10 @@
       showStep('details');
       showPart(info.part, false);
       resetTurnstile();
-      showAlert([{ id: info.id, message: info.copy }], 'Please check your scan details.');
+      showAlert([{ id: info.id, message: info.copy }], 'Please check your audit details.');
       return;
     }
-    setStatus('error', ERROR_COPY[lastErrorCode] || ['We could not start your scan.', 'Your scan did not start. Please try again.']);
+    setStatus('error', ERROR_COPY[lastErrorCode] || ['We could not start your audit.', 'Your audit did not start. Please try again.']);
   }
 
   function setStatus(mode, copy) {
@@ -476,13 +515,13 @@
     var title = root.querySelector('[data-status-title]');
     var retry = document.getElementById('retryScan');
     if (mode === 'sending') {
-      if (title) title.textContent = 'Starting your scan.';
+      if (title) title.textContent = 'Starting your audit.';
       if (panel) panel.classList.remove('is-error');
       if (sending) sending.hidden = false;
       if (error) error.hidden = true;
       return;
     }
-    if (title) title.textContent = 'Your scan did not start.';
+    if (title) title.textContent = 'Your audit did not start.';
     if (panel) panel.classList.add('is-error');
     if (sending) sending.hidden = true;
     if (error) error.hidden = false;
@@ -686,7 +725,7 @@
   }
 
   // ---------- Public API + page start ----------
-  window.PMB_SCAN = { open: openScan, setVariant: setVariant };
+  window.PMB_SCAN = { open: openScan, setVariant: setVariant, setPath: setPath };
 
   var params = new URLSearchParams(window.location.search);
   var prefill = '';
@@ -695,6 +734,8 @@
     sessionStorage.removeItem('pmbPrefillSubject');
   } catch (_) {}
   var urlVariant = params.get('variant');
+  var urlPath = params.get('path') || root.getAttribute('data-path') || '';
+  if (urlPath) setPath(urlPath);
   if (urlVariant === 'presence') setVariant('presence');
   else if (variant === 'presence') setVariant('presence');
 

@@ -6,9 +6,10 @@ import Limits from '../../components/Limits.astro';
 import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { faqSchema, serviceSchema, breadcrumbSchema, type QA } from '../../lib/schema';
+import { DECISIONS } from '../../config/site';
 
 const path = '/services/reputation-repair';
-const description = 'A repair plan starts with what searchers actually see. We remove what qualifies and work to push down the rest. Free scan. No promise of a ranking or a date.';
+const description = 'A repair plan starts with what searchers actually see. We remove what qualifies and work to push down the rest. Free audit. No promise of a ranking or a date.';
 const faqs: QA[] = [
   { q: 'Can every article come down?', a: 'Not every article. Lawful, accurate pages often stay. We push those down when we can.' },
   { q: 'How long does suppression take?', a: 'Usually months, not days. Search engines decide what moves and when.' },
@@ -69,7 +70,7 @@ const faqs: QA[] = [
     <div class="container reading">
       <div class="section-head"><h2 id="repair-faq">Questions about Repair.</h2></div>
       <Faq items={faqs} />
-      <p class="related mt-48">Related: <a href="/services/reputation-monitoring">Protect</a><a href="/services/build-visibility">Build</a><a href="/compare">Compare plans</a></p>
+      <p class="related mt-48">Related: <a href="/services/reputation-monitoring">Protect</a><a href="/services/build-visibility">Build</a>{DECISIONS.publishCompare && <a href="/compare">Compare plans</a>}</p>
     </div>
   </section>
 

@@ -1,8 +1,9 @@
 ---
 /**
- * The free-scan form. Same fields, same payload, same Railway API as the
- * live site (brief §13). Restyled into two steps; the POST body is unchanged.
- * Rendered inline on /free-scan, or inside a <dialog> on every other page.
+ * The Free Digital Presence & Reputation Audit form (master brief §05).
+ * The existing free scanner is the engine: same fields, same payload, same
+ * Railway API as the live site (brief §13). Two steps; personal or business
+ * path. Rendered inline on /free-scan, or inside a <dialog> elsewhere.
  */
 import '../styles/scan.css';
 import Icon from './Icon.astro';
@@ -11,23 +12,24 @@ import { SITE } from '../config/site';
 interface Props {
   mode?: 'dialog' | 'inline';
   variant?: 'default' | 'presence';
+  path?: 'personal' | 'business' | '';
 }
-const { mode = 'dialog', variant = 'default' } = Astro.props;
+const { mode = 'dialog', variant = 'default', path = '' } = Astro.props;
 
 const COPY = {
   default: {
-    title: 'Start your free scan.',
+    title: 'Start your free audit.',
     line: 'We check public results and verify matches before showing findings. Your report is private.',
   },
   presence: {
-    title: 'Start your free presence scan.',
+    title: 'Start your free presence audit.',
     line: 'We check what appears for your name or business, what is missing, and a recommended next step. Your report is private.',
   },
 };
 const copy = COPY[variant];
 const showHead = mode === 'dialog';
 ---
-<div class="scan-shell" data-scan-root data-variant={variant} data-mode={mode}>
+<div class="scan-shell" data-scan-root data-variant={variant} data-mode={mode} data-path={path}>
   {/* Step: details (two parts of one form) */}
   <section class="scan-step" data-step="details" aria-labelledby={showHead ? 'scanTitle' : undefined}>
     <div class="scan-progress" aria-hidden="true">
@@ -44,7 +46,14 @@ const showHead = mode === 'dialog';
       <div class="form-alert" id="formValidationMessage" role="alert" aria-live="assertive" tabindex="-1" hidden></div>
 
       <fieldset class="scan-part" data-part="1">
-        <legend class="sr-only">Who should we scan?</legend>
+        <legend class="sr-only">Who is this audit for?</legend>
+        <div class="field">
+          <span class="label" id="scanPathLabel">This audit is for</span>
+          <div class="path-choice" role="radiogroup" aria-labelledby="scanPathLabel">
+            <label><input type="radio" name="audit_path" value="personal" id="scanPathPersonal" checked={path === 'personal'} /><span>Me <small>personal</small></span></label>
+            <label><input type="radio" name="audit_path" value="business" id="scanPathBusiness" checked={path === 'business'} /><span>My business <small>business</small></span></label>
+          </div>
+        </div>
         <div class="field">
           <label for="scanSubject">Name or business</label>
           <input id="scanSubject" name="subject" autocomplete="name" required maxlength="120" placeholder="Your name or business" />
@@ -84,7 +93,10 @@ const showHead = mode === 'dialog';
             <option value="55-64">55–64</option>
             <option value="65+">65+</option>
           </select>
-          <span class="hint" id="scanAgeHint">No birth date needed. This helps separate people with the same name.</span>
+          {/* COUNSEL + BACKEND: business-specific age handling not yet approved; existing contract kept (master brief §06). */}
+          <span class="hint" id="scanAgeHint"
+            data-hint-personal="No birth date needed. This helps separate people with the same name."
+            data-hint-business="Required for now: the age range of the person requesting this audit.">No birth date needed. This helps separate people with the same name.</span>
         </div>
         <div class="field">
           <label for="scanSocial">Social profile or username <span class="optional">(optional)</span></label>
@@ -115,7 +127,7 @@ const showHead = mode === 'dialog';
         </div>
         <div class="turnstile-wrap" id="turnstileWidget" hidden></div>
         <div class="captcha-message" id="captchaMessage" role="status" hidden>
-          <span id="captchaMessageText">Please complete the security check before starting your scan.</span>
+          <span id="captchaMessageText">Please complete the security check before starting your audit.</span>
           <button type="button" id="retryCaptcha" hidden>Retry security check</button>
         </div>
         <label class="consent-field">
@@ -124,7 +136,7 @@ const showHead = mode === 'dialog';
         </label>
         <div class="scan-actions">
           <button class="back-link" type="button" data-back>Back</button>
-          <button class="btn btn--primary" type="submit">Get my free scan <Icon name="arrow" class="arrow" /></button>
+          <button class="btn btn--primary" type="submit">{SITE.cta} <Icon name="arrow" class="arrow" /></button>
         </div>
       </fieldset>
     </form>
@@ -134,8 +146,8 @@ const showHead = mode === 'dialog';
   {/* Step: confirm email (no conversion fires here) */}
   <section class="scan-step" data-step="confirm-email" hidden tabindex="-1">
     <div class="scan-head">
-      <h2>Check your email to start your free scan.</h2>
-      <p id="confirmEmailDetail">Open the link in that email to start your free scan. The scan does not start until you click the link.</p>
+      <h2>Check your email to start your free audit.</h2>
+      <p id="confirmEmailDetail">Open the link in that email to start your free audit. The scan does not start until you click the link.</p>
     </div>
     <p class="scan-legal">The email comes from {SITE.email}. If it is not in your inbox, check spam or promotions.</p>
   </section>
@@ -143,13 +155,13 @@ const showHead = mode === 'dialog';
   {/* Step: sending / error / preview-only */}
   <section class="scan-step" data-step="status" hidden tabindex="-1">
     <div class="scan-head">
-      <h2 data-status-title>Starting your scan.</h2>
+      <h2 data-status-title>Starting your audit.</h2>
     </div>
     <div class="status-panel" data-status-panel aria-live="polite">
       <div class="sending" data-status-sending><span class="spinner" aria-hidden="true"></span><span>Sending your details securely…</span></div>
       <div data-status-error hidden>
-        <b data-error-title>We could not start your scan.</b>
-        <span data-error-detail>Your scan did not start. Please try again.</span>
+        <b data-error-title>We could not start your audit.</b>
+        <span data-error-detail>Your audit did not start. Please try again.</span>
         <div class="actions">
           <button class="btn btn--primary btn--sm" type="button" id="retryScan">Try again</button>
           <button class="back-link" type="button" data-edit>Edit details</button>

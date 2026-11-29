@@ -17,6 +17,8 @@ export type Lander = {
   sub: string;
   kind: 'repair' | 'presence';
   variant: 'default' | 'presence';
+  /** Preselected audit path; omit when the visitor could be either. */
+  path?: 'personal' | 'business';
   note?: string;
   situations?: { title: string; items: string[] };
   mechanism: { title: string; text: string };
@@ -43,7 +45,7 @@ const REPAIR_LIMITS = 'The report is aimed at about 20 minutes. Repair work usua
 const PRESENCE_LIMITS = 'The report is aimed at about 20 minutes. Presence work usually takes months. Google decides verification and what appears. We cannot promise a listing, a rank, a knowledge panel, or a date.';
 
 const scanQA = (who: string): QA => ({
-  q: 'What does the free scan include?',
+  q: 'What does the free audit include?',
   a: `A private report of what we can verify on page one for ${who}, what belongs to you, and a recommended next step. If there is nothing to fix, we say so.`,
 });
 const timeQA = (work: string): QA => ({
@@ -56,7 +58,7 @@ export const LANDERS: Lander[] = [
     slug: 'repair',
     avatar: 'Negative results',
     metaTitle: 'See What Page One Says About You | Protect My Brand',
-    metaDescription: 'Check what ranks for your name, verify it is yours, then remove what qualifies and push down the rest. Free scan. No promised removal or date.',
+    metaDescription: 'Check what ranks for your name, verify it is yours, then remove what qualifies and push down the rest. Free audit. No promised removal or date.',
     h1: 'See what page one says about you.',
     sub: 'If a result is hurting you, we first check that it is actually yours. Then we remove what qualifies, and work to push down the rest.',
     kind: 'repair',
@@ -79,9 +81,10 @@ export const LANDERS: Lander[] = [
   },
   {
     slug: 'executives',
+    path: 'personal',
     avatar: 'Founders and executives',
     metaTitle: 'Reputation for Founders and Executives | Protect My Brand',
-    metaDescription: 'Investors and hires search your name. We verify what ranks, then repair, protect, or build your presence. Free scan. No promised ranking or date.',
+    metaDescription: 'Investors and hires search your name. We verify what ranks, then repair, protect, or build your presence. Free audit. No promised ranking or date.',
     h1: 'Investors and hires will search your name.',
     sub: 'Page one should match the work you do. We verify what is ranking, then repair, protect, or build the presence around your name.',
     kind: 'repair',
@@ -155,6 +158,7 @@ export const LANDERS: Lander[] = [
   },
   {
     slug: 'creators',
+    path: 'personal',
     avatar: 'Creators and influencers: presence',
     metaTitle: 'Search Presence for Creators | Protect My Brand',
     metaDescription: 'Make sure your real profile is the first thing people find. We help you claim handles, build a hub you own, and watch for copycat pages.',
@@ -181,6 +185,7 @@ export const LANDERS: Lander[] = [
   },
   {
     slug: 'creator-reputation',
+    path: 'personal',
     avatar: 'Creators and influencers: repair',
     metaTitle: 'Reputation Repair for Creators | Protect My Brand',
     metaDescription: 'Callout threads and drama videos can sit above your real work. We verify what ranks, remove what qualifies, and push down the rest. No promised removal.',
@@ -207,6 +212,7 @@ export const LANDERS: Lander[] = [
   },
   {
     slug: 'brands',
+    path: 'business',
     avatar: 'Consumer and ecommerce brands',
     metaTitle: 'Brand Search Protection | Protect My Brand',
     metaDescription: 'Your brand name should lead to your store and real reviews. We verify what ranks, act on copycats where a policy applies, and help accurate pages compete.',
@@ -232,6 +238,7 @@ export const LANDERS: Lander[] = [
   },
   {
     slug: 'local-business',
+    path: 'business',
     avatar: 'Local businesses with no or unclaimed Business Profile',
     metaTitle: 'Get Your Business on Google | Protect My Brand',
     metaDescription: 'No Business Profile, or one you never claimed? We check eligibility, help you get set up and verified, and build accurate pages. Google decides verification.',
@@ -261,7 +268,7 @@ export const LANDERS: Lander[] = [
     limits: PRESENCE_LIMITS,
     faqs: [
       { q: 'What if nothing bad is there, we just do not show up?', a: 'That is the Build plan: help you appear accurately on Google and in the places people look, including a Business Profile when you qualify.' },
-      { q: 'What does the free presence scan include?', a: 'A private report of what appears for your business, what is missing, and a recommended next step. If there is nothing to fix, we say so.' },
+      { q: 'What does the free presence audit include?', a: 'A private report of what appears for your business, what is missing, and a recommended next step. If there is nothing to fix, we say so.' },
       timeQA('Presence work'),
     ],
     related: [
@@ -290,7 +297,7 @@ export const LANDERS: Lander[] = [
     limits: PRESENCE_LIMITS,
     faqs: [
       { q: 'What if nothing bad is there, I just do not show up?', a: 'That is the Build plan: help you appear accurately on Google and in the places people look when they check you out.' },
-      { q: 'What does the free presence scan include?', a: 'A private report of what appears for your name, what is missing, and a recommended next step. If there is nothing to fix, we say so.' },
+      { q: 'What does the free presence audit include?', a: 'A private report of what appears for your name, what is missing, and a recommended next step. If there is nothing to fix, we say so.' },
       timeQA('Presence work'),
     ],
     related: [

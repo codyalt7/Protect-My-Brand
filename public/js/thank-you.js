@@ -12,7 +12,7 @@
   first = first.replace(/^[.,!?:;]+|[.,!?:;]+$/g, '');
 
   var headline = document.getElementById('thankYouHeadline');
-  if (headline && namePattern.test(first)) headline.textContent = first + ', your deep scan is running.';
+  if (headline && namePattern.test(first)) headline.textContent = first + ', your audit is running.';
   var line = document.getElementById('thankYouDelivery');
   if (line && emailPattern.test(email)) {
     line.textContent = 'Your private report is aimed at about 20 minutes. It will be emailed to ' + email + ' from pmb@protectmybrand.com.';
@@ -26,13 +26,13 @@
   var title = document.getElementById('scanStatusTitle');
   var detail = document.getElementById('scanStatusDetail');
   var labels = {
-    queued: 'Queued. Your scan is in line to start.',
+    queued: 'Queued. Your audit is in line to start.',
     searching: 'Searching public results.',
     verifying: 'Verifying which results belong to you.',
     building_report: 'Building your report.',
-    completed: 'The scan has finished. Your report is sent by email next.',
-    verification_incomplete: 'The scan has finished. Some matches could not be verified; the report will say which.',
-    failed: 'The scan did not finish. Email pmb@protectmybrand.com and we will run it for you.'
+    completed: 'The audit has finished. Your report is sent by email next.',
+    verification_incomplete: 'The audit has finished. Some matches could not be verified; the report will say which.',
+    failed: 'The audit did not finish. Email pmb@protectmybrand.com and we will run it for you.'
   };
   var started = Date.now();
   function poll() {

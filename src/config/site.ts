@@ -8,6 +8,10 @@
 
 export const SITE = {
   name: 'Protect My Brand',
+  /** Master wordmark (master brief §01). "My" is set in royal blue. */
+  wordmark: 'ProtectMyBrand',
+  /** Descriptor. Omit at tiny sizes rather than make it unreadable. */
+  descriptor: 'Reputation Intelligence',
   legalName: 'Protect My Brand LLC',
   url: 'https://www.protectmybrand.com',
   email: 'pmb@protectmybrand.com',
@@ -21,6 +25,11 @@ export const SITE = {
   ogImage: 'https://www.protectmybrand.com/og.png',
   /** Required promise, word for word, on Home, Free Scan, and every lander. */
   promise: 'Free scan. No sales call required. If we do not find a real problem, we will tell you.',
+  /** Lead magnet and CTA (master brief §01). */
+  audit: 'Free Digital Presence & Reputation Audit',
+  cta: 'Get My Free Audit',
+  /** Positioning line (master brief §03/§04). */
+  positioning: 'We help individuals and businesses build, repair and protect their reputations across Google and AI search.',
   copyrightYear: 2026,
 } as const;
 
@@ -31,8 +40,16 @@ export const DECISIONS = {
    * Default false: the brief says do not publish them until Cody confirms.
    */
   showPrices: false,
-  /** Crisis setup range is already published on the live site (Appendix B). */
-  showCrisisSetup: true,
+  /**
+   * Crisis setup range ($10k–$30k) is on the live site, but the master brief
+   * says pricing remains unapproved and Crisis setup is "subject to confirmation".
+   */
+  showCrisisSetup: false,
+  /**
+   * /compare goes live (footer link, sitemap, indexable) only after competitor
+   * prices and scope are re-verified (master brief §06). Until then it is noindex.
+   */
+  publishCompare: false,
   /** "Cancel anytime" is on the live pricing page. Keep only while billing works that way. */
   cancelAnytime: true,
   /** Booking URL (Calendly, SavvyCal...). Empty = mailto fallback per the brief. */
@@ -75,7 +92,7 @@ export const SUGGESTED_PRICES = {
 /** Published fact (Appendix B): Crisis setup from $10,000, severe cases up to $30,000. */
 export const CRISIS_SETUP = 'Crisis setup starts from $10,000. Severe cases can run up to $30,000.';
 
-export const PRICE_FALLBACK = 'Your free scan includes the figure for your case. Plans are month to month.';
+export const PRICE_FALLBACK = 'We quote after your audit. Your free audit includes the figure for your case. Plans are month to month.';
 
 /** Competitor figures, verified from each firm's own site (brief §12.1). */
 export const COMPARE_CHECKED = '28 November 2026';
@@ -97,26 +114,32 @@ export const SERVICES = [
     key: 'repair',
     name: 'Repair',
     href: '/services/reputation-repair',
-    line: 'Remove what qualifies, and push down the rest.',
+    line: 'Remove what qualifies, and work to push down the rest.',
   },
   {
     key: 'protect',
     name: 'Protect',
     href: '/services/reputation-monitoring',
-    line: 'We watch for new results and verify them before you react.',
+    line: 'Monitor and verify changes.',
   },
   {
     key: 'build',
     name: 'Build',
     href: '/services/build-visibility',
-    line: 'If you have little or no Google presence, we help you show up accurately.',
+    line: 'Establish accurate visibility when little or none exists.',
   },
   {
     key: 'crisis',
     name: 'Crisis',
     href: '/services/crisis-response',
-    line: 'If something just broke, talk to a person today.',
+    line: 'Get human help when a new issue spreads.',
   },
+] as const;
+
+/** Audience paths (master brief §03). Personal and business audits use the same scanner. */
+export const AUDIENCES = [
+  { key: 'personal', label: 'For individuals', href: '/individuals', short: 'Me (personal)' },
+  { key: 'business', label: 'For businesses', href: '/businesses', short: 'My business' },
 ] as const;
 
 /** Date shown on legal pages. Set to the launch date once counsel signs off. */

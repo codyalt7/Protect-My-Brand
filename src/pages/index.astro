@@ -5,14 +5,14 @@ import SamplePreview from '../components/SamplePreview.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import { SITE, SERVICES } from '../config/site';
+import { SITE, SERVICES, AUDIENCES } from '../config/site';
 import { faqSchema, webSiteSchema, type QA } from '../lib/schema';
 
 /*
-  Alternate headlines (brief §2.1). Do not stack on the page; keep as options.
-  - H1 B: We show you what the internet says about you, then repair what is wrong, protect what you built, or build what is missing.
-  - H1 C: See what page one says about you. Then fix it, watch it, or grow it.
-  - Offer-first subline: Start with a free scan. Then we remove what can be removed, push down the rest, or build a presence if you have none.
+  Hero per the master brief (approved rebrand, controls over the original §2.1).
+  Earlier alternates, kept for reference only:
+  - We fix what Google says about you.
+  - See what page one says about you. Then fix it, watch it, or grow it.
 */
 
 const faqs: QA[] = [
@@ -25,16 +25,16 @@ const faqs: QA[] = [
     a: 'That is the Build plan: help you appear accurately on Google and in the places people look, including a Business Profile when you qualify.',
   },
   {
-    q: 'What does the free scan include?',
+    q: 'What does the free audit include?',
     a: 'A private report of what we can verify on page one, what belongs to you, and a recommended next step. If there is nothing to fix, we say so.',
   },
   {
     q: 'What does it cost?',
-    a: 'Your free scan includes the figure for your case before you pay. Plans are month to month, and you can cancel anytime.',
+    a: 'We quote after your audit, before you pay. Plans are month to month, and you can cancel anytime.',
   },
   {
     q: 'How long does it take?',
-    a: 'The report is aimed at about 20 minutes. Repair and presence work usually take months. We will not give a date for a result to move.',
+    a: 'The audit report is aimed at about 20 minutes. Repair and presence work usually take months. We will not give a date for a result to move.',
   },
 ];
 
@@ -43,17 +43,17 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
 <Base
   title={SITE.tagline}
   ogTitle={SITE.tagline}
-  description="Repair, protect, or build your name in Google and AI search. Start with a free scan. We do not promise a removal, a ranking, or a date."
+  description="Be found, be trusted, be protected. We build, repair and protect reputations across Google and AI search. Free audit. No promised removal, ranking, or date."
   path="/"
   pageType="home"
   schema={[webSiteSchema(), faqSchema(faqs)]}
 >
-  <!-- 1. Hero + free scan -->
+  <!-- 1. Hero + Free Digital Presence & Reputation Audit -->
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <h1>We fix what Google says about you.</h1>
-        <p class="lede">Repair, protect, or build your name in search and AI. Start with a free scan.</p>
+        <h1 class="hero-triad"><span>Be Found.</span> <span>Be Trusted.</span> <span class="accent">Be Protected.</span></h1>
+        <p class="lede">{SITE.positioning}</p>
         <QuickScan />
       </div>
       <div>
@@ -62,12 +62,13 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
     </div>
   </section>
 
-  <!-- 2. Four services -->
+  <!-- 2. What we do (audience links live here, not in an extra block) -->
   <section class="section" aria-labelledby="what-we-do">
     <div class="container">
       <div class="section-head">
         <h2 id="what-we-do">What we do.</h2>
-        <p>Four ways we work, matched to where you are.</p>
+        <p>Four ways we work, for individuals and businesses alike.</p>
+        <p class="audience-links">{AUDIENCES.map((a) => <a href={a.href}>{a.label} <Icon name="arrow" class="arrow" /></a>)}</p>
       </div>
       <div class="card-grid card-grid--2">
         {SERVICES.map((service) => (
@@ -105,11 +106,11 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
     </div>
   </section>
 
-  <!-- 4. Proof strip. Real proof assets go here once Branden supplies them:
+  <!-- 4. Proof: verified assets only. Until they exist, link to method and limits.
        [PLACEHOLDER: needs real asset from Branden] review source, one consented result, founder name. -->
-  <section class="section" aria-label="What we check">
+  <section class="section" aria-label="Our method and limits">
     <div class="container">
-      <p class="proof-strip">What we check, and <a href="/about#limits">what we cannot promise</a>.</p>
+      <p class="proof-strip"><a href="/about#method">How we verify results</a>, and <a href="/about#limits">what we cannot promise</a>.</p>
     </div>
   </section>
 
@@ -124,5 +125,5 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
   </section>
 
   <!-- 6. Final CTA -->
-  <CtaBand title="Find out what page one says about you." />
+  <CtaBand title="Find out what the world sees when it searches for you." />
 </Base>

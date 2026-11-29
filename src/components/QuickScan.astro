@@ -1,22 +1,37 @@
 ---
-// One field + "Get my free scan". Opens the full form with the name pre-filled.
+// Free Digital Presence & Reputation Audit: one field + "Get My Free Audit".
+// Opens the full two-step form with the name (and audit path) pre-filled.
 import Icon from './Icon.astro';
 import { SITE, mailto } from '../config/site';
 interface Props {
   id?: string;
   variant?: 'default' | 'presence';
-  label?: string;
+  /** Show the personal / business choice. Pass `path` to preselect it. */
+  showPath?: boolean;
+  path?: 'personal' | 'business' | '';
+  heading?: boolean;
   showEmail?: boolean;
 }
-const { id = 'heroScan', variant = 'default', label = 'Name or business', showEmail = true } = Astro.props;
+const { id = 'heroScan', variant = 'default', showPath = true, path = '', heading = true, showEmail = true } = Astro.props;
+const headingId = `${id}-title`;
 ---
-<form class="quick-scan" action="/free-scan" method="get" data-quick-scan data-variant={variant} role="search" aria-label="Start a free scan">
-  <label for={id}>{label}</label>
-  <div class="quick-scan-row">
-    <input id={id} name="name" type="text" autocomplete="name" maxlength="120" placeholder="Your name or business" />
-    <button class="btn btn--primary" type="submit">Get my free scan <Icon name="arrow" class="arrow" /></button>
-  </div>
-  {variant === 'presence' && <input type="hidden" name="variant" value="presence" />}
-</form>
-<p class="promise"><Icon name="checkCircle" /><span>{SITE.promise}</span></p>
-{showEmail && <p class="hero-contact">Prefer email? <a href={mailto()}>{SITE.email}</a></p>}
+<div class="audit-box">
+  {heading && <p class="audit-title" id={headingId}>{SITE.audit}</p>}
+  <form class="quick-scan" action="/free-scan" method="get" data-quick-scan data-variant={variant} data-path={path} aria-labelledby={heading ? headingId : undefined} aria-label={heading ? undefined : SITE.audit}>
+    {showPath && (
+      <fieldset class="quick-path">
+        <legend class="sr-only">This audit is for</legend>
+        <label><input type="radio" name="quick_path" value="personal" checked={path === 'personal'} /><span>For me</span></label>
+        <label><input type="radio" name="quick_path" value="business" checked={path === 'business'} /><span>For my business</span></label>
+      </fieldset>
+    )}
+    <label for={id}>Your name or business</label>
+    <div class="quick-scan-row">
+      <input id={id} name="name" type="text" autocomplete="name" maxlength="120" placeholder="Your name or business" />
+      <button class="btn btn--primary" type="submit">{SITE.cta} <Icon name="arrow" class="arrow" /></button>
+    </div>
+    {variant === 'presence' && <input type="hidden" name="variant" value="presence" />}
+  </form>
+  <p class="promise"><Icon name="checkCircle" /><span>{SITE.promise}</span></p>
+  {showEmail && <p class="hero-contact">Prefer email? <a href={mailto()}>{SITE.email}</a></p>}
+</div>

@@ -14,7 +14,7 @@ const cancel = DECISIONS.cancelAnytime ? ' Cancel anytime.' : '';
     <>
       {DECISIONS.showCrisisSetup && <p>{CRISIS_SETUP}</p>}
       {show && <p>If the situation stays active after setup, ongoing work runs {SUGGESTED_PRICES.crisisMonthly}. Otherwise you can step down to a Protect plan.</p>}
-      <p>Your free scan or first call names the figure for your case before you pay.</p>
+      <p>We quote after your audit or first call, before you pay.</p>
     </>
   ) : show ? (
     <>
@@ -26,7 +26,7 @@ const cancel = DECISIONS.cancelAnytime ? ' Cancel anytime.' : '';
           ))}
         </tbody>
       </table>
-      <p class="mt-12">Your scan includes the figure for your case. Plans are month to month.{cancel} Results vary.</p>
+      <p class="mt-12">Your audit includes the figure for your case. Plans are month to month.{cancel} Results vary.</p>
     </>
   ) : (
     <p>{fallback ?? PRICE_FALLBACK}{cancel}</p>

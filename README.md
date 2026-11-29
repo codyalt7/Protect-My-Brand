@@ -1,10 +1,17 @@
-# Protect My Brand: website
+# ProtectMyBrand: website
 
-The marketing site and free-scan front end for **Protect My Brand LLC** ([protectmybrand.com](https://www.protectmybrand.com)).
+The marketing site and free-audit front end for **Protect My Brand LLC** ([protectmybrand.com](https://www.protectmybrand.com)). ProtectMyBrand, Reputation Intelligence.
 
 > Protect My Brand: your name, fixed and built in Google and AI search.
 
-Built to the build brief in [`docs/build-brief.md`](docs/build-brief.md). Research and the go-to-market plan are in [`docs/strategy.md`](docs/strategy.md). What is left before launch, and who owns it, is in [`docs/launch-checklist.md`](docs/launch-checklist.md).
+Built to two documents:
+- the original build brief in [`docs/build-brief.md`](docs/build-brief.md);
+- the **master brief** rebrand addendum in [`docs/master-brief.md`](docs/master-brief.md) (original `.docx` alongside). It covers the wordmark, palette, hero, Free Digital Presence & Reputation Audit, personal and business paths, and audience pages. Where the two conflict, the master brief controls; the technical and legal safeguards stay the same.
+
+More docs:
+- [`docs/brand/README.md`](docs/brand/README.md): brand kit and logo rules.
+- [`docs/strategy.md`](docs/strategy.md): research and go-to-market plan.
+- [`docs/launch-checklist.md`](docs/launch-checklist.md): what is left before launch, and who owns it.
 
 ## Stack
 
@@ -25,11 +32,12 @@ npm test             # end-to-end scanner tests, all network mocked
 
 | Path | Notes |
 |---|---|
-| `/` | Six sections only (brief §4.1). |
+| `/` | Six sections only. Hero: "Be Found. Be Trusted. Be Protected." plus the audit block. |
+| `/individuals`, `/businesses` | Audience pages (master brief §03). Each preselects its audit path. |
 | `/services/reputation-repair`, `/services/reputation-monitoring`, `/services/build-visibility`, `/services/crisis-response` | Repair, Protect, Build (presence-scan variant), Crisis. |
-| `/free-scan` | Two-step form inline. `?variant=presence` switches the copy. |
+| `/free-scan` | The audit form, inline, in two steps. `?variant=presence` switches the copy; `?path=personal` or `?path=business` preselects the path. |
 | `/thank-you` | Noindex. No timer; personalizes from sessionStorage. |
-| `/about`, `/contact`, `/compare` | `/compare` is footer-only and uses the brief's verified competitor figures. |
+| `/about`, `/contact`, `/compare` | `/compare` stays unpublished (noindex, not in the footer or sitemap) until competitor prices are re-verified. |
 | `/legal/privacy`, `/legal/terms`, `/legal/cookies` | Drafts for counsel review. |
 | `/lp/*` | Ads landers, off-nav: `repair`, `executives`, `attorneys`, `doctors`, `creators`, `creator-reputation`, `brands`, `local-business`, `get-on-google`. Content is in `src/data/landers.ts`. |
 
@@ -37,7 +45,9 @@ npm test             # end-to-end scanner tests, all network mocked
 
 All in `src/config/site.ts` (`DECISIONS`) or `public/js/config.js`:
 
-- `showPrices`: publish the starting prices from brief §12. Default **off**.
+- `showPrices`: publish the starting prices from brief §12. Default **off**; the master brief says pricing is still unapproved.
+- `showCrisisSetup`: show the $10k–$30k Crisis setup range. Default **off** until confirmed.
+- `publishCompare`: put `/compare` live (footer link, sitemap, indexable). Default **off** until competitor prices and scope are re-verified.
 - `bookingUrl`, `phone`, `sameAs`: empty until supplied. "Book a call" falls back to email.
 - `ga4Id`: GA4 measurement ID. Empty means GA4 is off.
 - `sendAttribution`: send stored UTMs and gclid with the intake. Off until Branden confirms the API accepts the field.
@@ -53,6 +63,8 @@ Ported from the live `config.js?v=36` and `app.js?v=live-42` (brief §13).
 - **sessionStorage keys** are unchanged: `pmbScan`, `pmbScanSessionToken`, `pmbReportEmail`, `pmbReportFirstName`, `pmbThankYouStartedAt`.
 
 **What changed on purpose:**
+
+- **Audit path.** The form asks whether the audit is for a person or a business. The answer goes in the existing notes field as the first line, `Audit path: Personal` or `Audit path: Business`. No new API field is added. Branden should confirm the backend uses it.
 
 - **Conversions.** The Google Ads conversion (`AW-16453829164/OSawCO70iYIdEKyE5qU9`) and the ChatGPT `lead_created` event fire **only when the scan is accepted**, meaning a `scan_session_token` and `request_id` came back. They never fire when the API only queued a confirmation email. The live site fired on any HTTP 200. Both events use `submission_id` as the transaction or event id.
 - **No fake progress.** The thank-you page has no countdown and never claims the report was sent.

@@ -1,12 +1,12 @@
 ---
 import Logo from './Logo.astro';
-import { SITE, SERVICES, mailto } from '../config/site';
+import { SITE, SERVICES, AUDIENCES, DECISIONS, mailto } from '../config/site';
 ---
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="/" aria-label="Protect My Brand, home"><Logo /><span>{SITE.name}</span></a>
+        <a class="brand" href="/" aria-label="ProtectMyBrand, home"><Logo descriptor /></a>
         <p>{SITE.tagline}</p>
         <p><a href={mailto()}>{SITE.email}</a></p>
       </div>
@@ -19,10 +19,11 @@ import { SITE, SERVICES, mailto } from '../config/site';
       <div class="footer-col">
         <h2>Company</h2>
         <ul>
-          <li><a href="/free-scan">Free scan</a></li>
+          <li><a href="/free-scan">Free audit</a></li>
+          {AUDIENCES.map((a) => <li><a href={a.href}>{a.label}</a></li>)}
           <li><a href="/about">About</a></li>
           <li><a href="/contact">Contact</a></li>
-          <li><a href="/compare">Compare us</a></li>
+          {DECISIONS.publishCompare && <li><a href="/compare">Compare us</a></li>}
         </ul>
       </div>
       <div class="footer-col">

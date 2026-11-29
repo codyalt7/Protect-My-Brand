@@ -34,9 +34,16 @@
       });
     }
 
-    function goToScan(value, variant) {
+    function goToScan(value, variant, path) {
       try { if (value) sessionStorage.setItem('pmbPrefillSubject', value.slice(0, 120)); } catch (_) {}
-      window.location.assign('/free-scan' + (variant === 'presence' ? '?variant=presence' : ''));
+      var query = [];
+      if (variant === 'presence') query.push('variant=presence');
+      if (path) query.push('path=' + encodeURIComponent(path));
+      window.location.assign('/free-scan' + (query.length ? '?' + query.join('&') : ''));
+    }
+
+    function pagePath() {
+      return (document.body && document.body.getAttribute('data-audit-path')) || '';
     }
 
     function pageVariant() {
@@ -51,10 +58,12 @@
         var input = quick.querySelector('input[name="name"]');
         var value = input ? input.value.trim() : '';
         var variant = quick.getAttribute('data-variant') || pageVariant();
+        var picked = quick.querySelector('input[name="quick_path"]:checked');
+        var path = picked ? picked.value : (quick.getAttribute('data-path') || pagePath());
         if (window.PMB_SCAN && document.getElementById('scanDialog')) {
-          window.PMB_SCAN.open(value, { variant: variant });
+          window.PMB_SCAN.open(value, { variant: variant, path: path });
         } else {
-          goToScan(value, variant);
+          goToScan(value, variant, path);
         }
       });
     });
@@ -67,6 +76,7 @@
       var inlineRoot = document.querySelector('[data-scan-root][data-mode="inline"]');
       if (inlineRoot) {
         event.preventDefault();
+        if (trigger.getAttribute('data-path') && window.PMB_SCAN) window.PMB_SCAN.setPath(trigger.getAttribute('data-path'));
         inlineRoot.scrollIntoView({ behavior: 'smooth', block: 'start' });
         var subject = document.getElementById('scanSubject');
         if (subject) setTimeout(function () { subject.focus({ preventScroll: true }); }, 250);
@@ -75,7 +85,11 @@
       if (window.PMB_SCAN && document.getElementById('scanDialog')) {
         event.preventDefault();
         var quickInput = document.querySelector('[data-quick-scan] input[name="name"]');
-        window.PMB_SCAN.open(quickInput ? quickInput.value : '', { variant: trigger.getAttribute('data-variant') || pageVariant() });
+        var quickPicked = document.querySelector('[data-quick-scan] input[name="quick_path"]:checked');
+        window.PMB_SCAN.open(quickInput ? quickInput.value : '', {
+          variant: trigger.getAttribute('data-variant') || pageVariant(),
+          path: trigger.getAttribute('data-path') || (quickPicked ? quickPicked.value : '') || pagePath()
+        });
       }
     });
   });

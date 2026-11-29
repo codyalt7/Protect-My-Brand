@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE } from '../config/site';
+import { SITE, DECISIONS } from '../config/site';
 import { LANDERS } from '../data/landers';
 
 // Indexable pages only. /thank-you, /404, and staging never appear here.
@@ -12,7 +12,9 @@ const PAGES = [
   '/free-scan',
   '/about',
   '/contact',
-  '/compare',
+  ...(DECISIONS.publishCompare ? ['/compare'] : []),
+  '/individuals',
+  '/businesses',
   '/legal/privacy',
   '/legal/terms',
   '/legal/cookies',

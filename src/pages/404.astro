@@ -1,15 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site';
 ---
-<Base title="Page not found | Protect My Brand" description="This page does not exist. Go home or start a free scan." path="/404" noindex={true} pageType="404">
+<Base title="Page not found | Protect My Brand" description="This page does not exist. Go home or start a free audit." path="/404" noindex={true} pageType="404">
   <section class="page-hero">
     <div class="container reading">
       <p class="eyebrow">404</p>
       <h1>This page is not here.</h1>
       <p class="lede">The link may be old, or the address may have a typo.</p>
       <div class="actions">
-        <a class="btn btn--primary" href="/free-scan" data-scan-trigger>Get my free scan <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn--primary" href="/free-scan" data-scan-trigger>{SITE.cta} <Icon name="arrow" class="arrow" /></a>
         <a class="btn btn--quiet" href="/">Go to the homepage</a>
       </div>
     </div>

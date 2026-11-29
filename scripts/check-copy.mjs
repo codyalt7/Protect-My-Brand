@@ -18,6 +18,10 @@ const SUGGESTED = ['$2,250', '$3,750', '$5,625', 'From $7,500/mo', '$497', '$997
 
 const site = readFileSync(new URL('../src/config/site.ts', import.meta.url), 'utf8');
 const showPrices = /showPrices:\s*true/.test(site);
+const showCrisisSetup = /showCrisisSetup:\s*true/.test(site);
+const publishCompare = /publishCompare:\s*true/.test(site);
+const HERO = 'Be Found. Be Trusted. Be Protected.';
+const CTA = 'Get My Free Audit';
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -79,11 +83,19 @@ for (const file of files) {
     for (const hit of hits) if (!/\b(not|never|no|nobody|cannot)\b[^.]*guarantee/i.test(hit)) fail(`check guarantee wording: "${hit.trim()}"`);
   }
 
+  if (/get my free scan/i.test(text)) fail('old CTA "Get my free scan" still visible (master brief: Get My Free Audit)');
+  if (!showCrisisSetup && rel === '/services/crisis-response' && /\$10,000|\$30,000/.test(text)) fail('Crisis setup price shown before approval');
+  if (rel === '/compare' && !publishCompare && !noindex) fail('/compare must stay noindex until competitor prices are re-verified');
   if (rel === '/' ) {
     if (title !== TAGLINE) fail('Home <title> must be the locked tagline');
     if (meta(html, 'property', 'og:title') !== TAGLINE) fail('Home og:title must be the locked tagline');
-    if (!text.includes('We fix what Google says about you.')) fail('Home H1 missing');
+    if (!text.includes(HERO)) fail('Home hero H1 missing');
+    if (!text.includes('Free Digital Presence & Reputation Audit')) fail('audit heading missing on Home');
+    if (!text.includes(CTA)) fail('Get My Free Audit CTA missing on Home');
     if (!text.includes(PROMISE)) fail('free-scan promise missing on Home');
+    if (!text.includes('Find out what the world sees when it searches for you.')) fail('final CTA line missing on Home');
+    const sections = (html.match(/<main[\s\S]*<\/main>/) || [''])[0].match(/<section[\s>]/g) || [];
+    if (sections.length !== 6) fail(`Home must have exactly 6 sections, found ${sections.length}`);
   }
   if ((rel === '/free-scan' || rel.startsWith('/lp/')) && !text.includes(PROMISE)) fail('free-scan promise missing');
   if (!noindex && !rel.startsWith('/lp/') && !text.includes(TAGLINE)) fail('locked tagline missing from footer');
@@ -93,6 +105,9 @@ for (const file of files) {
 const sitemap = existsSync(join(DIST, 'sitemap.xml')) ? readFileSync(join(DIST, 'sitemap.xml'), 'utf8') : '';
 if (!sitemap) problems.push('sitemap.xml missing');
 if (/thank-you|404/.test(sitemap)) problems.push('sitemap lists thank-you or 404');
+if (!publishCompare && /\/compare/.test(sitemap)) problems.push('sitemap lists /compare before it is published');
+const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : '';
+if (/Disallow:\s*\/thank-you/.test(robots)) problems.push('robots.txt blocks /thank-you; it must rely on noindex (master brief)');
 for (const required of ['robots.txt', 'llms.txt', 'og.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png']) {
   if (!existsSync(join(DIST, required))) problems.push(`${required} missing`);
 }

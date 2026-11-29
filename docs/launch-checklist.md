@@ -1,6 +1,40 @@
 # Launch checklist and open decisions
 
-Status of the brief's acceptance checklist (§11), plus what each owner still needs to do. ✅ = done in this repo and checked. ⏳ = waiting on a person or a deploy.
+This file tracks two things:
+- the status of the original brief's acceptance checklist (§11);
+- the launch gates in the master brief (§07), plus what each owner still needs to do.
+
+✅ = done in this repo and checked. ⏳ = waiting on a person or a deploy.
+
+## Master brief rebrand: status
+
+- ✅ **Wordmark and descriptor.** "ProtectMyBrand" with the descriptor "Reputation Intelligence", on a shield and check redrawn as clean vectors.
+  - Lockups: horizontal, compact, stacked, mono and reversed, all in `public/brand/`.
+  - Icons: a shield-only favicon and apple-touch icon. No registration mark.
+- ✅ **Palette.** Midnight navy `#071B31`, royal blue `#0868E8`, slate `#475569`, borders `#E3EAF2`, soft white `#F7F9FC`. AA contrast checked.
+- ✅ **Homepage.** Hero "Be Found. Be Trusted. Be Protected." plus the positioning line.
+  - Audit block: "Free Digital Presence & Reputation Audit" with the "Get My Free Audit" CTA and the promise word for word.
+  - New service lines, audience links inside "What we do", and the proof line linking to the method and the limits.
+  - The FAQs use audit wording. Final CTA: "Find out what the world sees when it searches for you."
+  - Still exactly six sections, which `check:copy` verifies.
+- ✅ **Personal and business audit paths** in the form and the hero. `/individuals` and `/businesses` are complete pages and preselect their path. Nothing about enterprise or private-client service is published.
+- ✅ **Pricing.** Pricing stays unapproved. Crisis setup is now hidden too, and every service page says it quotes after the audit.
+- ✅ **`/compare`.** Built but unpublished until re-verified: noindex, no footer link, not in the sitemap. Flip `DECISIONS.publishCompare` once checked. The page never claims Crisis pricing is 20–30% under $8,000.
+- ✅ **robots.txt** no longer blocks `/thank-you`. It relies on noindex, as the master brief asks.
+- ✅ **Advertising tools never receive audit findings.** Conversions carry only the submission ID and, with Enhanced Conversions, a hashed email.
+
+## Master brief launch gates (need people)
+
+| Gate | Owner |
+|---|---|
+| Trademark search and clearance for the wordmark and mark; add ® only after registration | Cody / counsel |
+| Confirm the scanner handles **business subjects**, presence findings, and report branding. Confirm the backend reads the `Audit path:` line in `specific_issue`. | Branden |
+| Business-specific handling of the required age field (kept as-is per the existing contract) | Branden + counsel |
+| Re-verify Reputation Pros and Reputation X prices and scope in a browser, then set `publishCompare: true`. This environment could not open those sites live. | Cody |
+| Confirm Crisis setup ($10k–$30k) before setting `showCrisisSetup: true` | Cody |
+| Scope for PMB Private Client and PMB Enterprise before any page is built | Cody / Branden |
+| Founder photo and bio, real proof assets, booking URL, GA4 ID, cancellation policy | Cody / Branden |
+| PMB Reputation Score: do not launch until its weights, evidence, and missing-data rules are defined | Branden |
 
 ## Needs Cody
 
@@ -50,7 +84,7 @@ Status of the brief's acceptance checklist (§11), plus what each owner still ne
 
 **Copy and compliance**
 - ✅ Locked tagline word for word in the footer, the Home `<title>`, Home `og:title`, schema `slogan`, and `llms.txt`.
-- ✅ Hero H1, subline, CTA, and the free-scan promise word for word (Home, Free Scan, every lander).
+- ✅ The master brief hero, audit heading, and CTA are in place. The free-scan promise is word for word on Home, the free audit page, and every lander.
 - ✅ No guarantees anywhere ("guarantee" appears only in negations; checked by `npm run check:copy`).
 - ✅ Forbidden-word list clean (checked automatically).
 - ✅ No invented reviews, logos, stats, or results. Placeholders are HTML comments, never fake content. Founder shows a monogram, not a stock photo.
@@ -60,7 +94,7 @@ Status of the brief's acceptance checklist (§11), plus what each owner still ne
 **Design and quality**
 - ✅ Mobile-first; no horizontal overflow at 360, 390, or 1280 px on any page; no text under 12 px (checked with Playwright).
 - ✅ Self-hosted, subset Inter variable font (73 KB); no Google Fonts request.
-- ✅ Home weighs about 94 KB raw (HTML + inline CSS + JS, excluding the font); about 27 KB gzipped. Budget is 200 KB.
+- ✅ Home weighs about 102 KB raw (HTML + inline CSS + JS, excluding the font); about 29 KB gzipped. Budget is 200 KB.
 - ✅ Branded 404, favicon (ICO + SVG), apple-touch-icon, new 1200×630 OG image.
 - ✅ `prefers-reduced-motion` honored; motion is under 200 ms.
 

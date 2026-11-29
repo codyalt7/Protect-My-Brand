@@ -6,9 +6,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <header class="site-header">
   <div class="container">
-    <a class="brand" href="/" aria-label="Protect My Brand, home">
+    <a class="brand" href="/" aria-label="ProtectMyBrand, home">
       <Logo />
-      <span>{SITE.name}</span>
     </a>
     <nav class="nav" aria-label="Main">
       {NAV.map((item) => (
@@ -17,7 +16,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     </nav>
     <div class="header-actions">
       <a class="header-mail" href={mailto()}>{SITE.email}</a>
-      <a class="btn btn--primary btn--sm" href="/free-scan" data-scan-trigger>Get my free scan</a>
+      <a class="btn btn--primary btn--sm" href="/free-scan" data-scan-trigger>{SITE.cta}</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" data-menu-toggle>
         <span class="sr-only">Menu</span>
         <Icon name="menu" />

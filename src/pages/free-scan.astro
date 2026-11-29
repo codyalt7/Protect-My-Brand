@@ -6,25 +6,26 @@ import { SITE, mailto } from '../config/site';
 import { breadcrumbSchema } from '../lib/schema';
 ---
 <Base
-  title="Free Scan | Protect My Brand"
-  description="Start your free scan. We check public results for your name or business, verify what belongs to you, and email a private report. No sales call required."
+  title="Free Digital Presence & Reputation Audit | Protect My Brand"
+  description="Start your free audit. We check public results for your name or business, verify what belongs to you, and email a private report. No sales call required."
   path="/free-scan"
   pageType="free-scan"
   scanDialog={false}
   loadScanner={true}
-  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Free scan', path: '/free-scan' }])]}
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Free audit', path: '/free-scan' }])]}
 >
   <section class="page-hero">
     <div class="container hero-grid hero-grid--top">
       <div>
-        <p class="eyebrow">Free scan</p>
-        <h1 data-copy-title data-title-default="Start your free scan." data-title-presence="Start your free presence scan.">Start your free scan.</h1>
+        <p class="eyebrow">{SITE.audit}</p>
+        <h1 data-copy-title data-title-default="Start your free audit." data-title-presence="Start your free presence audit.">Start your free audit.</h1>
         <p class="lede" data-copy-line
           data-line-default="We check public results and verify matches before showing findings. Your report is private."
           data-line-presence="We check what appears for your name or business, what is missing, and a recommended next step. Your report is private.">We check public results and verify matches before showing findings. Your report is private.</p>
         <ul class="check-list mt-32">
           <li><b>Private.</b> <span>The report goes only to the email you give us.</span></li>
           <li><b>About 20 minutes.</b> <span>That is what the report is aimed at. You can close the page while it runs.</span></li>
+          <li><b>Personal or business.</b> <span>Choose the audit path that fits. Same private report, same promise.</span></li>
           <li><b>Honest.</b> <span>If there is nothing to fix, we say so. No card. No phone number.</span></li>
         </ul>
         <p class="hero-contact">Questions first? <a href={mailto()}>{SITE.email}</a></p>

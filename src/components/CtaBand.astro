@@ -7,8 +7,9 @@ interface Props {
   tone?: 'dark' | 'plain';
   secondary?: 'book' | 'email' | 'none';
   variant?: 'default' | 'presence';
+  path?: 'personal' | 'business' | '';
 }
-const { title, text, tone = 'dark', secondary = 'book', variant = 'default' } = Astro.props;
+const { title, text, tone = 'dark', secondary = 'book', variant = 'default', path = '' } = Astro.props;
 const dark = tone === 'dark';
 const scanHref = variant === 'presence' ? '/free-scan?variant=presence' : '/free-scan';
 ---
@@ -17,7 +18,7 @@ const scanHref = variant === 'presence' ? '/free-scan?variant=presence' : '/free
     <h2>{title}</h2>
     {text && <p>{text}</p>}
     <div class="actions">
-      <a class:list={['btn', dark ? 'btn--on-dark' : 'btn--primary']} href={scanHref} data-scan-trigger data-variant={variant}>Get my free scan <Icon name="arrow" class="arrow" /></a>
+      <a class:list={['btn', dark ? 'btn--on-dark' : 'btn--primary']} href={scanHref} data-scan-trigger data-variant={variant} data-path={path || undefined}>{SITE.cta} <Icon name="arrow" class="arrow" /></a>
       {secondary === 'book' && <a class:list={['btn', dark ? 'btn--ghost-dark' : 'btn--quiet']} href={bookCallHref()} data-track="book_call_click">Book a call</a>}
       {secondary === 'email' && <a class:list={['btn', dark ? 'btn--ghost-dark' : 'btn--quiet']} href={mailto()}>Email {SITE.email}</a>}
     </div>

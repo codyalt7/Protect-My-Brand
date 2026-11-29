@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import { SITE, SERVICES } from '../config/site';
+import { SITE, SERVICES, AUDIENCES } from '../config/site';
 import { breadcrumbSchema } from '../lib/schema';
 
 // Person schema: only facts in the brief (name, founder, Miami). Add sameAs when Branden approves profiles.
@@ -17,7 +17,7 @@ const person = {
 ---
 <Base
   title="About | Protect My Brand"
-  description="Protect My Brand is a Miami reputation firm. We verify what searchers see, then repair, protect, or build your presence. Free scan. No guaranteed outcomes."
+  description="Protect My Brand is a Miami reputation firm. We verify what searchers see, then repair, protect, or build your presence. Free audit. No guaranteed outcomes."
   path="/about"
   pageType="about"
   schema={[person, breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])]}
@@ -34,8 +34,8 @@ const person = {
     <div class="container split">
       <div><h2 id="company">The company.</h2></div>
       <div class="stack reading">
-        <p>Protect My Brand is a Miami, Florida company ({SITE.legalName}). We work on search results and online presence for individuals and businesses.</p>
-        <p class="muted">Start with a free scan at protectmybrand.com. Everything is handled online.</p>
+        <p>ProtectMyBrand is a reputation intelligence company in Miami, Florida ({SITE.legalName}). We help individuals and businesses build, repair and protect their reputations across Google and AI search, from missing visibility to damaging or inaccurate results.</p>
+        <p class="muted">Start with a free audit at protectmybrand.com. Everything is handled online.</p>
       </div>
     </div>
   </section>
@@ -68,17 +68,20 @@ const person = {
     </div>
   </section>
 
-  <section class="section" aria-labelledby="how">
+  <section class="section" aria-labelledby="method">
     <div class="container">
-      <div class="section-head"><h2 id="how">How we work.</h2></div>
+      <div class="section-head">
+        <h2 id="method">Our method.</h2>
+        <p>Every audit and every plan follows the same three steps. Findings are verified before they reach you, and every change comes with a link you can check.</p>
+      </div>
       <ol class="steps">
         <li class="step"><h3>Find and verify.</h3><p>We check public results for your name or business and confirm what actually belongs to you.</p></li>
         <li class="step"><h3>Choose the route.</h3><p>Remove what qualifies, push down what cannot be removed, or build what is missing.</p></li>
         <li class="step"><h3>Do the work and show proof.</h3><p>We build or request the changes, then show you what moved, with links.</p></li>
       </ol>
-      <p class="related mt-48">Our services: {SERVICES.map((s) => <a href={s.href}>{s.name}</a>)}</p>
+      <p class="related mt-48">Our services: {SERVICES.map((s) => <a href={s.href}>{s.name}</a>)} · {AUDIENCES.map((a) => <a href={a.href}>{a.label}</a>)}</p>
     </div>
   </section>
 
-  <CtaBand title="Start with a free scan." text="Results vary. Search engines and publishers decide what stays and what moves." secondary="email" />
+  <CtaBand title="Start with a free audit." text="Results vary. Search engines and publishers decide what stays and what moves." secondary="email" />
 </Base>
