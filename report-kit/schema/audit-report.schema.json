@@ -321,7 +321,7 @@
         "headline": {
           "type": "string",
           "maxLength": 140,
-          "description": "Factual, one sentence. No fear or urgency language (checked by the renderer)."
+          "description": "One sentence, hard-hitting but true and specific. No fake deadlines, removal promises or guarantees (checked by the renderer)."
         },
         "text": {
           "type": "string",
@@ -402,7 +402,7 @@
           },
           "impact": {
             "type": "string",
-            "description": "Why it matters, stated plainly."
+            "description": "What this could cost them, stated plainly and truthfully. Shown as 'What this could cost you'."
           },
           "context": {
             "type": "string",
@@ -413,6 +413,20 @@
           },
           "route": {
             "$ref": "#/$defs/route"
+          },
+          "removal": {
+            "enum": [
+              "may_qualify",
+              "can_update",
+              "not_removable",
+              "unknown"
+            ],
+            "description": "Can it be removed? may_qualify: the site's rules or the law may allow removal; can_update: the publisher or owner can correct or update it; not_removable: public record or protected, can only be pushed down; unknown: to be assessed. Never say a result can be removed when it can't."
+          },
+          "removal_note": {
+            "type": "string",
+            "maxLength": 240,
+            "description": "One sentence on why, e.g. 'Court opinions are public records.'"
           }
         }
       }

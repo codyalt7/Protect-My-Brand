@@ -17,7 +17,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import juice from 'juice';
 import { computeScore } from './score.mjs';
-import { recommendPlan, RULES_VERSION } from './recommend.mjs';
+import { recommendPlan, RULES_VERSION, signals } from './recommend.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -53,11 +53,18 @@ const PROFILE_CLASS = { found: 'found', missing: 'missing', unclaimed_verified: 
 const ELIGIBILITY = { eligible: 'Eligible for a Business Profile', not_eligible: 'Not eligible for a Business Profile', check_needed: 'Eligibility to confirm before setup' };
 const ASSESSMENT = { accurate: 'Accurate', outdated: 'Outdated', inaccurate: 'Inaccurate', unsupported: 'Unsupported claim', mixed: 'Mixed', not_assessed: 'Not assessed' };
 const MATCH = { confirmed: 'Yours', not_you: 'Not you', unresolved: 'Unresolved' };
+const REMOVAL = {
+  may_qualify: ['May qualify for removal', 'rm-yes'],
+  can_update: ['Can be corrected or updated', 'rm-yes'],
+  not_removable: ["Can't be removed; can be pushed down", 'rm-no'],
+  unknown: ['Removal to be assessed', 'rm-maybe'],
+};
 const DEVICE = { desktop: 'Desktop', mobile: 'Mobile' };
 
-// Fear, urgency and over-claim language the brief bans (§7), plus report-specific urgency.
-const BANNED = ['act now', 'last chance', 'countdown', 'before it is too late', "before it's too late", 'could cost you', 'every new customer can read',
-  'right now, google', 'we bury', 'bury it', 'we will get it taken down', 'we control google', 'guaranteed removal', 'guaranteed ranking', 'guarantee'];
+// The report may be hard-hitting (Cody, 29 Nov 2026), but never false: no fake
+// deadlines or countdowns, no removal promises, no guarantees, no claims of control.
+const BANNED = ['act now', 'last chance', 'countdown', 'before it is too late', "before it's too late", 'expires tonight', 'only today',
+  'we bury', 'bury it', 'we will get it taken down', 'we will remove', 'we can remove anything', 'we control google', 'guaranteed removal', 'guaranteed ranking', 'guarantee'];
 
 // ---------- Helpers ----------
 const fmt = (iso, opts) => (iso ? new Intl.DateTimeFormat('en-US', { timeZone: CONFIG.timezone, ...opts }).format(new Date(iso)) : '');
@@ -216,6 +223,56 @@ export function computeCounts(results) {
   };
 }
 
+/** Page-1 bottom line: what it means, what can be removed, and the next step. */
+function bottomLineView(r, cfg, engagement, advisor) {
+  const s = signals(r);
+  const nm = r.subject.audit_type === 'business' ? 'your business name' : 'your name';
+  const may = r.findings.filter((f) => f.removal === 'may_qualify' || f.removal === 'can_update').length;
+  const not = r.findings.filter((f) => f.removal === 'not_removable').length;
+  let tone; let headline; let text;
+  if (s.negatives) {
+    tone = s.high ? 'serious' : 'warn';
+    headline = s.negPages === 1 ? `1 harmful result is on page one when people search ${nm}.` : `${s.negPages} harmful results are on page one when people search ${nm}.`;
+    text = [
+      s.high ? `${s.high} of them ${s.high === 1 ? 'is' : 'are'} serious.` : '',
+      may ? `${may} may qualify for removal or correction.` : '',
+      not ? `${not} can't be removed, but can be pushed down below results you control.` : '',
+      'Until something outranks them, this is what people read before they contact you.',
+    ].filter(Boolean).join(' ');
+  } else if (s.visibility < 70) {
+    tone = 'warn';
+    headline = r.subject.audit_type === 'business' ? 'Nothing harmful was found, but people find very little about your business.' : 'Nothing harmful was found, but people find very little about you.';
+    text = `Visibility is ${s.visibility}/100: much of what people find is not yours, or is missing or out of date.`;
+  } else {
+    tone = 'ok';
+    headline = 'Nothing harmful was found, and your search results look strong.';
+    text = 'No work is needed. Protect is optional, to catch a new issue the day it appears.';
+  }
+  const first = engagement.show ? engagement.first : null;
+  return {
+    show: true, tone, headline, text,
+    plan: first ? first.plan_name : '',
+    cta_label: first ? first.cta_label : '',
+    cta_url: first ? first.cta_url : '',
+    call_label: advisor.has_booking ? advisor.call_label : '',
+    call_url: advisor.booking_url,
+  };
+}
+
+const NEXT_STEPS = [
+  { title: 'Choose your plan', text: 'Start the plan below, or book a call with Branden if you have questions first.' },
+  { title: 'We confirm it in writing', text: 'The searches we target, what can be removed and what can only be pushed down, before any work starts.' },
+  { title: 'Work starts', text: 'Removal requests where results qualify; new pages, profiles and listings built to outrank the rest.' },
+  { title: 'You see every move', text: 'A monthly report with links and positions. No long-term contract; cancel anytime.' },
+];
+
+const REPORT_FAQ = [
+  { q: 'Can you remove these results?', a: 'Some can be. Results that break a site’s own rules or the law may qualify for removal, and publishers can correct or update their pages; each finding above says which applies. Court records and official notices usually can’t be removed, but they can be pushed down below accurate results you control.' },
+  { q: 'What happens if I do nothing?', a: 'Results like these usually stay where they are until something outranks them or the publisher changes them. The searches in this report show what people see today.' },
+  { q: 'How long does it take?', a: 'Repair and presence work usually take months, and you see progress in every monthly report. We won’t promise a date, because search engines and publishers decide what moves.' },
+  { q: 'Is there a contract?', a: 'No long-term contract. Plans are month to month, and you can cancel anytime. Repair Private and Owner + Business are scoped in writing first.' },
+];
+
 /** PMB Reputation Score v1.0 (report-kit/SCORING.md), with its working shown. */
 function scoreView(r, cfg) {
   if (cfg.scoring_enabled === false) return { show: false };
@@ -329,6 +386,10 @@ export function buildReportView(r, opts = {}) {
       screenshots: (f.screenshots ?? []).map((s) => ({ ...s, alt: s.alt ?? s.caption })),
       impact: f.impact ?? '',
       context: f.context ?? '',
+      has_removal: !!f.removal,
+      removal_label: f.removal ? REMOVAL[f.removal][0] : '',
+      removal_class: f.removal ? REMOVAL[f.removal][1] : '',
+      removal_note: f.removal_note ?? '',
       sources,
       first_source: sources.find((s) => s.url) ?? {},
     };
@@ -346,7 +407,7 @@ export function buildReportView(r, opts = {}) {
   const snapCaptured = r.snapshot.rows.map((id) => byId.get(id)?.captured_at).filter(Boolean).sort()[0];
   const subjectName = r.subject.name;
   const applyUrl = cfg.apply_url || cfg.booking_url || `mailto:${cfg.email}?subject=${encodeURIComponent('Repair Private application')}`;
-  return {
+  const view = {
     is_sample: /^SAMPLE-/.test(r.report_id),
     font_face_css: opts.fontFaceCss ?? '',
     logo_svg: opts.logoSvg ?? '',
@@ -454,7 +515,18 @@ export function buildReportView(r, opts = {}) {
     requested_label: r.search.started_at ? dateLabel(r.search.started_at) : '',
     address: cfg.physical_address || '[Company mailing address required]',
     address_class: cfg.physical_address ? '' : 'missing',
+    next_steps: NEXT_STEPS.map((x, i) => ({ ...x, n: i + 1 })),
+    why_us: [
+      { title: 'Evidence first', text: 'Every finding in this report links to its source, with the date and time we saw it.' },
+      { title: 'Straight answers on removal', text: 'We tell you what can be removed and what can only be pushed down, before you pay.' },
+      { title: 'No long-term contract', text: 'Plans are month to month, and you can cancel anytime.' },
+      { title: 'Proof of every move', text: 'Each month you see what changed, with links and positions.' },
+      ...(cfg.proof_line ? [{ title: 'What clients say', text: cfg.proof_line }] : []),
+    ],
+    faq: REPORT_FAQ,
   };
+  view.bottom = bottomLineView(r, cfg, view.engagement, view.advisor);
+  return view;
 }
 
 // ---------- Rendering ----------

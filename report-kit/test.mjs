@@ -171,6 +171,21 @@ await check('Branden call link: in plan options, closing block and emails when a
   assert(!none.files['report.html'].includes('Book a call with Branden') && none.files['report.html'].includes('Branden or our team'), 'without a link the report should offer a reply');
 });
 
+await check('clarity: page-1 bottom line with next step, removal labels, reading guide, next steps, why us, FAQ', async () => {
+  const { files } = await renderReport(business, { config: { booking_url: 'https://booking.example.com/branden' } });
+  const html = files['report.html'];
+  const p1 = html.slice(0, html.indexOf('class="page-break"'));
+  assert(p1.includes('The bottom line') && p1.includes('3 harmful results are on page one when people search your business name.'), 'bottom line missing from page 1');
+  assert(p1.includes('Start Repair Core') && p1.includes('Book a call with Branden'), 'next step missing from page 1');
+  assert(html.includes('Can it be removed?') && html.includes('May qualify for removal') && html.includes('Can be corrected or updated'), 'removal labels missing');
+  assert(html.includes('What this could cost you:'), 'impact heading missing');
+  for (const part of ['How to read this report', 'What happens next', 'Why ProtectMyBrand', 'Questions people ask', 'Can you remove these results?']) assert(html.includes(part), `missing section: ${part}`);
+  const personalHtml = (await renderReport(personal)).files['report.html'];
+  assert(personalHtml.replace(/&#39;/g, "'").includes("Can't be removed; can be pushed down"), 'not-removable label missing');
+  assert(files['email-report.html'].includes('The bottom line') && files['email-report.html'].includes('What happens next'), 'email clarity sections missing');
+  assert(files['email-report.txt'].includes('THE BOTTOM LINE') && files['email-report.txt'].includes('Can it be removed? May qualify for removal.'), 'text email clarity missing');
+});
+
 await check('emails: inlined styles, text version, address placeholder flagged, strict mode refuses', async () => {
   const { files, warnings } = await renderReport(business);
   assert(/<td[^>]+style="[^"]*padding/.test(files['email-report.html']), 'styles were not inlined');
@@ -193,9 +208,12 @@ await check('refuses: confirmed result without a classification (schema)', () =>
   const r = clone(personal); delete r.results[0].classification; expectError(r, /classification/);
 });
 
-await check('refuses: fear or urgency language, and guarantees', () => {
+await check('tone: hard-hitting is allowed; fake deadlines, removal promises and guarantees are refused', () => {
   let r = clone(personal); r.summary.headline = 'Act now before this spreads.'; expectError(r, /act now/);
-  r = clone(personal); r.findings[0].impact = 'This could cost you every client.'; expectError(r, /could cost you/);
+  r = clone(personal); r.findings[0].impact = 'Last chance to fix this before it spreads.'; expectError(r, /last chance/);
+  r = clone(personal); r.findings[0].recommended_action = 'We will remove it within a week.'; expectError(r, /we will remove/);
+  r = clone(personal); r.findings[0].impact = 'This could cost you every client who searches your name.';
+  assert(!validateReport(r, plans).errors.length, 'truthful stakes ("could cost you") should be allowed');
   r = clone(personal); r.findings[0].recommended_action = 'We guarantee removal in 30 days.'; expectError(r, /banned language/);
   r = clone(personal); r.findings[0].recommended_action = 'Court opinions are not removed; we do not guarantee results.';
   assert(!validateReport(r, plans).errors.length, 'a negated guarantee should be allowed');

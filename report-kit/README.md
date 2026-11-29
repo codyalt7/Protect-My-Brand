@@ -63,9 +63,7 @@ These block rendering:
   - Every finding references real results, and each needs a clickable source. AI-answer captures are the exception.
   - A finding can't use a result marked "not you".
   - A high finding needs a counted negative result.
-- **Language:**
-  - Fear and urgency phrases ("act now", "could cost you", "last chance" and the like) are refused.
-  - So are guarantees, unless negated.
+- **Language:** reports may be hard-hitting, but never false. Fake deadlines and countdowns ("act now", "last chance"), removal promises ("we will remove") and guarantees (unless negated) are refused.
 - **Business Profile:** business audits only, and "unclaimed" only when verified.
 - **Plans:** an `engagement.plan_name` must be a plan published on `/pricing` (read from `src/data/pricing.ts`).
 - **Score:** the kit computes the PMB Reputation Score (method v1.0, [`SCORING.md`](SCORING.md)); the scanner never supplies it, so it always matches the evidence. Reputation and Visibility are kept apart, and a person with too few verified results is not scored.

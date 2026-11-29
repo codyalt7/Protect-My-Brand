@@ -67,6 +67,42 @@ tr { break-inside: avoid; }
 .concern b { color: var(--ink-2); }
 .clean { margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: var(--ok-soft); color: var(--ok); font-size: 11.5px; font-weight: 600; }
 
+/* Bottom line (page 1) */
+.bottom { display: grid; grid-template-columns: minmax(0, 1fr) 196px; margin-top: 14px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.bottom .bl-text { padding: 14px 18px; border-left: 5px solid var(--slate); }
+.bottom.serious .bl-text { border-left-color: var(--error); background: var(--error-soft); }
+.bottom.warn .bl-text { border-left-color: #d49b1c; background: var(--warn-soft); }
+.bottom.ok .bl-text { border-left-color: var(--ok); background: var(--ok-soft); }
+.bottom.serious .eyebrow { color: var(--error); }
+.bottom.warn .eyebrow { color: var(--warn); }
+.bottom.ok .eyebrow { color: var(--ok); }
+.bottom h2 { margin-top: 4px; font-size: 16.5px; letter-spacing: -0.02em; }
+.bottom .bl-text p:last-child { margin-top: 6px; font-size: 12px; color: var(--ink-2); }
+.bl-cta { display: flex; flex-direction: column; justify-content: center; padding: 14px 16px; background: var(--navy); color: #fff; }
+.bl-k { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #9fb0c6; }
+.bl-plan { margin-top: 2px; font-size: 15px; font-weight: 750; }
+.bl-btn { display: block; margin-top: 9px; padding: 8px 10px; border-radius: 8px; background: var(--blue); color: #fff !important; text-align: center; font-size: 11.5px; font-weight: 700; }
+.bl-link { display: block; margin-top: 7px; text-align: center; font-size: 10.5px; color: #c9d4e3 !important; text-decoration: underline !important; }
+
+/* Reading guide, next steps, why us, FAQ */
+.guide { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); }
+.guide h3 { font-size: 13px; }
+.guide-tags { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; margin-top: 8px; font-size: 11px; }
+.guide-tags .chip { min-width: 74px; text-align: center; margin-right: 6px; }
+.guide p { margin-top: 8px; font-size: 11px; color: var(--ink-2); }
+.nsteps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.nsteps li { display: flex; gap: 9px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.nsteps .n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-size: 11px; font-weight: 700; }
+.nsteps b { color: var(--navy); font-size: 12px; }
+.nsteps p { margin-top: 3px; font-size: 10.5px; color: var(--slate); }
+.card.why li::before { background: var(--blue); }
+.faq-q { margin-top: 8px; font-size: 11.5px; font-weight: 650; color: var(--navy); }
+.faq-a { margin-top: 2px; font-size: 10.5px; color: var(--slate); }
+.callout.rm { background: #fff; border: 1px dashed var(--line-2); }
+.rm-yes { background: var(--ok-soft); color: var(--ok); border-color: #c4e6d2; }
+.rm-no { background: var(--paper-2); color: var(--navy); border-color: var(--line-2); }
+.rm-maybe { background: var(--warn-soft); color: var(--warn); border-color: #f0dcae; }
+
 /* Chips */
 .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; border: 1px solid transparent; }
 .sev-high, .tag-negative { background: var(--error-soft); color: var(--error); border-color: #f4c7c0; }
@@ -234,9 +270,25 @@ tr { break-inside: avoid; }
   </div>
 </section>
 
+{{#bottom.show}}
+<section class="bottom {{bottom.tone}} avoid">
+  <div class="bl-text">
+    <p class="eyebrow">The bottom line</p>
+    <h2>{{bottom.headline}}</h2>
+    <p>{{bottom.text}}</p>
+  </div>
+  {{#bottom.plan}}<div class="bl-cta">
+    <p class="bl-k">Recommended</p>
+    <p class="bl-plan">{{bottom.plan}}</p>
+    <a class="bl-btn" href="{{bottom.cta_url}}">{{bottom.cta_label}} →</a>
+    {{#bottom.call_label}}<a class="bl-link" href="{{bottom.call_url}}">{{bottom.call_label}}</a>{{/bottom.call_label}}
+  </div>{{/bottom.plan}}
+</section>
+{{/bottom.show}}
+
 {{#has_top}}
 <section class="section avoid">
-  <div class="section-title"><h2>Top findings</h2><span>Details and sources from page 2</span></div>
+  <div class="section-title"><h2>Top findings</h2><span>Details, sources and what can be removed from page 2</span></div>
   <div class="top {{top_cols}}">
     {{#top}}
     <article class="top-card {{severity}}">
@@ -249,7 +301,11 @@ tr { break-inside: avoid; }
 </section>
 {{/has_top}}
 
-<section class="section avoid">
+
+
+<div class="page-break"></div>
+
+<section class="section avoid" style="margin-top:0">
   <div class="section-title"><h2>What people see when they search you</h2><span>Captured {{snapshot.captured_label}}</span></div>
   <div class="snapshot">
     <div class="query"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>{{snapshot.query}}</div>
@@ -262,9 +318,36 @@ tr { break-inside: avoid; }
   </div>
 </section>
 
-<div class="page-break"></div>
+<section class="section avoid">
+  <div class="guide">
+    <h3>How to read this report</h3>
+    <ul class="guide-tags">
+      <li><span class="chip tag-yours">Yours</span> Your own site or profile</li>
+      <li><span class="chip tag-positive">Positive</span> Helps you</li>
+      <li><span class="chip tag-neutral">Neutral</span> Neither helps nor hurts</li>
+      <li><span class="chip tag-negative">Negative</span> Hurts you</li>
+      <li><span class="chip tag-notyou">Not you</span> Someone with the same name; never counted against you</li>
+      <li><span class="chip tag-unresolved">Unresolved</span> We could not confirm it either way</li>
+    </ul>
+    <p><b>Reputation score:</b> how much of what people see about you is negative, out of 100 (higher is better). <b>Visibility:</b> how much of what people find is accurate and yours. <b>Can it be removed?</b> Each finding says whether it may qualify for removal, can be corrected, or can only be pushed down.</p>
+  </div>
+</section>
 
-<section class="section" style="margin-top:0">
+<section class="section two avoid">
+  <div class="card ok">
+    <h3>What is working</h3>
+    {{#has_working}}<ul>{{#working}}<li><b>{{title}}.</b> {{text}}</li>{{/working}}</ul>{{/has_working}}
+    {{^has_working}}<p class="none">No positive results were confirmed within the searches performed.</p>{{/has_working}}
+  </div>
+  <div class="card">
+    <h3>Identity check</h3>
+    <p class="none">{{identity.confirmed}} results confirmed as yours. Same-name results are listed here and never counted against you.</p>
+    {{#identity.has_not_you}}<ul>{{#identity.not_you}}<li><b>Not you:</b> {{label}}</li>{{/identity.not_you}}</ul>{{/identity.has_not_you}}
+    {{#identity.has_unresolved}}<ul>{{#identity.unresolved}}<li><b>Unresolved:</b> {{label}}</li>{{/identity.unresolved}}</ul>{{/identity.has_unresolved}}
+  </div>
+</section>
+
+<section class="section">
   <div class="section-title"><h2>Findings, worst first</h2><span>{{findings_count}} detailed · every source linked</span></div>
   {{#findings}}
   <article class="finding {{severity}} avoid">
@@ -276,7 +359,8 @@ tr { break-inside: avoid; }
     {{#allegation}}<span class="allegation">Reported as an allegation, not an established fact.</span>{{/allegation}}
     {{#has_shots}}<div class="shots">{{#screenshots}}<figure><img src="{{src}}" alt="{{alt}}"><figcaption>{{caption}}</figcaption></figure>{{/screenshots}}</div>{{/has_shots}}
     <div class="callouts">
-      {{#impact}}<p class="callout why"><b>Why it matters:</b> {{impact}}</p>{{/impact}}
+      {{#impact}}<p class="callout why"><b>What this could cost you:</b> {{impact}}</p>{{/impact}}
+      {{#has_removal}}<p class="callout rm"><b>Can it be removed?</b> <span class="chip {{removal_class}}">{{removal_label}}</span> {{removal_note}}</p>{{/has_removal}}
       {{#context}}<p class="callout ctx"><b>Context and outcome:</b> {{context}}</p>{{/context}}
       <p class="callout act"><b>Recommended:</b> {{recommended_action}} <span class="chip route">{{route_label}}</span></p>
     </div>
@@ -294,19 +378,7 @@ tr { break-inside: avoid; }
   {{/findings}}
 </section>
 
-<section class="section two avoid">
-  <div class="card ok">
-    <h3>What is working</h3>
-    {{#has_working}}<ul>{{#working}}<li><b>{{title}}.</b> {{text}}</li>{{/working}}</ul>{{/has_working}}
-    {{^has_working}}<p class="none">No positive results were confirmed within the searches performed.</p>{{/has_working}}
-  </div>
-  <div class="card">
-    <h3>Identity check</h3>
-    <p class="none">{{identity.confirmed}} results confirmed as yours. Same-name results are listed here and never counted against you.</p>
-    {{#identity.has_not_you}}<ul>{{#identity.not_you}}<li><b>Not you:</b> {{label}}</li>{{/identity.not_you}}</ul>{{/identity.has_not_you}}
-    {{#identity.has_unresolved}}<ul>{{#identity.unresolved}}<li><b>Unresolved:</b> {{label}}</li>{{/identity.unresolved}}</ul>{{/identity.has_unresolved}}
-  </div>
-</section>
+
 
 {{#has_presence}}
 <section class="section avoid">
@@ -371,10 +443,7 @@ tr { break-inside: avoid; }
   <ul class="routes">
     {{#plan.routes}}<li><span><span class="chip route">{{route_label}}</span></span><span>{{reason}}{{#refs}}<span class="refs">Based on {{refs}}</span>{{/refs}}</span></li>{{/plan.routes}}
   </ul>
-  {{#plan.has_steps}}
-  <div class="steps">{{#plan.steps}}<div><p class="when">{{when}}</p><h3>{{title}}</h3><p>{{text}}</p></div>{{/plan.steps}}</div>
-  <p class="plan-note">Timing is a plan, not a promise. Final scope is confirmed in writing before you pay. We cannot promise removal of public records, court documents, or content we do not control.</p>
-  {{/plan.has_steps}}
+
   {{#engagement.show}}
   <div class="offers-head"><h3>Your plan options</h3><span>{{#advisor.has_booking}}Not sure which fits? <a href="{{advisor.booking_url}}">{{advisor.call_label}}</a>{{/advisor.has_booking}}{{^advisor.has_booking}}Prices and terms match protectmybrand.com/pricing{{/advisor.has_booking}}</span></div>
   {{#engagement.first}}{{#reason}}<p class="offers-why"><b>Why we recommend {{plan_name}}:</b> {{reason}} <span>{{chosen_by}}.</span></p>{{/reason}}{{/engagement.first}}
@@ -394,6 +463,22 @@ tr { break-inside: avoid; }
     {{/engagement.options}}
   </div>
   {{/engagement.show}}
+</section>
+
+<section class="section avoid">
+  <div class="section-title"><h2>What happens next</h2><span>From choosing a plan to your first monthly report</span></div>
+  <ol class="nsteps">{{#next_steps}}<li><span class="n">{{n}}</span><div><b>{{title}}</b><p>{{text}}</p></div></li>{{/next_steps}}</ol>
+</section>
+
+<section class="section two avoid">
+  <div class="card why">
+    <h3>Why ProtectMyBrand</h3>
+    <ul>{{#why_us}}<li><b>{{title}}.</b> {{text}}</li>{{/why_us}}</ul>
+  </div>
+  <div class="card">
+    <h3>Questions people ask</h3>
+    {{#faq}}<p class="faq-q">{{q}}</p><p class="faq-a">{{a}}</p>{{/faq}}
+  </div>
 </section>
 
 {{#clarify.show}}

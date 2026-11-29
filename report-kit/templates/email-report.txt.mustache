@@ -6,7 +6,14 @@ Your private audit for {{meta.subject_name}} is ready.
 {{summary.headline}}
 {{summary.text}}
 
-{{#score.show}}Reputation score: {{#score.rep_scored}}{{score.rep_value}}/100 ({{score.rep_band}}){{/score.rep_scored}}{{^score.rep_scored}}not scored (too few verified results){{/score.rep_scored}}
+{{#bottom.show}}THE BOTTOM LINE
+{{bottom.headline}}
+{{bottom.text}}
+{{#bottom.plan}}Recommended: {{bottom.plan}}
+{{bottom.cta_label}}: {{bottom.cta_url}}
+{{#bottom.call_label}}{{bottom.call_label}}: {{bottom.call_url}}
+{{/bottom.call_label}}{{/bottom.plan}}
+{{/bottom.show}}{{#score.show}}Reputation score: {{#score.rep_scored}}{{score.rep_value}}/100 ({{score.rep_band}}){{/score.rep_scored}}{{^score.rep_scored}}not scored (too few verified results){{/score.rep_scored}}
 Visibility: {{score.vis_value}}/100 ({{score.vis_band}})
 
 {{/score.show}}{{#counts}}{{label}}: {{n}}
@@ -19,12 +26,16 @@ TOP FINDINGS
 {{#top}}
 - [{{severity_label}}] {{title}}
 {{#impact}}  {{impact}}
-{{/impact}}{{#first_source.url}}  Source: {{first_source.url}}
+{{/impact}}{{#has_removal}}  Can it be removed? {{removal_label}}.
+{{/has_removal}}{{#first_source.url}}  Source: {{first_source.url}}
 {{/first_source.url}}{{/top}}
 {{/has_top}}
 RECOMMENDED NEXT STEP
 {{#plan.routes}}- {{route_label}}: {{reason}}
 {{/plan.routes}}
+WHAT HAPPENS NEXT
+{{#next_steps}}{{n}}. {{title}}. {{text}}
+{{/next_steps}}
 {{#engagement.show}}YOUR PLAN OPTIONS
 {{#engagement.options}}
 {{tag}}: {{plan_name}} ({{price_label}})

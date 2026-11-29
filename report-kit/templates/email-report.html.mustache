@@ -27,6 +27,11 @@ a { color: #0868e8; }
 .count.c-pos b { color: #17714a; }
 .scorebox { padding: 12px 14px; border: 1px solid #c6dbfb; background: #f5f9ff; }
 .scorenum { font-size: 26px; line-height: 32px; color: #071b31; }
+.bl { padding: 16px 18px; border-radius: 12px; border-left: 5px solid #475569; background: #f7f9fc; }
+.bl-serious { border-left-color: #b42318; background: #fdf0ee; }
+.bl-warn { border-left-color: #d49b1c; background: #fdf5e4; }
+.bl-ok { border-left-color: #17714a; background: #eaf6ef; }
+.bl-h { font-size: 18px; line-height: 24px; font-weight: 700; color: #071b31; margin: 4px 0 0; }
 .clean { padding: 10px 14px; background: #eaf6ef; color: #17714a; font-size: 14px; font-weight: 600; border-radius: 8px; }
 .finding td { padding: 14px 0; border-top: 1px solid #e3eaf2; }
 .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
@@ -80,6 +85,17 @@ a { color: #0868e8; }
     <p class="p muted" style="margin-top:8px">{{summary.text}}</p>
   </td></tr>
 
+  {{#bottom.show}}<tr><td class="pad" style="padding-top:18px">
+    <table role="presentation" width="100%"><tr><td class="bl bl-{{bottom.tone}}">
+      <p class="label bl-label">The bottom line</p>
+      <p class="bl-h">{{bottom.headline}}</p>
+      <p class="p" style="margin-top:6px">{{bottom.text}}</p>
+      {{#bottom.plan}}<p class="p" style="margin-top:12px"><b>Recommended: {{bottom.plan}}</b></p>
+      <table role="presentation" style="margin-top:10px"><tr><td class="btn-cell" bgcolor="#0868e8"><a class="btn" href="{{bottom.cta_url}}">{{bottom.cta_label}}</a></td></tr></table>
+      {{#bottom.call_label}}<p class="small" style="margin-top:10px"><a href="{{bottom.call_url}}">{{bottom.call_label}}</a> if you have questions first.</p>{{/bottom.call_label}}{{/bottom.plan}}
+    </td></tr></table>
+  </td></tr>{{/bottom.show}}
+
   <tr><td class="pad" style="padding-top:18px">
     <table role="presentation" width="100%">
       <tr>{{#counts_row1}}<td class="count {{cls}}"><b>{{n}}</b><span>{{label}}</span></td>{{/counts_row1}}</tr>
@@ -104,6 +120,7 @@ a { color: #0868e8; }
         <span class="chip sev-{{severity}}">{{severity_label}}</span>
         <p class="ftitle">{{title}}</p>
         {{#impact}}<p class="fimpact">{{impact}}</p>{{/impact}}
+        {{#has_removal}}<p class="small" style="margin:4px 0 0"><b>Can it be removed?</b> {{removal_label}}.</p>{{/has_removal}}
         {{#first_source.url}}<p class="small" style="margin:4px 0 0">Source: <a href="{{first_source.url}}">{{first_source.host}}</a></p>{{/first_source.url}}
       </td></tr>{{/top}}
     </table>
@@ -156,6 +173,11 @@ a { color: #0868e8; }
   </td></tr>
   {{/engagement.more}}
   {{/engagement.show}}
+
+  <tr><td class="pad" style="padding-top:22px">
+    <p class="label">What happens next</p>
+    {{#next_steps}}<p class="p" style="margin-top:6px"><b>{{n}}. {{title}}.</b> <span class="muted">{{text}}</span></p>{{/next_steps}}
+  </td></tr>
 
   <tr><td class="pad" style="padding-top:22px">
     {{#report_url}}

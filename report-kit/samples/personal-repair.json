@@ -263,7 +263,9 @@
       "impact": "People checking reviews read the allegation before they see your 4.6 rating.",
       "context": "No reply from you or the studio appears in the thread. Your verified review profile shows 38 reviews averaging 4.6.",
       "recommended_action": "Check the posts against the forum's rules for a removal request; if they do not qualify, post one factual reply and strengthen review pages that rank for the same searches.",
-      "route": "repair"
+      "route": "repair",
+      "removal": "may_qualify",
+      "removal_note": "The forum removes posts that break its rules; you can also post one factual reply."
     },
     {
       "id": "f1",
@@ -278,7 +280,9 @@
       "impact": "Clients and partners who search your name see a lawsuit before your work.",
       "context": "The appeals court ruled for Brightwell Studio. A local business journal reported the outcome (finding sources below). The opinion does not find wrongdoing by you.",
       "recommended_action": "Publish an accurate account of the outcome and build strong pages that compete for your name. Court opinions are public records and are not removed.",
-      "route": "repair"
+      "route": "repair",
+      "removal": "not_removable",
+      "removal_note": "Court opinions are public records; they can be pushed down, not removed."
     },
     {
       "id": "f3",
@@ -292,7 +296,9 @@
       ],
       "impact": "A reader can come away thinking the dispute went against you.",
       "recommended_action": "Make the outcome easy to cite: a clear statement on your site and profiles, linked to the journal's report.",
-      "route": "repair"
+      "route": "repair",
+      "removal": "can_update",
+      "removal_note": "AI answers change as the pages they cite change."
     }
   ],
   "working": [

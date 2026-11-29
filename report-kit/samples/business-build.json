@@ -238,7 +238,9 @@
       "impact": "Homeowners comparing roofers read this before they reach your reviews or your phone number.",
       "context": "No reply from your company appears on the post. We did not find a court case or licensing action about this job.",
       "recommended_action": "Post one factual reply with the resolution, check the site's rules for a removal or update request, and build pages that compete for your name.",
-      "route": "repair"
+      "route": "repair",
+      "removal": "may_qualify",
+      "removal_note": "Complaint boards remove posts that break their rules or that the author retracts; you can also post your resolution."
     },
     {
       "id": "f2",
@@ -253,7 +255,9 @@
       "impact": "Most homeowners filter out contractors under 4 stars.",
       "context": "A contractor review site shows 4.8 stars from 6 reviews, but it ranks fifth for the reviews search.",
       "recommended_action": "Reply to every review, ask recent happy customers for reviews where they rank, and flag any review that breaks the site's rules.",
-      "route": "repair"
+      "route": "repair",
+      "removal": "may_qualify",
+      "removal_note": "Only reviews that break the site's rules can be removed; the page stays, but replies and new reviews change what people see."
     },
     {
       "id": "f3",
@@ -267,7 +271,9 @@
       "impact": "News carries weight with homeowners and ranks for years.",
       "context": "The article does not say any complaint was upheld.",
       "recommended_action": "Ask the publisher to add your resolution, and publish your own record of storm-season jobs completed.",
-      "route": "repair"
+      "route": "repair",
+      "removal": "can_update",
+      "removal_note": "News articles are rarely taken down, but publishers can add your response or the outcome."
     }
   ],
   "working": [

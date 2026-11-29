@@ -8,6 +8,8 @@
 
 This list compares the current report (from a consented test, 28 Nov 2026) with the new format.
 
+**Tone.** Reports should make the stakes clear and push people to act, but everything must be true. Each finding says plainly whether it can be removed (`removal`), so nobody pays for a removal that can't happen.
+
 ## 1. Already in the current report: send it as data
 
 The scanner already finds these. They need to come out as fields, not as finished text or images.
@@ -20,7 +22,7 @@ The scanner already finds these. They need to come out as fields, not as finishe
 | `concern` | What they told us worries them most | "You told us…" |
 | `search.searches_run`, `search.queries[]`, `search.completed_at` | How many searches, the exact queries, when it finished | "37 live Google searches", scan date |
 | `snapshot.query`, `snapshot.rows[]` | The main search and its results, in order | "What people see when they Google you" |
-| `findings[]`: `severity`, `label`, `title`, `summary`, `impact`, `context`, `screenshots[]` | Each written-up finding | Finding cards ("Could cost you" becomes `impact`, "To be fair" becomes `context`) |
+| `findings[]`: `severity`, `label`, `title`, `summary`, `impact`, `context`, `screenshots[]` | Each written-up finding | Finding cards ("Could cost you" becomes `impact`, shown as "What this could cost you"; "To be fair" becomes `context`) |
 | `working[]` | What is working | "What's working" |
 | `identity.not_you[]` | Same-name people excluded | "Checked, not counted" |
 | `not_verified[]`, `not_checked[]` | Seen but not verified; not checked or not completed | "Not verified", "Not completed" |
@@ -55,6 +57,8 @@ The kit computes every count and score from this list, so it must include every 
 | `findings[].allegation` | When it applies | `true` when the source reports an accusation, not an established fact |
 | `findings[].recommended_action` | Yes | One sentence: what to do about it |
 | `findings[].route` | Yes | `repair`, `build`, `protect`, `crisis`, `none` or `clarify`. Use `crisis` only for an urgent issue that is still spreading |
+| **`findings[].removal`** | **Yes** | Can it be removed? `may_qualify` (the site's rules or the law may allow it), `can_update` (the publisher or owner can correct it), `not_removable` (public record; it can only be pushed down) or `unknown`. Shown on every finding and in the page-1 bottom line. Never say something can be removed when it can't |
+| `findings[].removal_note` | Recommended | One sentence on why, e.g. "Court opinions are public records." |
 
 ### Coverage, presence and context
 
@@ -76,7 +80,7 @@ The kit computes every count and score from this list, so it must include every 
 |---|---|
 | The 0–100 risk gauge | The kit computes Reputation and Visibility itself (method v1.0, [`SCORING.md`](SCORING.md)) |
 | Finished layout, colors and the closing banner | The kit renders the new design |
-| Fear or urgency headlines ("Ask Google if… and it answers with…", "Every new customer can read that answer today") | The kit refuses them. `summary.headline` has to be factual |
+| Fake deadlines, countdowns, removal promises and guarantees | Headlines and findings can hit hard ("A federal order naming you is the first thing people see when they search your name with 'scam'"), but they must be true and specific. The kit refuses "act now", "last chance", "countdown", "we will remove" and any guarantee |
 | A hand-picked plan | The kit picks the plan with plan rules v1.0 ([`PLAN-RULES.md`](PLAN-RULES.md)). A strategist can still override it with a written reason |
 | Emailing the report directly | Phase 3: post the JSON to our endpoint and our flows send it (see [`docs/flows.md`](../docs/flows.md)) |
 

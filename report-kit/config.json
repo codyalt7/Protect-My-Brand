@@ -15,5 +15,6 @@
   "scoring_enabled": true,
   "advisor_name": "Branden Condy",
   "advisor_title": "Founder",
-  "auto_recommend": true
+  "auto_recommend": true,
+  "proof_line": ""
 }
