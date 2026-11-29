@@ -20,7 +20,7 @@ import { DECISIONS } from '../config/site';
 export type Plan = {
   service: 'repair' | 'build' | 'protect' | 'private' | 'enterprise' | 'crisis';
   name: string;
-  /** Headline price, e.g. "$2,250". */
+  /** Headline price, e.g. "$2,500". */
   price: string;
   /** What the price is per, e.g. "/mo" or "every 29 days". */
   per: string;
@@ -57,7 +57,7 @@ const CRISIS_GATE = 'Confirm availability, escalation and legal review';
 export const PLANS: Plan[] = [
   // Repair. Intro is the existing live plan, kept as-is (Cody, 29 Nov 2026).
   { service: 'repair', name: 'Repair Intro', price: '$498', per: 'every 29 days', setup: '$0 for light cases; from $2,500 when negative results are on page one', cadence: 'Billed every 29 days', minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Ongoing monitoring of your name, new positive results on page one, social and profile cleanup, a plan for harmful results, proof of every move with links', releaseGate: 'Live plan', approved: true, intro: true },
-  { service: 'repair', name: 'Repair Core', price: '$2,250', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true },
+  { service: 'repair', name: 'Repair Core', price: '$2,500', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true },
   { service: 'repair', name: 'Repair Plus', price: '$3,750', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Core, with wider search terms and more assets', releaseGate: REPAIR_GATE, approved: true },
   { service: 'repair', name: 'Repair Intensive', price: '$5,625', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Plus, with a tighter review cadence', releaseGate: REPAIR_GATE, approved: true },
   { service: 'repair', name: 'Repair Private', price: '$7,500+', per: '/mo', setup: 'Custom', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Heavier or multi-name cases, quoted in writing', releaseGate: REPAIR_GATE, approved: true },

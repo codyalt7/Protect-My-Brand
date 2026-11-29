@@ -351,18 +351,21 @@ await test('/compare: verified providers only (BrandYourself left off), every cl
   assert(await page.locator('footer a[href="/pricing"]').count() === 1, 'footer link to /pricing missing');
 });
 
-await test('/pricing: approved ladder with intro $498 every 29 days; unreleased offers never shown', async (browser) => {
+await test('/pricing: approved ladder with intro $498 every 29 days, Core $2,500; unreleased offers never shown', async (browser) => {
   const { page } = await setup(browser, { intake: accepted });
   const res = await page.goto(PROD + '/pricing');
   assert(res.status() === 200, 'pricing page missing (' + res.status() + ')');
   const info = await page.evaluate(() => ({
     plans: [...document.querySelectorAll('.plan-card h3')].map((h) => h.textContent.trim()),
     intro: document.querySelector('.plan-card--intro')?.textContent.replace(/\s+/g, ' ') || '',
+    core: [...document.querySelectorAll('.plan-card')].find((c) => c.querySelector('h3')?.textContent.trim() === 'Repair Core')?.querySelector('.plan-card-price')?.textContent.replace(/\s+/g, ' ').trim() || '',
     terms: [...document.querySelectorAll('.plan-card')].every((c) => c.querySelectorAll('.plan-card-terms li').length === 3 && c.querySelector('.plan-card-setup')?.textContent.trim()),
     text: document.body.textContent,
   }));
   assert(JSON.stringify(info.plans) === JSON.stringify(['Repair Intro', 'Repair Core', 'Repair Plus', 'Repair Intensive', 'Repair Private', 'Build Starter', 'Build Pro', 'Build Authority', 'Protect Managed', 'Protect Plus', 'Protect Executive', 'Crisis']), 'plans: ' + info.plans.join(', '));
   assert(/\$498/.test(info.intro) && /every 29 days/i.test(info.intro), 'intro plan wrong: ' + info.intro);
+  assert(info.core === '$2,500 /mo', 'Repair Core should be $2,500 /mo: ' + info.core);
+  assert(!info.text.includes('$2,250'), 'old $2,250 Core price still shown');
   assert(info.terms, 'a plan is missing setup, billing, minimum term or cancellation');
   for (const held of ['Private Client', 'Enterprise', 'Protect Digital']) assert(!info.text.includes(held), 'unreleased offer shown: ' + held);
   for (const price of [/\$49(?![\d,])/, /\$99(?![\d,])/, /\$199(?![\d,])/]) assert(!price.test(info.text), 'future software price shown: ' + price);

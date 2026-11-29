@@ -72,7 +72,7 @@ Prepared 29 November 2026 from two research passes (full reports with sources in
 
 ## 4. Pricing: decision for Cody
 
-> **Decided 29 Nov 2026.** Cody kept the intro $498 (Repair Intro, billed every 29 days) and approved the Comparison & Pricing Handoff ladder. It is now live on `/pricing`. The options below are kept for history.
+> **Decided 29 Nov 2026.** Cody kept the intro $498 (Repair Intro, billed every 29 days) and approved the Comparison & Pricing Handoff ladder, with Repair Core set at $2,500 a month instead of the proposed $2,250. It is now live on `/pricing`. The options below are kept for history.
 
 The site currently shows **no suggested prices** (brief default). Crisis setup ($10k–$30k) is shown because it is already public. Two directions are on the table:
 
