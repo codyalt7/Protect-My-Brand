@@ -5,7 +5,7 @@ const { title, metaTitle, description, path, updated } = Astro.props;
 ---
 <Base title={metaTitle} description={description} path={path} pageType="legal">
   <section class="page-hero">
-    <div class="container">
+    <div class="container prose">
       <p class="eyebrow">Legal</p>
       <h1>{title}</h1>
       <p class="updated muted mt-16 small">Last updated: {updated}</p>

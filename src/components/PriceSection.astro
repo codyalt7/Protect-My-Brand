@@ -30,7 +30,7 @@ const billingLine = intro && others.length
               <small>{plan.scope}{plan.apply && <> <a href={applyHref(plan.name)} data-track="private_apply_click">Apply for a consult call</a>.</>}</small>
             </div>
             <div class="plan-price">
-              <span class="plan-amt">{plan.price}</span><span class="plan-per">{perText(plan.per)}</span>
+              <span class="plan-amt">{plan.price}</span><span class:list={['plan-per', plan.per !== '/mo' && 'plan-per--long']}>{perText(plan.per)}</span>
               <small>{plan.setup}</small>
             </div>
           </li>
