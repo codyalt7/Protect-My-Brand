@@ -8,6 +8,7 @@ Built to these documents, in this order of authority (newer wins where wording c
 1. [`docs/build-brief.md`](docs/build-brief.md): the original 13-section build brief, which stays mandatory for exact technical details.
 2. [`docs/final-handoff.md`](docs/final-handoff.md): the brand and website handoff. It contains the master brief (§01–07) plus the evidence-first audit spec (§08–10). `.docx` alongside.
 3. [`docs/competitive-strategy-update.md`](docs/competitive-strategy-update.md): the competitive intelligence and product strategy update. It is internal and supplements the handoff. `.docx` alongside.
+4. [`docs/comparison-pricing-handoff.md`](docs/comparison-pricing-handoff.md): the homepage comparison module, `/compare`, the proposed pricing ladder, and release gates. `.docx` alongside.
 
 **Strategy:** Acquire through free intelligence audits → Monetize through Build, Repair, Protect and Crisis → Retain through recurring intelligence and monitoring → Expand through Private Client and Enterprise → Scale through proprietary technology, white-label reports and API access.
 
@@ -52,8 +53,9 @@ All in `src/config/site.ts` (`DECISIONS`) or `public/js/config.js`:
 
 - `showPrices`: publish the starting prices from brief §12. Default **off**; the master brief says pricing is still unapproved.
 - `showCrisisSetup`: show the $10k–$30k Crisis setup range. Default **off** until confirmed.
-- `publishCompare`: put `/compare` live (footer link, sitemap, indexable). Default **off**. The build fails if it is switched on while any cell in `src/data/compare.ts` is unverified, pending, or older than 45 days.
-- `homeCompare`: show the homepage comparison chart in section 4. Default **on**. It renders only while every homepage cell in `src/data/compare.ts` is known, sourced, and checked within 45 days; otherwise Home falls back to the method and limits line. Re-check the cells monthly (see [`docs/research/competitor-selection.md`](docs/research/competitor-selection.md)).
+- `homeCompare`: the homepage comparison module in section 4 ("More than reputation management."), comparing service focus against categories. Default **on**. Only rows marked `ready` in `src/data/compare.ts` show.
+- `publishCompare`: **on**. `/compare` shows only providers whose every claim is verified, approved, and checked within 90 days. Review quarterly; the log is in [`docs/research/competitor-selection.md`](docs/research/competitor-selection.md).
+- Pricing: `src/data/pricing.ts` holds the proposed ladder and release gates. A plan shows only when `showPrices` is on, the plan is approved, and its setup, cadence, minimum term, cancellation, and scope are filled. `/pricing` is generated only then; remove the `/pricing` redirects from `vercel.json` when you approve.
 - `auditPathSelector`: show the personal/business choice in the hero and form. Default **off** until Branden approves the backend contract. Launch is the existing single-subject scan with a rebranded UI.
 - `notePathInIntake` (in `public/js/config.js`): add an "Audit path:" line to the notes field. Default **off**, so the payload is identical to the live site's.
 - `bookingUrl`, `phone`, `sameAs`: empty until supplied. "Book a call" falls back to email.

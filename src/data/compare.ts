@@ -1,167 +1,241 @@
 /**
- * Competitor comparison data: the homepage chart and the full /compare page.
- * (Final Handoff §10, Competitive Strategy Update §01–02; competitor selection
- * rationale in docs/research/competitor-selection.md.)
+ * Comparison data (Comparison & Pricing Handoff §01–03; Final Handoff §10).
  *
- * Rules:
- * - Every known cell records its source URL and the date it was checked live.
- * - `null` renders as "Unknown": "not confirmed from public pages", never
- *   "the firm lacks it". Absence of evidence is not evidence of absence.
- * - `recheck` = carried forward, not re-verified live. `pending` = a PMB claim
- *   that Branden must confirm against a consented staging report.
- * - The HOMEPAGE chart uses only rows marked `home`, and renders only when
- *   every cell in those rows is known, sourced, verified, and fresh (no
- *   "Unknown" column next to ours: that would imply superiority).
- * - /compare publishes only when DECISIONS.publishCompare is on AND there are
- *   no recheck/pending/stale cells (the build fails otherwise).
- * - No superiority or speed claims. Prices only with the scope the firm states.
+ * Two datasets:
+ *  1. SERVICE_FOCUS: the homepage module. ProtectMyBrand vs service
+ *     CATEGORIES ("Traditional ORM focus", "Local SEO focus"), not named firms
+ *     and not a claim that anyone lacks a capability. Rows that are not
+ *     ready are hidden rather than implying availability.
+ *  2. PROVIDERS: the dedicated /compare page. Every claim is stored with
+ *     provider, feature, status, source URL, checked date, scope, and approval
+ *     status. A provider row is published only if ALL its claims are verified,
+ *     approved, and checked within the review window. Unverified rows remain
+ *     unpublished. Unknown never means absent.
+ *
+ * Review quarterly and on any pricing change (REVIEW_DAYS).
+ * Live verification log: docs/research/competitor-selection.md.
  */
-import { DECISIONS } from '../config/site';
+import { publicPlans } from './pricing';
 
-export type Cell = {
-  text: string;
-  note?: string;
-  source?: string;
-  checked?: string; // YYYY-MM-DD, live check
-  recheck?: boolean;
-  pending?: string;
-} | null;
+export const REVIEW_DAYS = 90; // quarterly
 
-export const COMPETITORS = [
-  { key: 'pros', name: 'Reputation Pros', url: 'https://reputationpros.com/' },
-  { key: 'x', name: 'Reputation X', url: 'https://www.reputationx.com/' },
-  { key: 'rd', name: 'ReputationDefender', url: 'https://www.reputationdefender.com/' },
-] as const;
-export type CompetitorKey = (typeof COMPETITORS)[number]['key'];
-
-export type Row = { label: string; home?: boolean } & Record<CompetitorKey | 'pmb', Cell>;
-
-const LIVE = '2026-11-29';
-const SRC = {
-  pros: 'https://reputationpros.com/',
-  prosPricing: 'https://reputationpros.com/pricing/',
-  x: 'https://www.reputationx.com/',
-  xPricing: 'https://www.reputationx.com/pricing',
-  rd: 'https://www.reputationdefender.com/',
-  rdCard: 'https://www.reputationdefender.com/report-card',
-  rdSolutions: 'https://www.reputationdefender.com/solutions',
-  pmb: 'https://www.protectmybrand.com/',
-  pmbScan: 'https://www.protectmybrand.com/free-scan',
+// ---------------------------------------------------------------------------
+// 1. Homepage service-focus module
+// ---------------------------------------------------------------------------
+export type FocusRow = {
+  label: string;
+  pmb: { text: string; href?: string };
+  orm: string;
+  local: string;
+  /** Publish only validated service scope. False rows are hidden. */
+  ready: boolean;
+  gate?: string;
 };
 
-export const ROWS: Row[] = [
+export const SERVICE_FOCUS: FocusRow[] = [
   {
-    label: 'Free first step',
-    home: true,
-    pros: { text: 'Free 30-minute assessment', note: 'Consultation; a free audit is offered on its pricing page', source: SRC.pros, checked: LIVE },
-    x: { text: 'Free assessment', note: 'Plus a free 0–100 RepuScore tool', source: SRC.x, checked: LIVE },
-    rd: { text: 'Free instant Report Card', note: 'Plus a free consultation call', source: SRC.rdCard, checked: LIVE },
-    pmb: { text: 'Free audit, emailed as a private report', note: 'No sales call required', source: SRC.pmbScan, checked: LIVE },
+    label: 'Actual search findings',
+    pmb: { text: 'Free audit of your real results', href: '/free-scan' },
+    orm: 'Search reputation',
+    local: 'Search visibility',
+    ready: true, // existing scanner: actual articles, URLs, verification
   },
   {
-    label: 'How the free check treats results',
-    home: true,
-    pros: { text: 'Team reviews what shows up for your name', note: 'Then recommends a plan', source: SRC.prosPricing, checked: LIVE },
-    x: { text: 'Grades results, reviews and sentiment', note: 'One score from 0 to 100', source: SRC.x, checked: LIVE },
-    rd: { text: 'AI grades results by impact', note: 'Based on a name, not a person; you mark same-name results', source: SRC.rdCard, checked: LIVE },
-    pmb: { text: 'Verifies which results are really you', note: 'Same-name matches kept separate', source: SRC.pmbScan, checked: LIVE },
+    label: 'Negative article strategy',
+    pmb: { text: 'Repair', href: '/services/reputation-repair' },
+    orm: 'Core focus',
+    local: 'Varies',
+    ready: true,
   },
   {
-    label: 'Who it serves',
-    home: true,
-    pros: { text: 'Individuals and businesses', source: SRC.pros, checked: LIVE },
-    x: { text: 'Executives, companies, brands, public figures', source: SRC.x, checked: LIVE },
-    rd: { text: 'Personal, executive, and business', source: SRC.rd, checked: LIVE },
-    pmb: { text: 'Individuals and businesses', source: SRC.pmb, checked: LIVE },
+    label: 'Digital presence development',
+    pmb: { text: 'Build', href: '/services/build-visibility' },
+    orm: 'Varies',
+    local: 'Core focus',
+    ready: true, // Build service page is approved scope; expanded Build stays gated
   },
   {
-    label: 'Published starting price',
-    home: true,
-    pros: { text: '$3,000/mo', note: 'Foundation plan: 2 search terms', source: SRC.prosPricing, checked: LIVE },
-    x: { text: 'From $3,000/mo', note: 'Targeted Suppression; described as a sample investment', source: SRC.xPricing, checked: LIVE },
-    rd: { text: 'Not listed on its site', note: 'Free consultation', source: SRC.rdSolutions, checked: LIVE },
-    pmb: DECISIONS.showPrices
-      ? { text: '$2,250/mo', note: 'Repair Core; scope is not necessarily equivalent', source: SRC.pmb, checked: LIVE, pending: 'Cody: define deliverable quantities before comparing' }
-      : { text: 'Quoted after your audit', note: 'In writing, before you pay', source: SRC.pmb, checked: LIVE },
+    label: 'Ongoing reputation monitoring',
+    pmb: { text: 'Protect', href: '/services/reputation-monitoring' },
+    orm: 'Often offered',
+    local: 'Often reviews and listings',
+    ready: true, // managed Protect; software tiers are future
   },
   {
-    label: 'Contract terms',
-    pros: { text: 'Month to month', note: '30 days’ written notice to cancel', source: SRC.prosPricing, checked: LIVE },
-    x: { text: 'No long-term contracts', note: 'Typical engagement 6 to 12 months', source: SRC.xPricing, checked: LIVE },
-    rd: null,
-    pmb: { text: 'Month to month', note: DECISIONS.cancelAnytime ? 'Cancel anytime' : undefined, source: SRC.pmb, checked: LIVE },
+    label: 'Personal and business strategy',
+    pmb: { text: 'Both', href: '/individuals' },
+    orm: 'Varies by provider',
+    local: 'Typically business',
+    ready: true, // services for both; combined audits are NOT implied
   },
   {
-    label: 'AI-answer work',
-    pros: { text: 'AI reputation services listed', source: SRC.pros, checked: LIVE },
-    x: { text: 'AI search (GEO) and AI misinformation services', note: 'AI monitoring from $2,000/mo', source: SRC.xPricing, checked: LIVE },
-    rd: null,
-    pmb: { text: 'AI-answer monitoring in Protect', note: 'Not part of the free audit', source: `${SRC.pmb}services/reputation-monitoring`, checked: LIVE },
-  },
-  {
-    label: 'Ongoing monitoring',
-    pros: null,
-    x: { text: 'Ongoing protection from $2,000/mo', note: 'After a campaign', source: SRC.xPricing, checked: LIVE },
-    rd: { text: 'Ongoing privacy scans', note: 'People-search sites', source: SRC.rdSolutions, checked: LIVE },
-    pmb: { text: 'Protect plans', note: 'Quoted after your audit', source: `${SRC.pmb}services/reputation-monitoring`, checked: LIVE },
-  },
-  {
-    label: 'Report lists actual results with source links',
-    pros: null,
-    x: null,
-    rd: null,
-    pmb: { text: 'Yes', source: SRC.pmbScan, checked: LIVE, pending: 'Branden: confirm against a consented staging report' },
-  },
-  {
-    label: 'Positive and neutral findings, not only negative',
-    pros: null,
-    x: null,
-    rd: null,
-    pmb: { text: 'Yes', source: SRC.pmbScan, checked: LIVE, pending: 'Branden: confirm the report includes them' },
-  },
-  {
-    label: 'Business Profile eligibility checked before setup',
-    pros: null,
-    x: null,
-    rd: null,
-    pmb: { text: 'Yes, in Build', source: `${SRC.pmb}services/build-visibility`, checked: LIVE },
+    label: 'AI search intelligence',
+    pmb: { text: 'Planned' },
+    orm: 'Varies',
+    local: 'Varies',
+    ready: false,
+    gate: 'Backend B7 (AI capture) validated and released',
   },
 ];
 
-const MAX_AGE_DAYS = 45;
-const cellsOf = (row: Row) => [...COMPETITORS.map((c) => [c.name, row[c.key]] as const), ['Protect My Brand', row.pmb] as const];
+export const readyFocusRows = () => SERVICE_FOCUS.filter((row) => row.ready);
 
-function cellProblems(row: Row, today: Date, requireKnown: boolean): string[] {
-  const problems: string[] = [];
-  for (const [who, cell] of cellsOf(row)) {
-    if (!cell) {
-      if (requireKnown) problems.push(`${row.label} / ${who}: unknown`);
-      continue;
-    }
-    if (!cell.source || !cell.checked) problems.push(`${row.label} / ${who}: missing source or date`);
-    if (cell.recheck) problems.push(`${row.label} / ${who}: re-verify on the live page`);
-    if (cell.pending) problems.push(`${row.label} / ${who}: ${cell.pending}`);
-    if (cell.checked && (today.getTime() - new Date(cell.checked).getTime()) / 86_400_000 > MAX_AGE_DAYS) {
-      problems.push(`${row.label} / ${who}: checked ${cell.checked}, older than ${MAX_AGE_DAYS} days`);
-    }
-  }
-  return problems;
+// ---------------------------------------------------------------------------
+// 2. /compare provider table
+// ---------------------------------------------------------------------------
+export type Claim = {
+  feature: 'focus' | 'price' | 'intake';
+  text: string;
+  scope?: string;
+  source: string;
+  checked: string; // YYYY-MM-DD, live check
+  status: 'verified' | 'unverified';
+  approved: boolean; // approved for publication
+  note?: string; // internal only, never rendered
+};
+
+export type Provider = {
+  key: string;
+  name: string;
+  category: string;
+  claims: Claim[];
+};
+
+const LIVE = '2026-11-29';
+const v = (feature: Claim['feature'], text: string, source: string, scope?: string): Claim =>
+  ({ feature, text, scope, source, checked: LIVE, status: 'verified', approved: true });
+
+const PMB_SITE = 'https://www.protectmybrand.com';
+
+/** PMB's price claim follows approved, released plans only (src/data/pricing.ts). */
+function pmbPrice(): Claim {
+  const repair = publicPlans('repair').find((p) => !p.custom);
+  return repair
+    ? v('price', `${repair.monthly}/mo`, `${PMB_SITE}/pricing`, `${repair.name}; setup ${repair.setup}; scope is not necessarily equivalent`)
+    : v('price', 'Quoted after your audit', `${PMB_SITE}/free-scan`, 'In writing, before you pay');
 }
 
-/** Problems that block publishing the full /compare page. */
-export function compareBlockers(today = new Date()): string[] {
-  return ROWS.flatMap((row) => cellProblems(row, today, false));
+export const PROVIDERS: Provider[] = [
+  {
+    key: 'pmb',
+    name: 'ProtectMyBrand',
+    category: 'Reputation intelligence',
+    claims: [
+      v('focus', 'Personal and business reputation, presence, and monitoring', `${PMB_SITE}/`),
+      pmbPrice(),
+      v('intake', 'Free audit of actual search results', `${PMB_SITE}/free-scan`, 'Private report by email; no sales call required'),
+    ],
+  },
+  {
+    key: 'pros',
+    name: 'Reputation Pros',
+    category: 'Traditional ORM',
+    claims: [
+      v('focus', 'Repair, suppression, crisis, and AI reputation', 'https://reputationpros.com/', 'Individuals and businesses'),
+      v('price', '$3,000/mo', 'https://reputationpros.com/pricing/', 'Foundation plan, 2 search terms; month to month'),
+      v('intake', 'Free 30-minute assessment', 'https://reputationpros.com/', 'Consultation; a free audit is also offered'),
+    ],
+  },
+  {
+    key: 'x',
+    name: 'Reputation X',
+    category: 'Traditional ORM',
+    claims: [
+      v('focus', 'Search repair, executive and brand reputation, AI', 'https://www.reputationx.com/'),
+      v('price', 'From $3,000/mo', 'https://www.reputationx.com/pricing', 'Targeted Suppression; described as a sample investment'),
+      v('intake', 'Free assessment', 'https://www.reputationx.com/', 'Plus a free 0–100 RepuScore tool'),
+    ],
+  },
+  {
+    key: 'rd',
+    name: 'ReputationDefender',
+    category: 'Traditional ORM and privacy',
+    claims: [
+      v('focus', 'Personal reputation, executive, business, privacy', 'https://www.reputationdefender.com/'),
+      v('price', 'Not listed on its site', 'https://www.reputationdefender.com/solutions', 'Free consultation'),
+      v('intake', 'Free instant Report Card', 'https://www.reputationdefender.com/report-card', 'AI-graded; based on a name, not a person'),
+    ],
+  },
+  {
+    key: 'by',
+    name: 'BrandYourself',
+    category: 'Personal reputation and privacy',
+    claims: [
+      v('focus', 'Personal reputation, privacy, and business reviews', 'https://brandyourself.com/'),
+      { feature: 'price', text: 'Managed from $599/mo', source: 'https://brandyourself.com/reputation-management-services', checked: LIVE, status: 'unverified', approved: false, note: 'Draft figure not found on 4 live pages; only an unlabeled "$2,000 /yr" on the software page. Row stays unpublished until confirmed.' },
+      v('intake', 'Free 60-second risk scan', 'https://brandyourself.com/', 'Score and action plan; no credit card'),
+    ],
+  },
+  {
+    key: 'netrep',
+    name: 'NetReputation',
+    category: 'Traditional ORM',
+    claims: [
+      v('focus', 'Personal and business reputation, removal, AI visibility', 'https://www.netreputation.com/'),
+      v('price', 'Not listed on its site', 'https://www.netreputation.com/', 'Free consultation'),
+      v('intake', 'Free consultation', 'https://www.netreputation.com/', 'By phone or form'),
+    ],
+  },
+  {
+    key: 'brightlocal',
+    name: 'BrightLocal',
+    category: 'Local SEO software',
+    claims: [
+      v('focus', 'Local SEO, listings, and reviews', 'https://www.brightlocal.com/pricing/'),
+      v('price', '$31/mo billed annually', 'https://www.brightlocal.com/pricing/', 'Track plan, 1 location; $41/mo billed monthly'),
+      v('intake', 'Software free trial', 'https://www.brightlocal.com/pricing/', 'Managed services also offered'),
+    ],
+  },
+  {
+    key: 'repcom',
+    name: 'Reputation.com',
+    category: 'Enterprise reviews and listings software',
+    claims: [
+      v('focus', 'Reviews, listings, and reputation analytics for multi-location brands', 'https://reputation.com/'),
+      v('price', '$80/location/mo', 'https://reputation.com/pricing/', 'Rep Core plan'),
+      v('intake', 'Demo or talk to sales', 'https://reputation.com/pricing/'),
+    ],
+  },
+];
+
+export const FEATURES: { key: Claim['feature']; label: string }[] = [
+  { key: 'focus', label: 'Publicly described focus' },
+  { key: 'price', label: 'Published starting price' },
+  { key: 'intake', label: 'Audit or first step' },
+];
+
+const ageDays = (date: string, today: Date) => (today.getTime() - new Date(`${date}T12:00:00Z`).getTime()) / 86_400_000;
+
+/** Why a claim may not be published (empty = publishable). */
+export function claimProblems(claim: Claim | undefined, today = new Date()): string[] {
+  if (!claim) return ['missing'];
+  const p: string[] = [];
+  if (claim.status !== 'verified') p.push('unverified');
+  if (!claim.approved) p.push('not approved');
+  if (!claim.source || !claim.checked) p.push('no source or date');
+  if (claim.checked && ageDays(claim.checked, today) > REVIEW_DAYS) p.push(`older than ${REVIEW_DAYS} days`);
+  return p;
 }
 
-export const HOME_ROWS = ROWS.filter((row) => row.home);
-
-/** Problems that keep the homepage chart hidden (every cell must be known and fresh). */
-export function homeCompareBlockers(today = new Date()): string[] {
-  return HOME_ROWS.flatMap((row) => cellProblems(row, today, true));
+/** Problems for a provider row; any problem keeps the row unpublished. */
+export function providerProblems(provider: Provider, today = new Date()): string[] {
+  return FEATURES.flatMap(({ key }) =>
+    claimProblems(provider.claims.find((c) => c.feature === key), today).map((problem) => `${provider.name} / ${key}: ${problem}`),
+  );
 }
 
-/** Latest live-check date across competitor cells in the given rows. */
-export function lastChecked(rows: Row[] = ROWS): string {
-  const dates = rows.flatMap((row) => COMPETITORS.map((c) => row[c.key]?.checked).filter(Boolean) as string[]);
-  return dates.sort().at(-1) ?? '';
+export const publishedProviders = (today = new Date()) => PROVIDERS.filter((p) => providerProblems(p, today).length === 0);
+export const hiddenProviders = (today = new Date()) => PROVIDERS.filter((p) => providerProblems(p, today).length > 0);
+
+/** /compare may go live only with ProtectMyBrand plus at least two verified providers. */
+export function compareReady(today = new Date()): { ok: boolean; reason?: string } {
+  const live = publishedProviders(today);
+  if (!live.some((p) => p.key === 'pmb')) return { ok: false, reason: 'ProtectMyBrand row is not publishable' };
+  if (live.length < 3) return { ok: false, reason: 'fewer than two verified competitor rows' };
+  return { ok: true };
 }
+
+export const lastChecked = () => PROVIDERS.flatMap((p) => p.claims.map((c) => c.checked)).sort().at(-1) ?? '';
+
+export const prettyDate = (iso: string) =>
+  iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';

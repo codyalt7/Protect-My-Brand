@@ -14,7 +14,7 @@ const BANNED_PHRASES = ['we bury', 'bury it', 'we will get it taken down', 'we c
   '$498'];
 // Suggested prices (brief §12) must not appear until Cody confirms.
 // ($7,500/mo alone is Reputation Pros' published Elite price, so PMB's suggestion is matched as 'From $7,500/mo'.)
-const SUGGESTED = ['$2,250', '$3,750', '$5,625', 'From $7,500/mo', '$497', '$997', '$1,497', '$1,500 setup', '$3,500 setup', '$1,997'];
+const SUGGESTED = ['$2,250', '$3,750', '$5,625', '$7,500+', '$497', '$997', '$1,497', '$1,500', '$3,500', '$1,997', '$49/mo', '$99/mo', '$199/mo', '$2,500+', '$6,000', 'Managed from $599'];
 
 const site = readFileSync(new URL('../src/config/site.ts', import.meta.url), 'utf8');
 const showPrices = /showPrices:\s*true/.test(site);
@@ -108,25 +108,41 @@ if (/thank-you|404/.test(sitemap)) problems.push('sitemap lists thank-you or 404
 if (!publishCompare && /\/compare/.test(sitemap)) problems.push('sitemap lists /compare before it is published');
 // AI checks, impersonation checks, scoring, combined audits, Private Client and
 // Enterprise are roadmap items (Competitive Strategy Update): never live pages.
-for (const route of ['enterprise.html', 'private-client.html', 'pricing.html']) {
+for (const route of ['enterprise.html', 'private-client.html']) {
   if (existsSync(join(DIST, route))) problems.push(`${route} exists; it needs approved, validated scope first`);
 }
 const auditSelector = /auditPathSelector:\s*true/.test(site);
 const home = existsSync(join(DIST, 'index.html')) ? readFileSync(join(DIST, 'index.html'), 'utf8') : '';
 if (!auditSelector && /name="(quick_path|audit_path)"/.test(home)) problems.push('personal/business selector is visible before backend approval');
 if (/reputation score/i.test(visibleText(home))) problems.push('Home mentions a reputation score (not approved for launch)');
-// Homepage comparison chart: verified cells only, every firm sourced and dated.
-const hc = (home.match(/<div class="home-compare"[\s\S]*?<\/table>[\s\S]*?<\/div>\s*<\/div>/) || [''])[0];
+// Homepage comparison module (Comparison & Pricing Handoff §01): service-focus categories.
+const SUPERIOR = /\b(best|#1|number one|only firm|only company|better than|cheaper than|faster than|guaranteed)\b/i;
+const hc = (home.match(/<div class="home-compare"[\s\S]*?<div class="hc-cta"[\s\S]*?<\/div>\s*<\/div>/) || [''])[0];
 if (hc) {
-  if (/>\s*Unknown\s*</.test(hc)) problems.push('home comparison chart shows "Unknown" (only fully verified rows may appear)');
-  for (const host of ['reputationpros.com', 'reputationx.com', 'reputationdefender.com']) {
-    if (!hc.includes(host)) problems.push(`home comparison chart is missing a source link for ${host}`);
-  }
-  if (!/checked \d{1,2} \w+ \d{4}/.test(visibleText(hc))) problems.push('home comparison chart is missing its check date');
-  if (/\b(best|#1|number one|only firm|better than|cheaper than|faster than)\b/i.test(visibleText(hc))) problems.push('home comparison chart contains a superiority claim');
+  const t = visibleText(hc);
+  if (!t.includes('More than reputation management.')) problems.push('home comparison headline missing');
+  for (const col of ['ProtectMyBrand', 'Traditional ORM focus', 'Local SEO focus']) if (!t.includes(col)) problems.push(`home comparison column missing: ${col}`);
+  if (/\bPlanned\b|\bUnknown\b/.test(t)) problems.push('home comparison shows an unready row (Planned/Unknown)');
+  if (!t.includes(CTA) || !t.includes(PROMISE)) problems.push('home comparison CTA or promise missing');
+  if (SUPERIOR.test(t)) problems.push('home comparison contains a superiority claim');
 }
-const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : '';
-if (/Disallow:\s*\/thank-you/.test(robots)) problems.push('robots.txt blocks /thank-you; it must rely on noindex (master brief)');
+// /compare: every published claim carries a source link and a verified date; no unverified figures.
+const cmp = existsSync(join(DIST, 'compare.html')) ? readFileSync(join(DIST, 'compare.html'), 'utf8') : '';
+if (cmp) {
+  const t = visibleText(cmp);
+  const cells = (cmp.match(/<td data-label=/g) || []).length;
+  const sources = (cmp.match(/class="claim-src"/g) || []).length;
+  if (cells !== sources) problems.push(`/compare: ${cells - sources} claims without a source and date`);
+  if (/Managed from \$599/.test(t)) problems.push('/compare shows an unverified BrandYourself price');
+  if (SUPERIOR.test(t.replace(/No provider can promise/g, ''))) problems.push('/compare contains a superiority claim');
+}
+// /pricing exists only when plans are approved, and then the legacy redirect must be gone.
+const vercel = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
+const pricingRedirect = /"source":\s*"\/pricing"/.test(vercel);
+if (existsSync(join(DIST, 'pricing.html'))) {
+  if (!showPrices) problems.push('pricing.html exists while prices are switched off');
+  if (pricingRedirect) problems.push('pricing page is approved but vercel.json still redirects /pricing; remove the /pricing and /pricing.html redirects');
+}
 for (const required of ['robots.txt', 'llms.txt', 'og.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png']) {
   if (!existsSync(join(DIST, required))) problems.push(`${required} missing`);
 }

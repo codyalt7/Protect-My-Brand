@@ -299,25 +299,58 @@ await test('Contractors lander: presence audit copy, same endpoint and payload s
   assert(log.intake[0].body.specific_issue.startsWith('Presence scan:'), 'presence note missing');
 });
 
-await test('Homepage comparison chart: 3 firms + PMB, verified rows only, sourced, six sections kept', async (browser) => {
+await test('Homepage comparison module: service-focus categories, ready rows only, six sections, CTA opens the audit', async (browser) => {
   const { page } = await setup(browser, { intake: accepted });
+  await page.addInitScript('window.PMB_DEBUG_EVENTS = []');
   await page.goto(PROD + '/');
   const info = await page.evaluate(() => {
     const box = document.querySelector('.home-compare');
     return box && {
-      heads: [...box.querySelectorAll('thead th')].slice(1).map((th) => th.textContent.trim()),
-      rows: box.querySelectorAll('tbody tr').length,
-      unknown: /\bUnknown\b/.test(box.textContent),
-      sources: [...box.querySelectorAll('.hc-foot a[href^="https://"]')].map((a) => new URL(a.href).hostname),
+      title: box.querySelector('h2')?.textContent.trim(),
+      heads: [...box.querySelectorAll('thead th')].map((th) => th.textContent.trim()),
+      rows: [...box.querySelectorAll('tbody th')].map((th) => th.textContent.trim()),
+      text: box.textContent,
       sections: document.querySelectorAll('main > section').length,
+      afterHowItWorks: !!document.querySelector('#how-it-works')?.closest('section')?.nextElementSibling?.querySelector('.home-compare'),
     };
   });
-  assert(info, 'comparison chart missing');
-  assert(JSON.stringify(info.heads) === JSON.stringify(['Reputation Pros', 'Reputation X', 'ReputationDefender', 'ProtectMyBrand']), 'columns: ' + info.heads.join(', '));
-  assert(info.rows === 4, 'expected 4 verified rows, got ' + info.rows);
-  assert(!info.unknown, 'chart shows Unknown');
-  assert(info.sources.length === 3, 'missing source links');
-  assert(info.sections === 6, 'homepage must keep six sections, has ' + info.sections);
+  assert(info, 'comparison module missing');
+  assert(info.title === 'More than reputation management.', 'headline: ' + info.title);
+  assert(JSON.stringify(info.heads) === JSON.stringify(['Capability', 'ProtectMyBrand', 'Traditional ORM focus', 'Local SEO focus']), 'columns: ' + info.heads.join(', '));
+  assert(info.rows.length === 5 && !info.rows.includes('AI search intelligence'), 'unready AI row shown or rows wrong: ' + info.rows.join(' | '));
+  assert(!/\bPlanned\b/.test(info.text), 'Planned shown');
+  assert(info.sections === 6 && info.afterHowItWorks, 'module must sit in the section after How it works, six sections total');
+  await page.click('.hc-cta [data-scan-trigger]');
+  await page.waitForSelector('#scanDialog[open]');
+  const tracked = await page.evaluate(() => (window.PMB_DEBUG_EVENTS || []).map((e) => e[0]));
+  assert(tracked.includes('compare_cta_click') && tracked.includes('start_scan'), 'CTA tracking missing: ' + tracked.join(','));
+});
+
+await test('/compare: verified providers only, every claim sourced and dated, unverified BrandYourself hidden', async (browser) => {
+  const { page } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/compare');
+  const info = await page.evaluate(() => ({
+    title: document.title,
+    providers: [...document.querySelectorAll('.provider-table tbody th')].map((th) => th.childNodes[0].textContent.trim()),
+    cells: document.querySelectorAll('.provider-table td').length,
+    sources: document.querySelectorAll('.provider-table td .claim-src a[href]').length,
+    dated: [...document.querySelectorAll('.provider-table td .claim-src')].every((el) => /verified \d{1,2} \w+ \d{4}/.test(el.textContent)),
+    pmbPrice: [...document.querySelectorAll('.provider-table tr.us td')][1]?.textContent || '',
+    robots: document.querySelector('meta[name="robots"]')?.content || '',
+  }));
+  assert(info.title === 'Compare reputation intelligence services | ProtectMyBrand', 'title: ' + info.title);
+  assert(JSON.stringify(info.providers) === JSON.stringify(['ProtectMyBrand', 'Reputation Pros', 'Reputation X', 'ReputationDefender', 'NetReputation', 'BrightLocal', 'Reputation.com']), 'providers: ' + info.providers.join(', '));
+  assert(info.cells === info.sources && info.dated, 'a claim lacks a source or date');
+  assert(/Quoted after your audit/.test(info.pmbPrice), 'PMB shows a price before approval: ' + info.pmbPrice);
+  assert(!/noindex/.test(info.robots), '/compare should be indexable now that it is published');
+  await page.goto(PROD + '/');
+  assert(await page.locator('footer a[href="/compare"]').count() === 1, 'footer link to /compare missing');
+});
+
+await test('/pricing is not a page until plans are approved (legacy URL still redirects)', async (browser) => {
+  const { page } = await setup(browser, { intake: accepted });
+  const res = await page.goto(PROD + '/pricing');
+  assert(res.status() === 404, 'pricing page exists before approval (got ' + res.status() + ')');
 });
 
 await test('Old link /?access=scan opens the scan form', async (browser) => {

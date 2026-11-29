@@ -23,16 +23,69 @@ This file tracks two things:
 - ✅ **robots.txt** no longer blocks `/thank-you`. It relies on noindex, as the master brief asks.
 - ✅ **Advertising tools never receive audit findings.** Conversions carry only the submission ID and, with Enhanced Conversions, a hashed email.
 
-## Homepage comparison chart (29 Nov 2026)
+## Comparison & Pricing Handoff: release report (29 Nov 2026)
 
-- ✅ **The chart.** Reputation Pros, Reputation X, ReputationDefender vs ProtectMyBrand, in four rows:
-  1. Free first step
-  2. How the free check treats results
-  3. Who it serves
-  4. Published starting price
-- ✅ **Verified.** Every cell was checked live on 29 Nov 2026, with a source link and date. No "Unknown" cells, no superiority wording (`check:copy` enforces both).
-- ✅ **Lean homepage kept.** The chart sits inside homepage section 4, so Home still has six sections.
-- ⏳ **Re-check by 13 Jan 2027.** After 45 days the chart hides itself until the cells are re-verified. Rationale and the update process are in [`research/competitor-selection.md`](research/competitor-selection.md).
+Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
+
+### What changed
+
+| File | Change |
+|---|---|
+| `src/components/HomeCompare.astro` | The homepage module is now the service-focus comparison: "More than reputation management.", ProtectMyBrand vs Traditional ORM focus vs Local SEO focus, ready rows only, closing with the CTA, support line and promise |
+| `src/pages/index.astro` | The module sits in section 4, after How it works. The homepage still has six sections. |
+| `src/data/compare.ts` | Rewritten. `SERVICE_FOCUS` rows each have a ready flag. `PROVIDERS` stores every claim with provider, feature, status, source, checked date, scope and approval. Rows publish only when every claim is verified, approved and less than 90 days old. |
+| `src/pages/compare.astro` | Provider table titled "Compare reputation intelligence services", with a source link and verified date on every claim. It is published and linked from the homepage module and the footer. |
+| `src/data/pricing.ts` (new) | The full proposed ladder with §05 release gates. A plan shows only if it is approved, released, not a future software plan, and states setup, monthly price, billing cadence, minimum term, cancellation and scope. |
+| `src/pages/[pricing].astro` (new) | The recommended pricing page. It is generated only when at least one plan is public. |
+| `src/components/PriceSection.astro`, `src/config/site.ts`, `src/pages/lp/[slug].astro` | Prices now come from `pricing.ts`. The old suggested-price constants were removed. `publishCompare` is now on. |
+| `scripts/check-copy.mjs`, `tests/run.mjs` | New guardrails and tests (below) |
+| `src/styles/global.css` | Module, CTA and provider table styles, with mobile stacked cards |
+
+### Tests
+
+- `npm run check:copy` passes on 26 pages. It now fails on any of these:
+  - a homepage module that is missing the headline, a column, the CTA or the promise;
+  - "Planned" or "Unknown" in the homepage module;
+  - superiority words in the module or on `/compare`;
+  - any `/compare` claim without a source and date;
+  - the unverified BrandYourself figure;
+  - `/pricing` existing while prices are off, or the legacy `/pricing` redirect still present once it exists.
+- `npm test`: 21/21 pass. New tests cover:
+  - the module: categories, the hidden AI row, its position after How it works, six sections, and the CTA firing `compare_cta_click` plus `start_scan`;
+  - `/compare`: 7 verified providers, every claim sourced and dated, PMB "Quoted after your audit", the footer link;
+  - `/pricing` returning 404 before approval.
+- **Approval simulation.** Approving one plan, Repair Core, generated `/pricing` with only that plan, and `/compare` updated PMB's price. This also caught and fixed a bug: PMB's price is now tied to the approved plans. The files were restored afterwards.
+
+### Approved vs pending claims
+
+| Claim | Status |
+|---|---|
+| Home module rows: actual search findings, negative article strategy, digital presence, monitoring, personal and business | ✅ Published (approved services) |
+| Home module row: AI search intelligence ("Planned") | ⏸ Hidden until backend B7 is validated and released |
+| `/compare`: Reputation Pros, Reputation X, ReputationDefender, NetReputation, BrightLocal, Reputation.com, ProtectMyBrand | ✅ Verified live on 29 Nov 2026, published. BrightLocal is shown as "$31/mo billed annually (Track, 1 location; $41/mo billed monthly)". Reputation.com is shown as "$80/location/mo (Rep Core)". |
+| `/compare`: BrandYourself "Managed from $599/mo" | ❌ Not found on 4 live BrandYourself pages, so the row is unpublished until confirmed |
+| All proposed prices in §04 (Repair, Build, Protect, Private Client, Enterprise, Crisis) | ⏳ Awaiting Cody's approval plus each plan's billing cadence, minimum term and cancellation terms (all TBD) |
+| Protect Digital, Personal and Business software tiers | ⏸ Future: never shown until the software is built |
+
+### Open dependencies
+
+- **Cody:**
+  - approve the price ladder and the public starting-price strategy;
+  - for each approved plan, set the billing cadence, minimum term and cancellation terms;
+  - confirm what checkout actually does today (the live plan is $498 every 29 days);
+  - decide whether to confirm BrandYourself's managed price.
+- **Branden:** validate AI capture (B7) before the AI row can show; release gates for Build, Protect and Crisis capacity.
+- **Counsel:** review cancellation and refund wording before any price goes public.
+- **Every quarter (next review by 27 Feb 2027) and on any provider price change:** re-verify `/compare`. Rows older than 90 days unpublish themselves automatically.
+
+### Rollback plan
+
+- **Flags, no redeploy of code needed:**
+  - to hide `/compare` again, set `DECISIONS.publishCompare = false`; it becomes noindex and leaves the footer and sitemap;
+  - to remove the homepage module, set `DECISIONS.homeCompare = false`; section 4 falls back to the method and limits line;
+  - to pull prices, set `DECISIONS.showPrices = false`; every price disappears and `/pricing` stops being generated.
+- **Full revert:** `git revert <this commit>` restores the previous named-competitor homepage chart and `/compare` layout.
+- **Untouched by this change:** checkout, existing customers, and the scanner contract.
 
 ## Final Handoff §08–10 and Competitive Strategy Update: status
 

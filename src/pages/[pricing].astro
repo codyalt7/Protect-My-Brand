@@ -1,0 +1,85 @@
+---
+// /pricing (Comparison & Pricing Handoff §04 recommendation).
+// Generated ONLY when at least one plan is approved, complete, and released
+// (src/data/pricing.ts). Until then the route does not exist and the old
+// /pricing URL keeps redirecting (vercel.json). When you approve prices:
+//   1. set DECISIONS.showPrices = true and `approved: true` on each plan,
+//   2. fill cadence, minimum term, cancellation for those plans,
+//   3. delete the /pricing and /pricing.html redirects from vercel.json
+//      (npm run check:copy fails until you do).
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Limits from '../components/Limits.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { SITE } from '../config/site';
+import { publicPlans, type Plan } from '../data/pricing';
+import { breadcrumbSchema } from '../lib/schema';
+
+export function getStaticPaths() {
+  return publicPlans().length ? [{ params: { pricing: 'pricing' } }] : [];
+}
+
+const groups: { key: Plan['service']; title: string; href: string }[] = [
+  { key: 'repair', title: 'Repair', href: '/services/reputation-repair' },
+  { key: 'build', title: 'Build', href: '/services/build-visibility' },
+  { key: 'protect', title: 'Protect', href: '/services/reputation-monitoring' },
+  { key: 'crisis', title: 'Crisis', href: '/services/crisis-response' },
+  { key: 'private', title: 'Private Client', href: '/contact' },
+  { key: 'enterprise', title: 'Enterprise', href: '/contact' },
+];
+const plans = publicPlans();
+---
+<Base
+  title="Pricing | ProtectMyBrand"
+  description="Starting prices for Repair, Build and Protect, with setup, billing, minimum term and cancellation. Custom proposals for Crisis, Private Client and Enterprise."
+  path="/pricing"
+  pageType="pricing"
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }])]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Pricing</p>
+      <h1>Starting prices, in writing.</h1>
+      <p class="lede">Start with the free audit. Your report names the figure for your case before you pay. Results vary.</p>
+      <div class="actions"><a class="btn btn--primary" href="/free-scan" data-scan-trigger>{SITE.cta} <Icon name="arrow" class="arrow" /></a></div>
+    </div>
+  </section>
+
+  {groups.map((g) => {
+    const list = plans.filter((p) => p.service === g.key);
+    return list.length > 0 && (
+      <section class="section" aria-labelledby={`price-${g.key}`}>
+        <div class="container">
+          <div class="section-head"><h2 id={`price-${g.key}`}><a href={g.href}>{g.title}</a></h2></div>
+          <div class="table-wrap" role="region" aria-label={`${g.title} pricing`} tabindex="0">
+            <table class="compare-table">
+              <thead><tr><th scope="col">Plan</th><th scope="col">Setup</th><th scope="col">Monthly</th><th scope="col">Billing</th><th scope="col">Minimum term</th><th scope="col">Cancellation</th></tr></thead>
+              <tbody>
+                {list.map((p) => (
+                  <tr>
+                    <th scope="row">{p.name}<small>{p.scope}</small></th>
+                    <td>{p.custom ? 'Custom proposal' : p.setup}</td>
+                    <td>{p.custom ? 'Custom proposal' : p.monthly}</td>
+                    <td>{p.cadence}</td>
+                    <td>{p.minimumTerm}</td>
+                    <td>{p.cancellation}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section" aria-label="Limits">
+    <div class="container reading">
+      <Limits title="What a price does not buy">
+        <p>No plan guarantees a removal, a ranking, a knowledge panel, an AI answer, or a date. Search engines and publishers decide what stays and what moves.</p>
+      </Limits>
+    </div>
+  </section>
+
+  <CtaBand title="See the figure for your case." secondary="email" />
+</Base>

@@ -1,40 +1,41 @@
 ---
-// Homepage comparison chart: verified, sourced, dated. Only rows where every
-// firm has public information (no "Unknown" column next to ours).
-import { COMPETITORS, HOME_ROWS, lastChecked } from '../data/compare';
-import { DECISIONS } from '../config/site';
+// Homepage comparison module (Comparison & Pricing Handoff §01).
+// A service-focus comparison against CATEGORIES of providers, not named firms,
+// and not a claim that anyone lacks a capability. Unready rows are hidden.
+import Icon from './Icon.astro';
+import { SITE, DECISIONS } from '../config/site';
+import { readyFocusRows } from '../data/compare';
 
-const checked = lastChecked(HOME_ROWS);
-const pretty = checked ? new Date(checked + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-const cols = [...COMPETITORS.map((c) => ({ key: c.key, name: c.name })), { key: 'pmb' as const, name: 'ProtectMyBrand' }];
+const rows = readyFocusRows();
+const cols = [
+  { key: 'pmb', name: 'ProtectMyBrand' },
+  { key: 'orm', name: 'Traditional ORM focus' },
+  { key: 'local', name: 'Local SEO focus' },
+] as const;
 ---
 <div class="home-compare">
   <div class="section-head">
-    <h2 id="how-we-compare">How we compare.</h2>
-    <p>What each firm publicly offers, from its own website, checked {pretty}. Your quote and scope may differ.</p>
+    <h2 id="how-we-compare">More than reputation management.</h2>
+    <p>Understand what people find, what is missing and what to do next.</p>
   </div>
 
-  <div class="hc-table-wrap" role="region" aria-label="Comparison with other reputation firms" tabindex="0">
-    <table class="hc-table">
+  <div class="hc-table-wrap" role="region" aria-label="Service focus comparison" tabindex="0">
+    <table class="hc-table hc-table--3">
       <thead>
         <tr>
-          <th scope="col"><span class="sr-only">Compared item</span></th>
+          <th scope="col">Capability</th>
           {cols.map((c) => <th scope="col" class:list={[c.key === 'pmb' && 'hc-us']}>{c.name}</th>)}
         </tr>
       </thead>
       <tbody>
-        {HOME_ROWS.map((row) => (
+        {rows.map((row) => (
           <tr>
             <th scope="row">{row.label}</th>
-            {cols.map((c) => {
-              const cell = row[c.key];
-              return (
-                <td class:list={[c.key === 'pmb' && 'hc-us']} data-firm={c.name}>
-                  <span class="hc-text">{cell?.text}</span>
-                  {cell?.note && <small>{cell.note}</small>}
-                </td>
-              );
-            })}
+            <td class="hc-us" data-firm="ProtectMyBrand">
+              <span class="hc-text">{row.pmb.href ? <a href={row.pmb.href}>{row.pmb.text}</a> : row.pmb.text}</span>
+            </td>
+            <td data-firm="Traditional ORM focus"><span class="hc-text">{row.orm}</span></td>
+            <td data-firm="Local SEO focus"><span class="hc-text">{row.local}</span></td>
           </tr>
         ))}
       </tbody>
@@ -42,14 +43,15 @@ const cols = [...COMPETITORS.map((c) => ({ key: c.key, name: c.name })), { key: 
   </div>
 
   <div class="hc-foot">
-    <p>
-      Sources, checked {pretty}:
-      {COMPETITORS.map((c, i) => <>{i > 0 && ' · '}<a href={c.url} rel="nofollow noopener" target="_blank">{c.name}</a></>)}.
-      Reputation X describes its prices as sample investments. Scopes differ, so prices are not like for like.
-    </p>
-    <p>
-      <a href="/about#method">How we verify results</a>, and <a href="/about#limits">what we cannot promise</a>.
-      {DECISIONS.publishCompare && <> <a href="/compare">See the full comparison</a>.</>}
-    </p>
+    <p>Columns describe the typical focus of each kind of provider, not any specific firm. Individual providers vary. {DECISIONS.publishCompare && <a href="/compare">Compare named providers, with sources</a>}</p>
+    <p><a href="/about#method">How we verify results</a>, and <a href="/about#limits">what we cannot promise</a>.</p>
+  </div>
+
+  <div class="hc-cta">
+    <div>
+      <p class="hc-cta-title">{SITE.auditSupport}</p>
+      <p class="promise"><Icon name="checkCircle" /><span>{SITE.promise}</span></p>
+    </div>
+    <a class="btn btn--primary" href="/free-scan" data-scan-trigger data-track="compare_cta_click">{SITE.cta} <Icon name="arrow" class="arrow" /></a>
   </div>
 </div>

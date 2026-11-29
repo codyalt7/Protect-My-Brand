@@ -1,4 +1,4 @@
-# Competitor deep dive and homepage chart selection
+# Competitor deep dive and comparison log
 
 Checked live on **29 November 2026**. These were read-only fetches of each firm's own public pages: no forms were submitted and nobody was contacted. This supersedes the search-index-only figures in [`competitors.md`](competitors.md) wherever they differ.
 
@@ -24,7 +24,19 @@ Each candidate was scored on four questions:
 | NetReputation ([home](https://www.netreputation.com/)) | "Free Consultation", phone 800-200-3000 | Not stated | Business and individual | Not listed | Not stated | "AI Visibility Monitoring", "AIO Service"; also "Google Business Profile Optimization" |
 | Status Labs ([home](https://statuslabs.com/)) | "Get a free quote" | Not stated | Executives, companies (offices incl. Miami) | Not listed | Not stated | AI Search (GEO); proprietary AI monitoring |
 
-## Decision
+## Added for the Comparison & Pricing Handoff (live, 29 Nov 2026)
+
+| Provider | Focus | Published price | First step |
+|---|---|---|---|
+| **BrightLocal** ([pricing](https://www.brightlocal.com/pricing/)) | Local SEO, listings, reviews; local AI visibility tracker | Track plan, 1 location: **$41/mo billed monthly, or $369/yr billed annually ($31/mo)**. Manage plan: $54 or $40/mo. Grow plan: $65 or $49/mo. The handoff's "$31/mo" holds only with annual billing. | Free trial of the software; managed services also offered |
+| **Reputation.com** ([pricing](https://reputation.com/pricing/)) | Reviews, listings, and reputation analytics for multi-location brands | Rep Core **$80/location/mo**; Rep Core + Pulse $115; Rep Core + Surveys $150; custom plans for 125+ locations | Demo or "Talk to Sales" |
+| **BrandYourself** | — | The handoff's "Managed from $599/mo" was **not found** on the home, services, personal-branding, or software pages. The only figure is an unlabeled "$2,000 /yr" on the software page. **The row stays unpublished until confirmed.** | Free 60-second risk scan (verified) |
+
+## Homepage approach changed (Comparison & Pricing Handoff §01)
+
+The homepage no longer names competitors. It shows a **service-focus** comparison: ProtectMyBrand vs "Traditional ORM focus" vs "Local SEO focus", and hides rows that are not ready. Named providers now live only on `/compare`, with a source and date on every claim. The selection reasoning below still explains which named providers appear on `/compare`.
+
+## Decision (named providers)
 
 **Homepage chart: Reputation Pros, Reputation X, ReputationDefender, and ProtectMyBrand.**
 
@@ -51,6 +63,6 @@ Contract terms, AI, and monitoring stay on `/compare`, because ReputationDefende
 
 ## Keeping it honest
 
-- Re-check every homepage cell at least **every 45 days**. The chart hides itself automatically once any cell is older than that, and Home falls back to the method/limits line.
+- Re-check every `/compare` claim **quarterly** and whenever a provider changes its pricing. A provider row unpublishes itself once any claim is more than 90 days old.
 - To update a cell: edit `src/data/compare.ts`, set `checked` to the new date, and keep the source URL. `npm run build && npm run check:copy && npm test` must pass.
 - Never add "best", "#1", "faster", or "cheaper" language. `check:copy` fails on it.

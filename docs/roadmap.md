@@ -55,7 +55,9 @@ The site keeps the following unchanged:
 | The "Audit path:" line in the intake notes | ⏸ Built but **off** (`notePathInIntake`). The payload is identical to the live site's. | Final Handoff §06, §09 |
 | Presence-audit copy and notes prefill on Build, `/lp/local-business`, `/lp/get-on-google`, `/lp/contractors` | ✅ Same endpoint and payload | Build brief §4.6 |
 | `/lp/contractors`: roofing, HVAC, plumbing and contractors, the top outbound Build segment. One audience. | ✅ No outreach is sent | Strategy Update §07 |
-| **Homepage comparison chart:** Reputation Pros, Reputation X, ReputationDefender vs ProtectMyBrand. It covers 4 rows, every cell live-verified on 29 Nov 2026 and sourced. It sits inside homepage section 4, so Home keeps six sections. It hides itself if any cell becomes unknown or older than 45 days. | ✅ Live in build. Selection rationale: [`research/competitor-selection.md`](research/competitor-selection.md) | Cody, 29 Nov 2026 |
+| **Homepage comparison module:** "More than reputation management." ProtectMyBrand vs Traditional ORM focus vs Local SEO focus, by service focus. Not named firms, and not a claim that anyone lacks something. Unready rows (AI search intelligence) are hidden. It sits in section 4, after How it works. | ✅ Live in build | Comparison & Pricing Handoff §01 |
+| **`/compare` provider table:** 7 providers verified live on 29 Nov 2026, each claim with its source, date, scope and approval. Unverified rows stay unpublished (BrandYourself price). Reviewed quarterly. | ✅ Published; linked from the module and the footer | Comparison & Pricing Handoff §02–03 |
+| **`/pricing` page:** setup next to monthly, cadence, minimum term, cancellation and scope; custom proposals for Private Client, Enterprise and Crisis | ⏸ Built, and generated only for approved, complete, released plans | Comparison & Pricing Handoff §04 |
 | `/compare` rebuilt as a sourced benchmark of deliverables. "Unknown" means unconfirmed, not absent. There are no superiority claims, and prices appear only with their stated scope. | ✅ Built, **unpublished**. The build fails if it is switched on while any cell is unverified, pending, or older than 45 days. | Final Handoff §10 |
 | Pricing hidden everywhere: services quote after the audit, Crisis setup is hidden, and the $498 headline is gone | ✅ | Master brief §06; Strategy Update §05 |
 | `/enterprise`, `/private-client`, reputation score, AI or combined audits, software tiers | ❌ Not built. `check:copy` fails if they appear. | Strategy Update §02, §06 |
@@ -104,17 +106,47 @@ The order follows Strategy Update §09: first preserve and restyle the working r
 
 Proposals only. None are advertised. Each needs the flags shown.
 
-| Offer | Proposed price (internal) | Flags | Depends on |
-|---|---|---|---|
-| Repair Core / Plus / Intensive / Private | $2,250 / $3,750 / $5,625 / $7,500+ per month, $0 setup | `PRICING` `OPS` | Define deliverable quantities (content, placements) and cost before any public comparison. About 25% below headline benchmarks, but scope is not necessarily equivalent. Target 55–70% margin; Repair Core at 65% allows $787.50 a month in direct fulfillment cost. |
-| Build Starter / Pro / Authority | $1,500 + $497/mo; $3,500 + $997/mo; $7,500+ + $1,997/mo (year one: $7,464 / $15,464 / $31,464) | `PRICING` `OPS` | The Business Profile itself is free: charge for the work, not access. Online-only businesses generally do not qualify. |
-| Protect Managed / Plus / Executive | $497 / $997 / $1,497 per month; setup to be decided | `PRICING` `OPS` | Human-verified monitoring |
-| Protect Digital / Personal / Business (software) | $49 / $99 / $199 per month | `INFRA` `API` `PRICING` | B7, B9, cost validation. AI tool benchmarks start around $29–$300/mo (industry-reported, unverified). |
-| Crisis | Setup $10k+, complex $20k–$30k+; ongoing $6k–$15k+/mo (new internal range; it does **not** replace the unapproved $5,625–$7,500) | `PRICING` `OPS` `LEGAL` | Human contact first; no guaranteed response time unless staffed |
-| Private Client / Executive / Family Office | $2,500 / $5,000 / $10,000+ per month | `PRICING` `OPS` `LEGAL` | Individually scoped; no "unlimited" promises. `/private-client` only once its scope is confirmed. |
-| Enterprise Intelligence / Managed / Strategic | $5,000 / $10,000 / $20,000+ per month | `INFRA` `OPS` `LEGAL` `PRICING` | Readiness requirements, which are not current claims: multiple brands, authorized executive monitoring, languages, board reports, encryption, access controls, audit logs, NDAs, retention, a named account owner, API and webhooks, and security docs. `/enterprise` only once scope is confirmed. |
-| Private client dashboard | Not priced | `INFRA` | Future scope. This is **not** a restoration of the retired live dashboard. |
-| White-label reports and API for agencies, PR firms, and law firms | Per audit, subscription, or enterprise API | `INFRA` `API` `LEGAL` `PRICING` | Not marketed until reliability, permissions, security, and economics are validated |
+The ladder, with its release gates, is in [`src/data/pricing.ts`](../src/data/pricing.ts) (Comparison & Pricing Handoff §04–05). Prices are proposed and need approval.
+
+| Plan | Setup | Monthly | Release gate | Flags |
+|---|---|---|---|---|
+| Repair Core / Plus / Intensive | $0 (proposed) | $2,250 / $3,750 / $5,625 | Confirm labor, content costs, exclusions, realistic timelines | `PRICING` `OPS` |
+| Repair Private | Custom | $7,500+ | Same | `PRICING` `OPS` |
+| Build Starter / Pro / Authority | $1,500 / $3,500 / $7,500 | $497 / $997 / $1,997 (year one: $7,464 / $15,464 / $31,464) | Confirm eligibility, deliverable quantities, setup capacity | `PRICING` `OPS` |
+| Protect Managed / Plus / Executive | TBD | $497 / $997 / $1,497 | Confirm frequency, sources, SLA, escalation | `PRICING` `OPS` |
+| Protect Digital / Personal / Business (future software) | TBD | $49 / $99 / $199 | Software built and cost-validated | `INFRA` `API` `PRICING` |
+| Private Client / Executive / Family Office | Custom | $2,500+ / $5,000+ / $10,000+ | Confirm security, access, contracts, staffing | `PRICING` `OPS` `LEGAL` |
+| Enterprise Intelligence / Managed / Strategic | Custom | $5,000+ / $10,000+ / $20,000+ | Same, plus the enterprise readiness list below | `INFRA` `OPS` `LEGAL` `PRICING` |
+| Crisis | From $10,000 per project (complex $20,000–$30,000+) | $6,000–$15,000+ if needed | Confirm availability, escalation, legal review | `PRICING` `OPS` `LEGAL` |
+
+**Pricing page recommendation.** Show approved starting prices for Repair, Build and Protect, and custom proposals for Private Client, Enterprise and Crisis. Setup fees sit next to monthly fees, along with billing cadence, minimum term, cancellation and scope.
+
+**To publish:**
+1. Set `DECISIONS.showPrices`.
+2. Set `approved: true` on each plan and fill in its TBD fields.
+3. Remove the `/pricing` redirects from `vercel.json`.
+
+`check:copy` enforces each step.
+
+**Target gross margins:**
+
+| Service | Margin |
+|---|---|
+| Repair | 55–70% |
+| Build | 60–75% |
+| Managed Protect | 65–80% |
+| Software | 80–90% |
+
+At $2,250 a month and a 65% margin, the direct fulfillment budget is $787.50 a month. Validate costs before approving.
+
+**Other future offers:**
+
+| Offer | Flags | Depends on |
+|---|---|---|
+| Private client dashboard (not a restoration of the retired dashboard) | `INFRA` | B9, B14 |
+| White-label reports and API for agencies, PR firms, and law firms | `INFRA` `API` `LEGAL` `PRICING` | Reliability, permissions, security, economics validated |
+
+**Enterprise readiness (requirements, not current claims).** Multiple brands, authorized executive monitoring, languages, board reports, encryption, access controls, audit logs, NDAs, retention, a named account owner, API and webhooks, and security documents.
 
 **Pricing facts to settle first (Cody).**
 - **The current billing period.** The live $498 Repair is billed every 29 days, which works out to about $522 per calendar month. Confirm what checkout actually does.

@@ -1,33 +1,33 @@
 ---
-// Starting prices appear only after Cody confirms brief §12 (DECISIONS.showPrices).
-// Until then, the brief's fallback line is shown. Suggested figures never leak.
-import { DECISIONS, SUGGESTED_PRICES, PRICE_FALLBACK, CRISIS_SETUP } from '../config/site';
+// Prices appear only for plans that are approved, complete (setup, cadence,
+// minimum term, cancellation, scope) and released: see src/data/pricing.ts.
+// Until then the brief's fallback line is shown. Proposed figures never leak.
+import { DECISIONS } from '../config/site';
+import { publicPlans, PRICE_FALLBACK } from '../data/pricing';
 interface Props { service: 'repair' | 'protect' | 'build' | 'crisis'; fallback?: string }
 const { service, fallback } = Astro.props;
-const show = DECISIONS.showPrices;
-const rows = service === 'crisis' ? [] : SUGGESTED_PRICES[service];
+const plans = publicPlans(service);
 const cancel = DECISIONS.cancelAnytime ? ' Cancel anytime.' : '';
 ---
 <div class="price-box" id="pricing">
   <h3>What it costs</h3>
-  {service === 'crisis' ? (
-    <>
-      {DECISIONS.showCrisisSetup && <p>{CRISIS_SETUP}</p>}
-      {show && <p>If the situation stays active after setup, ongoing work runs {SUGGESTED_PRICES.crisisMonthly}. Otherwise you can step down to a Protect plan.</p>}
-      <p>We quote after your audit or first call, before you pay.</p>
-    </>
-  ) : show ? (
+  {plans.length ? (
     <>
       <table class="price-table">
         <caption class="sr-only">Starting prices</caption>
         <tbody>
-          {rows.map((row) => (
-            <tr><th scope="row">{row.name}<br /><span class="small muted">{row.setup}</span></th><td>{row.price}</td></tr>
+          {plans.map((plan) => (
+            <tr>
+              <th scope="row">{plan.name}<br /><span class="small muted">{plan.scope}</span></th>
+              <td>{plan.custom ? 'Custom proposal' : <>{plan.monthly}/mo<br /><span class="small muted">Setup {plan.setup}</span></>}</td>
+            </tr>
           ))}
         </tbody>
       </table>
-      <p class="mt-12">Your audit includes the figure for your case. Plans are month to month.{cancel} Results vary.</p>
+      <p class="mt-12 small muted">{plans[0].cadence}. Minimum term: {plans[0].minimumTerm}. {plans[0].cancellation}. Your audit includes the figure for your case. Results vary.</p>
     </>
+  ) : service === 'crisis' ? (
+    <p>We quote after your audit or first call, before you pay.</p>
   ) : (
     <p>{fallback ?? PRICE_FALLBACK}{cancel}</p>
   )}

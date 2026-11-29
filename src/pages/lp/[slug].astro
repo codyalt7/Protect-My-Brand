@@ -5,7 +5,8 @@ import SamplePreview from '../../components/SamplePreview.astro';
 import Faq from '../../components/Faq.astro';
 import Icon from '../../components/Icon.astro';
 import { LANDERS, type Lander } from '../../data/landers';
-import { SITE, DECISIONS, PRICE_FALLBACK, mailto } from '../../config/site';
+import { SITE, DECISIONS, mailto } from '../../config/site';
+import { PRICE_FALLBACK } from '../../data/pricing';
 import { faqSchema } from '../../lib/schema';
 
 export function getStaticPaths() {

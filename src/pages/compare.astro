@@ -4,66 +4,72 @@ import Icon from '../components/Icon.astro';
 import Limits from '../components/Limits.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { SITE, DECISIONS } from '../config/site';
-import { ROWS, COMPETITORS, compareBlockers, lastChecked as lastCheckedOf } from '../data/compare';
+import { FEATURES, publishedProviders, hiddenProviders, providerProblems, compareReady, lastChecked, prettyDate } from '../data/compare';
 import { breadcrumbSchema } from '../lib/schema';
 
-// Publish gate: the build fails if /compare is switched on while any cell is
-// unverified, pending, or stale (Final Handoff §10).
-const blockers = compareBlockers();
-if (DECISIONS.publishCompare && blockers.length) {
-  throw new Error(`/compare cannot be published yet:\n- ${blockers.join('\n- ')}`);
-}
-const lastChecked = lastCheckedOf(ROWS);
+// Comparison & Pricing Handoff §02–03. Only fully verified, approved, fresh
+// provider rows are published; unverified rows remain unpublished.
+const live = publishedProviders();
+const hidden = hiddenProviders();
+if (hidden.length) console.info(`[compare] unpublished rows:\n- ${hidden.flatMap((p) => providerProblems(p)).join('\n- ')}`);
+const ready = compareReady();
+if (DECISIONS.publishCompare && !ready.ok) throw new Error(`/compare cannot be published: ${ready.reason}`);
+const checked = prettyDate(lastChecked());
 ---
 <Base
-  title="Compare Approaches | Protect My Brand"
-  description="What Reputation Pros, Reputation X, ReputationDefender, and Protect My Brand publicly offer: first step, coverage, monitoring, prices, terms. Sourced and dated."
+  title="Compare reputation intelligence services | ProtectMyBrand"
+  description="Publicly described focus, starting prices, and first steps for reputation and local search providers, with a source and verification date for every claim."
   path="/compare"
   noindex={!DECISIONS.publishCompare}
   pageType="compare"
-  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Compare us', path: '/compare' }])]}
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Compare', path: '/compare' }])]}
 >
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">Compare us</p>
-      <h1>How our approach compares.</h1>
-      <p class="lede">What each firm publicly describes, side by side, with the source and date for every cell. Unknown means we could not confirm it from public pages, not that a firm lacks it.</p>
+      <p class="eyebrow">Compare</p>
+      <h1>Compare reputation intelligence services.</h1>
+      <p class="lede">What each provider publicly describes, side by side. Every claim links to its source and shows the date we last verified it. A claim we could not confirm is left out, which never means the provider lacks it.</p>
       <div class="actions">
         <a class="btn btn--primary" href="/free-scan" data-scan-trigger>{SITE.cta} <Icon name="arrow" class="arrow" /></a>
-        <span class="small muted">Start with a sourced report, then see the figure for your case.</span>
+        <span class="small muted">{SITE.auditSupport}</span>
       </div>
     </div>
   </section>
 
   <section class="section" aria-labelledby="table-title">
     <div class="container">
-      <h2 id="table-title" class="sr-only">Comparison of published deliverables</h2>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table, scrolls sideways on small screens">
-        <table class="compare-table">
-          <caption>Public descriptions, last checked {lastChecked}. Their quote and scope for your case may differ.</caption>
+      <h2 id="table-title" class="sr-only">Provider comparison</h2>
+      <div class="table-wrap" role="region" aria-label="Provider comparison" tabindex="0">
+        <table class="compare-table provider-table">
+          <caption>Public information from each provider’s own website, last verified {checked}. Scopes and billing differ, so prices are not like for like.</caption>
           <thead>
             <tr>
-              <th scope="col">What you get</th>
-              {COMPETITORS.map((c) => <th scope="col">{c.name}</th>)}
-              <th scope="col" class="us">Protect My Brand</th>
+              <th scope="col">Provider</th>
+              {FEATURES.map((f) => <th scope="col">{f.label}</th>)}
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((row) => (
-              <tr>
-                <th scope="row">{row.label}</th>
-                {COMPETITORS.map((c) => row[c.key]).map((cell) => (
-                  <td>{cell ? <>{cell.text}{cell.note && <small>{cell.note}</small>}</> : <span class="muted">Unknown</span>}</td>
-                ))}
-                <td class="us">{row.pmb ? <>{row.pmb.text}{row.pmb.note && <small>{row.pmb.note}</small>}</> : <span class="muted">Unknown</span>}</td>
+            {live.map((provider) => (
+              <tr class:list={[provider.key === 'pmb' && 'us']}>
+                <th scope="row">{provider.name}<small>{provider.category}</small></th>
+                {FEATURES.map((f) => {
+                  const claim = provider.claims.find((c) => c.feature === f.key)!;
+                  return (
+                    <td data-label={f.label}>
+                      {claim.text}
+                      {claim.scope && <small>{claim.scope}</small>}
+                      <small class="claim-src"><a href={claim.source} rel={provider.key === 'pmb' ? undefined : 'nofollow noopener'} target={provider.key === 'pmb' ? undefined : '_blank'}>Source</a>, verified {prettyDate(claim.checked)}</small>
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <div class="footnotes">
-        {COMPETITORS.map((c) => <p>{c.name}: <a href={c.url} rel="nofollow noopener" target="_blank">{c.url.replace(/^https?:\/\/(www\.)?/, '')}</a>, checked {lastChecked}.</p>)}
-        <p>Reputation X describes its prices as sample investments that may vary. Prices are listed only where the firm states a scope; scopes differ, so prices are not a like-for-like comparison. Unknown means not confirmed from public pages.</p>
+        <p>Reputation X describes its prices as sample investments that may vary. BrightLocal’s price assumes annual billing; monthly billing costs more. Reputation.com prices per location.</p>
+        <p>We review this page quarterly and whenever a provider changes its pricing. Spotted something out of date? Email <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('Compare page correction')}`}>{SITE.email}</a>.</p>
       </div>
     </div>
   </section>
@@ -72,10 +78,10 @@ const lastChecked = lastCheckedOf(ROWS);
     <div class="container split">
       <div><h2 id="how-we-work">How we work.</h2></div>
       <ul class="check-list">
-        <li><b>A free audit first.</b> <span>A private report, emailed. No sales call required. If nothing needs work, we say so.</span></li>
+        <li><b>A free audit first.</b> <span>A private report of actual search results, emailed. No sales call required. If nothing needs work, we say so.</span></li>
         <li><b>Verified findings.</b> <span>We check which results are actually about you before they reach the report.</span></li>
         <li><b>A route for each finding.</b> <span>Repair, Protect, Build, Crisis, or no action, with the evidence behind it.</span></li>
-        <li><b>Scope in writing before you pay.</b> <span>Any quote comes after the findings. Plans are month to month.</span></li>
+        <li><b>Scope in writing before you pay.</b> <span>Any quote comes after the findings.</span></li>
       </ul>
     </div>
   </section>
@@ -83,7 +89,7 @@ const lastChecked = lastCheckedOf(ROWS);
   <section class="section" aria-label="Limits">
     <div class="container reading">
       <Limits title="Results vary">
-        <p>Search engines and publishers decide what stays and what moves. No firm can promise a removal, a ranking, or a date.</p>
+        <p>Search engines and publishers decide what stays and what moves. No provider can promise a removal, a ranking, or a date.</p>
       </Limits>
     </div>
   </section>

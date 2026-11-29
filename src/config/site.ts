@@ -53,7 +53,7 @@ export const DECISIONS = {
    * /compare goes live (footer link, sitemap, indexable) only after competitor
    * prices and scope are re-verified (master brief §06). Until then it is noindex.
    */
-  publishCompare: false,
+  publishCompare: true, // competitor claims verified live 29 Nov 2026; unverified rows stay hidden
   /**
    * Homepage comparison chart (Cody, 29 Nov 2026). Lives inside homepage
    * section 4 so Home keeps six sections. Renders only when every cell in
@@ -82,34 +82,7 @@ export const mailto = (subject?: string) =>
 
 export const bookCallHref = () => DECISIONS.bookingUrl || mailto('Book a call');
 
-/**
- * Suggested prices from brief §12. NOT published unless DECISIONS.showPrices is true.
- * Figures are suggestions for Cody, not facts.
- */
-export const SUGGESTED_PRICES = {
-  repair: [
-    { name: 'Repair Core', price: '$2,250/mo', setup: 'No setup fee' },
-    { name: 'Repair Plus', price: '$3,750/mo', setup: 'No setup fee' },
-    { name: 'Repair Intensive', price: '$5,625/mo', setup: 'No setup fee' },
-    { name: 'Repair Private', price: 'From $7,500/mo', setup: 'Quoted in writing' },
-  ],
-  protect: [
-    { name: 'Protect Managed', price: '$497/mo', setup: 'One name or brand' },
-    { name: 'Protect Plus', price: '$997/mo', setup: 'More terms and reviews' },
-    { name: 'Protect Executive', price: '$1,497/mo', setup: 'Named monthly scorecard' },
-  ],
-  build: [
-    { name: 'Build Starter', price: '$497/mo', setup: '$1,500 setup' },
-    { name: 'Build Pro', price: '$997/mo', setup: '$3,500 setup' },
-    { name: 'Build Authority', price: '$1,997/mo', setup: 'From $7,500 setup' },
-  ],
-  crisisMonthly: '$5,625 to $7,500/mo if the situation stays active',
-} as const;
-
-/** Published fact (Appendix B): Crisis setup from $10,000, severe cases up to $30,000. */
-export const CRISIS_SETUP = 'Crisis setup starts from $10,000. Severe cases can run up to $30,000.';
-
-export const PRICE_FALLBACK = 'We quote after your audit. Your free audit includes the figure for your case. Plans are month to month.';
+/** Proposed prices and release gates live in src/data/pricing.ts (approval required). */
 
 /** Competitor figures, verified from each firm's own site (brief §12.1). */
 export const COMPARE_CHECKED = '28 November 2026';
