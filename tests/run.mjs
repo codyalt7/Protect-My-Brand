@@ -1,0 +1,300 @@
+// End-to-end tests for the free-scan flow and tracking rules (brief §13.8).
+//
+// The built site (dist/) is served to the browser AS IF it were
+// www.protectmybrand.com (or the staging / a preview host), and every external
+// call is intercepted: the Railway API, Turnstile, the Google tag, and the
+// ChatGPT pixel are all mocked. Nothing leaves this machine. No real scan is
+// ever submitted. Any unexpected outside request fails the run.
+//
+// Run: npm run build && npm test
+import { createRequire } from 'node:module';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { join, extname } from 'node:path';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch {
+  ({ chromium } = require('/opt/node-tools/node_modules/playwright'));
+}
+
+const DIST = new URL('../dist/', import.meta.url).pathname;
+const PROD = 'https://www.protectmybrand.com';
+const STAGING = 'https://pmb-v2-staging.vercel.app';
+const PREVIEW = 'https://pmb-preview-123.vercel.app';
+const PROD_API = 'https://fabulous-comfort-production-e923.up.railway.app';
+const STAGING_API = 'https://fabulous-comfort-staging.up.railway.app';
+const CONVERSION = 'AW-16453829164/OSawCO70iYIdEKyE5qU9';
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain', '.xml': 'application/xml' };
+
+const TURNSTILE_STUB = `window.turnstile = {
+  render: function (el, opts) { if (!window.__noCaptcha) setTimeout(function () { opts.callback('test-turnstile-token'); }, 20); return 'w1'; },
+  reset: function () {}
+};`;
+
+// Records gtag/oaiq calls in sessionStorage so they survive the redirect to /thank-you.
+const RECORDER = `(() => {
+  const save = (entry) => { try { const all = JSON.parse(sessionStorage.getItem('__events') || '[]'); all.push(entry); sessionStorage.setItem('__events', JSON.stringify(all)); } catch (_) {} };
+  const clean = (args) => Array.from(args).map((a) => (a && typeof a === 'object') ? Object.fromEntries(Object.entries(a).filter(([, v]) => typeof v !== 'function')) : a);
+  const dl = []; const push = dl.push.bind(dl);
+  dl.push = function (args) { save(['gtag', ...clean(args)]); return push(args); };
+  window.dataLayer = dl;
+  let real;
+  Object.defineProperty(window, 'oaiq', { configurable: true,
+    get() { return real; },
+    set(fn) { const wrapped = function () { save(['oaiq', ...clean(arguments)]); return fn.apply(this, arguments); }; wrapped.q = fn.q; real = wrapped; } });
+})();`;
+
+function serve(route, url) {
+  let path = decodeURIComponent(url.pathname);
+  let file = join(DIST, path.endsWith('/') ? path + 'index.html' : path);
+  if (!existsSync(file) || statSync(file).isDirectory()) file = join(DIST, path + '.html');
+  if (!existsSync(file)) return route.fulfill({ status: 404, contentType: 'text/html', body: readFileSync(join(DIST, '404.html')) });
+  return route.fulfill({ status: 200, contentType: TYPES[extname(file)] || 'application/octet-stream', body: readFileSync(file) });
+}
+
+async function setup(browser, { host = PROD, intake, consent = 'granted' } = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/New_York' });
+  const log = { intake: [], external: [], tagLoads: [], unexpected: [] };
+  await context.addInitScript(RECORDER);
+  if (consent) await context.addInitScript(`try { localStorage.setItem('pmbConsent', '${consent}'); } catch (_) {}`);
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    const origin = url.origin;
+    if ([PROD, STAGING, PREVIEW].includes(origin)) return serve(route, url);
+    if (origin === PROD_API || origin === STAGING_API) {
+      const body = route.request().postData();
+      log.intake.push({ origin, path: url.pathname, method: route.request().method(), body: body ? JSON.parse(body) : null });
+      const reply = await intake(log.intake.length, JSON.parse(body || '{}'));
+      if (reply === 'network') return route.abort('failed');
+      return route.fulfill({ status: reply.status || 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(reply.json || {}) });
+    }
+    if (origin === 'https://challenges.cloudflare.com') return route.fulfill({ status: 200, contentType: 'text/javascript', body: TURNSTILE_STUB });
+    if (origin === 'https://www.googletagmanager.com' || origin === 'https://bzrcdn.openai.com') {
+      log.tagLoads.push(url.href);
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body: '/* stub */' });
+    }
+    log.unexpected.push(url.href);
+    return route.abort('blockedbyclient');
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  return { context, page, log, errors, host };
+}
+
+const events = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('__events') || '[]'));
+const conversions = (list) => list.filter((e) => e[0] === 'gtag' && e[1] === 'event' && e[2] === 'conversion');
+const leads = (list) => list.filter((e) => e[0] === 'oaiq' && e[1] === 'measure' && e[2] === 'lead_created');
+
+async function fillAndSubmit(page, { name, email = 'test@example.com', skipConsent = false } = {}) {
+  if (name !== undefined) await page.fill('#scanSubject', name);
+  await page.fill('#scanEmail', email);
+  await page.click('[data-next]');
+  await page.waitForSelector('#scanCity', { state: 'visible' });
+  await page.fill('#scanCity', 'Miami');
+  await page.fill('#scanRegion', 'FL');
+  await page.selectOption('#scanAge', '35-44');
+  await page.fill('#scanSocial', '@testhandle');
+  await page.click('.match-help summary');
+  await page.fill('#scanOtherNames', 'Tester');
+  await page.fill('#scanWebsite', 'example.com');
+  if (!skipConsent) await page.check('input[name="search_consent"]');
+  await page.waitForTimeout(80); // stub Turnstile resolves after 20 ms
+  await page.click('#deliveryForm [type="submit"]');
+}
+
+const results = [];
+async function test(name, fn) {
+  const browser = await chromium.launch();
+  try { await fn(browser); results.push([name, true]); console.log(`  ok  ${name}`); }
+  catch (error) { results.push([name, false]); console.log(`FAIL  ${name}\n      ${error.message.split('\n').join('\n      ')}`); }
+  finally { await browser.close(); }
+}
+function assert(cond, message) { if (!cond) throw new Error(message); }
+
+const accepted = () => ({ json: { request_id: 'req_123', scan_session_token: 'tok_abc' } });
+
+console.log('Free-scan flow (all network mocked):');
+
+await test('Home hero → dialog → accepted scan: same payload, conversions fire once, thank-you personalized', async (browser) => {
+  const { page, log, errors } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/');
+  await page.fill('#heroScan', 'Alex Rivera');
+  await page.click('form[data-quick-scan] button[type="submit"]');
+  await page.waitForSelector('#scanDialog[open]');
+  assert(await page.inputValue('#scanSubject') === 'Alex Rivera', 'name was not pre-filled');
+  await fillAndSubmit(page, {});
+  await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
+  assert(log.intake.length === 1, `expected 1 intake call, got ${log.intake.length}`);
+  const body = log.intake[0].body;
+  const expectedKeys = ['display_name', 'business_name', 'intake_version', 'age', 'age_range', 'social_profile', 'specific_issue', 'primary_concern', 'concerns', 'handles', 'city', 'state', 'email', 'website_domain', 'submission_id', 'client_request_id', 'captcha_token', 'search_consent'];
+  assert(JSON.stringify(Object.keys(body)) === JSON.stringify(expectedKeys), 'payload keys changed: ' + Object.keys(body).join(','));
+  assert(log.intake[0].origin === PROD_API && log.intake[0].path === '/public/free-scan', 'wrong intake endpoint');
+  assert(body.display_name === 'Alex Rivera' && body.business_name === null && body.intake_version === 2 && body.age === null, 'fixed fields wrong');
+  assert(body.age_range === '35-44' && body.city === 'Miami' && body.state === 'FL' && body.email === 'test@example.com', 'form fields wrong');
+  assert(body.social_profile === '@testhandle' && body.primary_concern === '' && body.website_domain === '' && body.handles.length === 0, 'optional fields wrong');
+  assert(JSON.stringify(body.concerns) === JSON.stringify(['bad_reviews', 'arrest_court', 'old_news', 'explicit_content', 'negative_articles']), 'concerns list changed');
+  assert(body.specific_issue === 'Other names: Tester\nWebsite or business: example.com', 'notes not built like the live client: ' + JSON.stringify(body.specific_issue));
+  assert(body.captcha_token === 'test-turnstile-token' && body.search_consent === true, 'captcha/consent wrong');
+  assert(/^[0-9a-f-]{36}$/.test(body.submission_id) && /^[0-9a-f-]{36}$/.test(body.client_request_id), 'ids missing');
+  const ev = await events(page);
+  const conv = conversions(ev);
+  assert(conv.length === 1, `expected 1 Ads conversion, got ${conv.length}`);
+  assert(conv[0][3].send_to === CONVERSION && conv[0][3].transaction_id === body.submission_id, 'conversion payload wrong');
+  const lead = leads(ev);
+  assert(lead.length === 1 && lead[0][4].event_id === body.submission_id, 'ChatGPT lead event wrong');
+  assert(ev.some((e) => e[0] === 'gtag' && e[1] === 'set' && e[2] === 'user_data'), 'enhanced conversions user_data not set');
+  assert(await page.textContent('#thankYouHeadline') === 'Alex, your deep scan is running.', 'thank-you not personalized');
+  assert(/test@example\.com/.test(await page.textContent('#thankYouDelivery')), 'thank-you email missing');
+  assert(!(await page.content()).match(/\d+:\d\d<\/|countdown/i), 'thank-you shows a timer');
+  assert(log.unexpected.length === 0, 'unexpected requests: ' + log.unexpected.join(', '));
+  assert(errors.length === 0, 'page errors: ' + errors.join(' | '));
+});
+
+await test('Confirmation required: confirm step shows, NO conversions fire', async (browser) => {
+  const { page, log } = await setup(browser, { intake: () => ({ json: { confirmation_required: true } }) });
+  await page.goto(PROD + '/free-scan');
+  await fillAndSubmit(page, { name: 'Jordan Lee' });
+  await page.waitForSelector('[data-step="confirm-email"]:not([hidden])');
+  assert(/We sent a confirmation link to test@example\.com/.test(await page.textContent('#confirmEmailDetail')), 'confirm copy wrong');
+  await page.waitForTimeout(1200);
+  const ev = await events(page);
+  assert(conversions(ev).length === 0 && leads(ev).length === 0, 'conversion fired before the scan started');
+  assert(page.url() === PROD + '/free-scan', 'navigated away');
+  assert(log.intake.length === 1, 'intake not called once');
+});
+
+await test('verification_required without token is treated as confirmation (no conversions)', async (browser) => {
+  const { page } = await setup(browser, { intake: () => ({ json: { verification_required: true, duplicate: true } }) });
+  await page.goto(PROD + '/free-scan');
+  await fillAndSubmit(page, { name: 'Jordan Lee' });
+  await page.waitForSelector('[data-step="confirm-email"]:not([hidden])');
+  assert(/already sent/.test(await page.textContent('#confirmEmailDetail')), 'duplicate copy missing');
+  assert(conversions(await events(page)).length === 0, 'conversion fired');
+});
+
+await test('API error (rate-limit): error shown, no conversions', async (browser) => {
+  const { page } = await setup(browser, { intake: () => ({ status: 429, json: { error: 'rate-limit' } }) });
+  await page.goto(PROD + '/free-scan');
+  await fillAndSubmit(page, { name: 'Jordan Lee' });
+  await page.waitForSelector('[data-status-error]:not([hidden])');
+  assert(/Too many scans/.test(await page.textContent('[data-error-title]')), 'error copy wrong');
+  assert(conversions(await events(page)).length === 0, 'conversion fired on error');
+});
+
+await test('200 OK without token (scan-session): error, no conversions', async (browser) => {
+  const { page } = await setup(browser, { intake: () => ({ json: {} }) });
+  await page.goto(PROD + '/free-scan');
+  await fillAndSubmit(page, { name: 'Jordan Lee' });
+  await page.waitForSelector('[data-status-error]:not([hidden])');
+  assert(conversions(await events(page)).length === 0, 'conversion fired');
+});
+
+await test('Network failure → retry reuses client_request_id → accepted', async (browser) => {
+  const { page, log } = await setup(browser, { intake: (n) => (n <= 2 ? 'network' : accepted()) });
+  await page.goto(PROD + '/free-scan');
+  await fillAndSubmit(page, { name: 'Jordan Lee' });
+  await page.waitForSelector('[data-status-error]:not([hidden])');
+  assert(log.intake.length === 2, 'client should retry once automatically on network error');
+  await page.click('#retryScan');
+  await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
+  assert(log.intake[2].body.client_request_id === log.intake[0].body.client_request_id, 'client_request_id not reused');
+  assert(conversions(await events(page)).length === 1, 'expected exactly one conversion');
+});
+
+await test('Validation: missing consent and missing Turnstile both block submit', async (browser) => {
+  const { page, log } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/free-scan');
+  await fillAndSubmit(page, { name: 'Jordan Lee', skipConsent: true });
+  await page.waitForSelector('#formValidationMessage:not([hidden])');
+  assert(/authorize the search/.test(await page.textContent('#formValidationMessage')), 'consent error missing');
+  await page.evaluate(() => { window.__noCaptcha = true; });
+  const { page: page2, log: log2 } = await setup(browser, { intake: accepted });
+  await page2.addInitScript('window.__noCaptcha = true');
+  await page2.goto(PROD + '/free-scan');
+  await fillAndSubmit(page2, { name: 'Jordan Lee' });
+  await page2.waitForSelector('#captchaMessage:not([hidden])');
+  assert(log.intake.length === 0 && log2.intake.length === 0, 'intake was called despite blocking errors');
+});
+
+await test('Step 1 requires a valid email before step 2', async (browser) => {
+  const { page } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/free-scan');
+  await page.fill('#scanSubject', 'Jordan Lee');
+  await page.fill('#scanEmail', 'not-an-email');
+  await page.click('[data-next]');
+  await page.waitForSelector('#formValidationMessage:not([hidden])');
+  assert(await page.isHidden('#scanCity'), 'step 2 opened with a bad email');
+});
+
+await test('Presence variant (/lp/local-business): presence copy + notes pre-fill, same endpoint', async (browser) => {
+  const { page, log } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/lp/local-business');
+  await page.fill('#scan-local-business', 'Sunrise Bakery');
+  await page.click('form[data-quick-scan] button[type="submit"]');
+  await page.waitForSelector('#scanDialog[open]');
+  assert(await page.textContent('#scanTitle') === 'Start your free presence scan.', 'presence title missing');
+  await fillAndSubmit(page, {});
+  await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
+  assert(log.intake[0].path === '/public/free-scan', 'presence used a different endpoint');
+  assert(log.intake[0].body.specific_issue.startsWith('Presence scan: check for a missing or unclaimed Business Profile and a thin name search.'), 'presence note missing');
+});
+
+await test('/free-scan?variant=presence swaps the page headline', async (browser) => {
+  const { page } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/free-scan?variant=presence');
+  assert(await page.textContent('h1') === 'Start your free presence scan.', 'headline not swapped');
+});
+
+await test('Old link /?access=scan opens the scan form', async (browser) => {
+  const { page } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/?access=scan');
+  await page.waitForSelector('#scanDialog[open]');
+});
+
+await test('No-JS hero fallback (?name=) never leaves the name in the URL', async (browser) => {
+  const { page } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/free-scan?name=Alex%20Rivera');
+  await page.waitForFunction(() => !location.search.includes('name='));
+  assert(await page.inputValue('#scanSubject') === 'Alex Rivera', 'prefill lost');
+});
+
+await test('Staging host: staging API, tags never load, no conversions', async (browser) => {
+  const { page, log } = await setup(browser, { host: STAGING, intake: accepted });
+  await page.goto(STAGING + '/free-scan');
+  await fillAndSubmit(page, { name: 'Jordan Lee' });
+  await page.waitForURL(STAGING + '/thank-you', { timeout: 5000 });
+  assert(log.intake[0].origin === STAGING_API, 'staging posted to the wrong API: ' + log.intake[0].origin);
+  assert(log.tagLoads.length === 0, 'tags loaded on staging: ' + log.tagLoads.join(', '));
+  assert(conversions(await events(page)).length === 0 && leads(await events(page)).length === 0, 'conversion fired on staging');
+});
+
+await test('Preview host: no intake call, honest preview-only message', async (browser) => {
+  const { page, log } = await setup(browser, { host: PREVIEW, intake: accepted });
+  await page.goto(PREVIEW + '/free-scan');
+  await fillAndSubmit(page, { name: 'Jordan Lee' });
+  await page.waitForSelector('[data-status-error]:not([hidden])');
+  assert(/Preview only/.test(await page.textContent('[data-error-title]')), 'preview message missing');
+  assert(log.intake.length === 0 && log.tagLoads.length === 0, 'preview host made live calls');
+});
+
+await test('Production: Google tag + ChatGPT pixel load on every public page; consent decline blocks the pixel', async (browser) => {
+  const { page, log } = await setup(browser, { intake: accepted });
+  for (const path of ['/', '/services/build-visibility', '/compare', '/lp/creators']) {
+    log.tagLoads.length = 0;
+    await page.goto(PROD + path);
+    await page.waitForTimeout(150);
+    assert(log.tagLoads.some((u) => u.includes('gtag/js?id=AW-16453829164')), `Google tag missing on ${path}`);
+    assert(log.tagLoads.some((u) => u.includes('oaiq.min.js')), `ChatGPT pixel missing on ${path}`);
+  }
+  const declined = await setup(browser, { intake: accepted, consent: 'denied' });
+  await declined.page.goto(PROD + '/');
+  await declined.page.waitForTimeout(150);
+  assert(!declined.log.tagLoads.some((u) => u.includes('oaiq')), 'pixel loaded after Decline');
+  const ev = await events(declined.page);
+  assert(ev.some((e) => e[1] === 'consent' && e[2] === 'default' && e[3].ad_storage === 'denied'), 'consent default not denied after Decline');
+});
+
+const failed = results.filter(([, ok]) => !ok).length;
+console.log(`\n${results.length - failed}/${results.length} passed`);
+process.exit(failed ? 1 : 0);

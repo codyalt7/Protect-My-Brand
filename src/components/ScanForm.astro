@@ -92,7 +92,7 @@ const showHead = mode === 'dialog';
           <span class="hint" id="scanSocialHint">Add the platform if you know it, for example Instagram @yourname.</span>
         </div>
         <details class="match-help">
-          <summary>Help us find the right you <span class="optional">(optional)</span></summary>
+          <summary><span>Help us find the right you <span class="optional">(optional)</span></span></summary>
           <div class="inner">
             <div class="field">
               <label for="scanOtherNames">Other names or nicknames</label>
@@ -119,7 +119,7 @@ const showHead = mode === 'dialog';
           <button type="button" id="retryCaptcha" hidden>Retry security check</button>
         </div>
         <label class="consent-field">
-          <input name="search_consent" type="checkbox" required />
+          <input id="scanConsent" name="search_consent" type="checkbox" required />
           <span>I authorize Protect My Brand to search public web, news, legal, forum and social results for this scan and agree to the <a href="/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/legal/terms" target="_blank" rel="noopener">Terms</a>.</span>
         </label>
         <div class="scan-actions">
