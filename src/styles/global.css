@@ -645,6 +645,14 @@ sup { font-size: 12px; line-height: 0; }
 .price-group-head h2 a:hover { color: var(--blue); text-decoration: underline; }
 .price-group-when, .price-group-who { font-size: 15px; line-height: 1.55; color: var(--slate); }
 .price-group-when b, .price-group-who b { color: var(--ink); font-weight: 650; }
+.plan-card-main { display: flex; flex-direction: column; }
+.plan-card-detail { display: flex; flex-direction: column; flex: 1; }
+@media (min-width: 720px) {
+  .plan-grid--1 { grid-template-columns: minmax(0, 1fr); }
+  .plan-card--wide { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 0 40px; padding: 28px 32px; }
+  .plan-card--wide .plan-card-detail { padding-left: 40px; border-left: 1px solid var(--line); }
+  .plan-card--wide .plan-card-scope { margin-top: 0; flex: 0 0 auto; }
+}
 .plan-card-best { margin-top: 12px; padding: 8px 10px; border-radius: 10px; background: var(--blue-soft); font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 .plan-card-best b { color: var(--navy); font-weight: 650; }
 .plan-card-best + .plan-card-scope { margin-top: 10px; }

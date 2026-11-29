@@ -98,23 +98,27 @@ const faqs: QA[] = [
           </div>
           <div class:list={['plan-grid', `plan-grid--${Math.min(list.length, 5)}`]}>
             {list.map((p) => (
-              <article class:list={['plan-card', p.intro && 'plan-card--intro', p.custom && 'plan-card--custom']}>
-                <header>
-                  <h3>{p.name}</h3>
-                  {p.intro && <span class="plan-flag">Intro</span>}
-                </header>
-                <p class="plan-card-price"><span class="plan-amt">{p.price}</span> <span class:list={['plan-per', p.per !== '/mo' && 'plan-per--long']}>{perText(p.per)}</span></p>
-                <p class="plan-card-setup">{p.setup}</p>
-                {p.bestFor && <p class="plan-card-best"><b>Best for:</b> {p.bestFor}</p>}
-                <p class="plan-card-scope">{p.scope}</p>
-                <ul class="plan-card-terms" aria-label="Billing terms">
-                  <li>{p.cadence}</li>
-                  <li>{p.minimumTerm}</li>
-                  <li>{p.cancellation}</li>
-                </ul>
-                {!p.apply && p.checkoutUrl && /^https:\/\//.test(p.checkoutUrl) && (
-                  <a class="btn btn--quiet btn--sm plan-card-buy" href={p.checkoutUrl} rel="noopener" data-track="checkout_click">Start this plan</a>
-                )}
+              <article class:list={['plan-card', p.intro && 'plan-card--intro', p.custom && 'plan-card--custom', list.length === 1 && 'plan-card--wide']}>
+                <div class="plan-card-main">
+                  <header>
+                    <h3>{p.name}</h3>
+                    {p.intro && <span class="plan-flag">Intro</span>}
+                  </header>
+                  <p class="plan-card-price"><span class="plan-amt">{p.price}</span> <span class:list={['plan-per', p.per !== '/mo' && 'plan-per--long']}>{perText(p.per)}</span></p>
+                  <p class="plan-card-setup">{p.setup}</p>
+                  {p.bestFor && <p class="plan-card-best"><b>Best for:</b> {p.bestFor}</p>}
+                </div>
+                <div class="plan-card-detail">
+                  <p class="plan-card-scope">{p.scope}</p>
+                  <ul class="plan-card-terms" aria-label="Billing terms">
+                    <li>{p.cadence}</li>
+                    <li>{p.minimumTerm}</li>
+                    <li>{p.cancellation}</li>
+                  </ul>
+                  {!p.apply && p.checkoutUrl && /^https:\/\//.test(p.checkoutUrl) && (
+                    <a class="btn btn--quiet btn--sm plan-card-buy" href={p.checkoutUrl} rel="noopener" data-track="checkout_click">Start this plan</a>
+                  )}
+                </div>
               </article>
             ))}
           </div>
