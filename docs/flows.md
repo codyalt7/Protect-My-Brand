@@ -39,6 +39,21 @@ docs.whop.com is blocked by this environment's network, so these facts come from
   - Events we use: `payment.succeeded`, `payment.failed`, `membership.activated`, `membership.deactivated`, `membership.cancel_at_period_end_changed`, `refund.created`, `dispute.created`, `invoice.past_due`.
 - **No order bumps or one-click upsells in the API.** We handle upsells ourselves: the report's plan options (next tier, Protect add-on) and a post-purchase email with its own checkout link.
 
+## Whop plans (created 29 Nov 2026, sandbox)
+
+`npm run whop:sync` creates the Whop products and plans from the public plan list (`dist/plans.json`, built from `src/data/pricing.ts`), then writes `whop/plans.<env>.json` with each plan's ID and checkout link. It is safe to run again: it creates only what is missing.
+
+- It defaults to the sandbox. Live Whop needs `--production` and `WHOP_CONFIRM_PRODUCTION=yes`.
+- Sandbox account: "Protect My Brand" (`biz_s4gImbLfLreMC3`). It has three products (Repair, Build, Protect) and 11 plans:
+  - Repair Intro, $498 every 29 days;
+  - a hidden "Repair Intro + setup", $2,998 first, then $498 every 29 days;
+  - Repair Core, Plus and Intensive;
+  - Build Starter, Pro and Authority, with the setup fee in the first charge;
+  - Protect Managed, Plus and Executive.
+- Repair Private, Owner + Business and Crisis are priced per case, so they get per-case checkout links instead.
+- "Monthly" is a 30-day billing period in Whop.
+- Node's built-in `fetch` ignores the proxy, so run these scripts with `NODE_USE_ENV_PROXY=1`; the npm script sets it.
+
 ## Flows (Inngest)
 
 1. **Purchase.** Trigger: `payment.succeeded` or `membership.activated`.
