@@ -25,6 +25,7 @@ scanner ──> report.json ──> render.mjs ──> report.pdf + email-report
 | `config.json` | Company name, sender, links, the **mailing address** (required before sending), the booking link for calls with Branden (`booking_url`, `advisor_name`), the apply link, checkout hosts, timezone. |
 | `samples/` | Fictional sample data: a person with a court case and a forum allegation, a local business with a thin presence, and a confirmation request. |
 | `test.mjs` | Checks the samples and confirms that bad data is refused. |
+| [`SCANNER-FIELDS.md`](SCANNER-FIELDS.md) | For Branden: the fields the scanner needs to send, compared with the current report. |
 
 ## Run it
 
