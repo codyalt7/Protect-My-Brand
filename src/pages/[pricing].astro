@@ -69,6 +69,9 @@ const faqs: QA[] = [
                   <li>{p.minimumTerm}</li>
                   <li>{p.cancellation}</li>
                 </ul>
+                {p.checkoutUrl && /^https:\/\//.test(p.checkoutUrl) && (
+                  <a class="btn btn--quiet btn--sm plan-card-buy" href={p.checkoutUrl} rel="noopener" data-track="checkout_click">Start this plan</a>
+                )}
               </article>
             ))}
           </div>

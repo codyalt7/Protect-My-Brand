@@ -10,9 +10,10 @@
  *
  * A plan is shown only when DECISIONS.showPrices is on, the plan is approved,
  * it is not future software, and setup, price, cadence, minimum term,
- * cancellation and scope are all stated. Checkout is NOT changed by this file:
- * Branden configures checkout for the new plans; existing $498 customers keep
- * their billing.
+ * cancellation and scope are all stated. Checkout runs on Commas and is NOT
+ * changed by this file: each plan must exist in Commas with the same price and
+ * billing interval before its `checkoutUrl` is added. Existing $498 customers
+ * keep their billing.
  */
 import { DECISIONS } from '../config/site';
 
@@ -35,6 +36,12 @@ export type Plan = {
   custom?: boolean;
   /** The entry plan; highlighted. */
   intro?: boolean;
+  /**
+   * Optional Commas checkout link for this plan (checkout runs on Commas,
+   * not on this site). When set, the plan card on /pricing shows a
+   * "Start this plan" button. Leave empty to keep the free audit as the only CTA.
+   */
+  checkoutUrl?: string;
 };
 
 const TBD = 'TBD';

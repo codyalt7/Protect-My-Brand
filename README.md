@@ -63,6 +63,18 @@ All in `src/config/site.ts` (`DECISIONS`) or `public/js/config.js`:
 - `sendAttribution`: send stored UTMs and gclid with the intake. Off until Branden confirms the API accepts the field.
 - `thankYouStatusPolling`: show real scan status on `/thank-you`. Off until Branden confirms.
 
+## Hosting and checkout
+
+- **Hosting: Vercel**, the same as the current live site.
+  - Connect this repo to the existing project. `vercel.json` holds the build settings, redirects, headers, and CSP.
+  - Use Node 22 or newer.
+  - Roll back with Vercel Instant Rollback.
+  - Full steps are in [`docs/launch-checklist.md`](docs/launch-checklist.md#deploy-steps-vercel).
+- **Checkout: Commas.** The site shows approved prices but never takes payment.
+  - Each plan can carry an optional `checkoutUrl` (a Commas link) in `src/data/pricing.ts`.
+  - When set, `/pricing` shows "Start this plan" for that plan.
+  - Plans must exist in Commas with the same price and billing interval first.
+
 ## Free-scan contract (do not break)
 
 Ported from the live `config.js?v=36` and `app.js?v=live-42` (brief §13).

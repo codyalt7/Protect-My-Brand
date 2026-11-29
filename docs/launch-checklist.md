@@ -173,13 +173,44 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 - The "Under 18" option in the scan form (kept from the live form, flagged in code).
 - The consent approach: opt-out in the US (banner + Global Privacy Control honored), opt-in for Europe/UK time zones.
 
-## Deploy steps
+## Deploy steps (Vercel)
 
-1. Point a Vercel project at this repo (framework: Astro; build `npm run build`; output `dist`). `vercel.json` carries redirects, headers, and the CSP.
-2. Deploy to staging first (`pmb-v2-staging.vercel.app` or a new host after Branden adds it to Turnstile). Staging posts to the **staging** Railway API and never loads ad tags.
-3. Run `npm run build && npm run check:copy && npm test` (all must pass).
-4. Swap the production domain. Keep the apex → www redirect (308) and HSTS as today; they are Vercel domain settings.
-5. After launch: submit `https://www.protectmybrand.com/sitemap.xml` in Search Console, check the Google Ads conversion in Tag Assistant on one permitted production scan, and watch coverage and 404s for 30 days.
+The live site is hosted on Vercel today. This repo is ready for it: `vercel.json` carries the build settings, redirects, security headers, and CSP. No environment variables are needed, because the hostname-based config in `public/js/config.js` picks the right API.
+
+1. **Staging first.** In Vercel, connect this GitHub repo (`codyalt7/protect-my-brand`) to the staging project behind `pmb-v2-staging.vercel.app`, or create one.
+   - *Framework:* Astro.
+   - *Build:* `npm run build`.
+   - *Output:* `dist`.
+   - *Node.js:* 22.x or newer (Astro 7 needs Node 22).
+   - Staging posts to the **staging** Railway API, never loads ad tags, and sends `X-Robots-Tag: noindex`.
+   - Any other preview URL runs in preview-only mode (no scans) unless Branden adds it to Turnstile and `config.js`.
+2. **Test on staging.** Run one real staging scan to a test inbox, including the email-confirmation path and a failure and retry (brief §13.8). Also run `npm run build && npm run check:copy && npm test`; all must pass.
+3. **Production.** Point the **existing production Vercel project** (the one serving `www.protectmybrand.com`) at this repo and production branch. Keep the domains exactly as they are:
+   - apex → www 308;
+   - HSTS;
+   - `pmb@protectmybrand.com` mail DNS untouched.
+
+   The new `vercel.json` replaces the old project's redirects and headers. Every old URL (`.html` pages, `/?access=scan`, `/dashboard.html`) is redirected.
+4. **Rollback.** If anything is wrong after the switch, use Vercel's **Instant Rollback** to promote the previous production deployment (the old site). It takes seconds and needs no code change.
+5. **After launch:**
+   - submit `https://www.protectmybrand.com/sitemap.xml` in Search Console;
+   - check the Google Ads conversion in Tag Assistant on one production scan, with permission;
+   - watch coverage and 404s for 30 days.
+
+## Checkout (Commas)
+
+Checkout runs on **Commas** (formerly FanBasis), not on this site. The site never collects payment details. It shows prices; the free audit leads to a quote, and the purchase happens on Commas.
+
+- [ ] Create each approved plan in Commas with the **same price and billing interval** the site shows:
+  - Repair Intro: $498 every 29 days, setup by severity (this is the existing product; keep it);
+  - all other ladder plans: billed monthly.
+- [ ] Add setup-fee products where the site lists them:
+  - Build: $1,500, $3,500, $7,500;
+  - Repair Intro: from $2,500 for negatives on page one.
+- [ ] Confirm Commas cancellation settings match "cancel anytime, no minimum term", and that Smart Retries and dunning emails are acceptable to counsel.
+- [ ] *Optional:* paste each plan's Commas checkout link into `checkoutUrl` in `src/data/pricing.ts`. The `/pricing` card then shows a "Start this plan" button, which fires a `checkout_click` event. With no links, the free audit stays the only call to action, as the brief intends.
+- [ ] If Commas checkout is ever **embedded** (script or iframe) rather than linked, add its domains to the CSP in `vercel.json` in the same deploy. Plain links need no CSP change.
+- [ ] Existing $498 subscribers keep their current Commas billing. Nothing on the site migrates them.
 
 ## Acceptance checklist (brief §11)
 
