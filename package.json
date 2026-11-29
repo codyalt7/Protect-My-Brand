@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "check:copy": "node scripts/check-copy.mjs",
     "test": "node tests/run.mjs",
-    "report:samples": "node report-kit/render.mjs report report-kit/samples/personal-repair.json --pdf && node report-kit/render.mjs report report-kit/samples/business-build.json --pdf && node report-kit/render.mjs confirm report-kit/samples/confirm.json --out report-kit/out/confirm",
+    "report:samples": "node report-kit/render.mjs report report-kit/samples/personal-repair.json --pdf --booking-url https://booking.example.com/branden && node report-kit/render.mjs report report-kit/samples/business-build.json --pdf --booking-url https://booking.example.com/branden && node report-kit/render.mjs confirm report-kit/samples/confirm.json --out report-kit/out/confirm",
     "test:report": "node report-kit/test.mjs"
   },
   "engines": {

@@ -12,5 +12,8 @@
   "timezone": "America/New_York",
   "checkout_hosts": [],
   "checkout_ref_param": "",
-  "scoring_enabled": true
+  "scoring_enabled": true,
+  "advisor_name": "Branden Condy",
+  "advisor_title": "Founder",
+  "auto_recommend": true
 }

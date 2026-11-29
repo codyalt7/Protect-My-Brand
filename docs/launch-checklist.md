@@ -159,6 +159,7 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 
 | Item | Why |
 |---|---|
+| **Booking link for calls with Branden** (Calendly or similar): set it in `report-kit/config.json` → `booking_url` and in `src/config/site.ts` → `DECISIONS.bookingUrl`, so every report, email and site "Book a call" button uses it. | Reports and emails show "Book a call with Branden" in the plan options and the closing block. |
 | **Report kit** (`report-kit/`): map the scanner's output to `schema/audit-report.schema.json`, render with `render.mjs --strict`, attach the PDF to the report email, and send the confirmation email from the same templates. Set the real mailing address in `report-kit/config.json`. | The new report and emails follow the evidence-first spec and the new brand. The current report shows an unapproved 0–100 score and urgency copy. |
 | **Turnstile hostnames.** If this deploys as a new Vercel project, add its staging hostname in Cloudflare and in `public/js/config.js` (`stagingHost` list). | The widget only works on allow-listed hosts. `pmb-v2-staging.vercel.app` and both production hosts already work. |
 | **Confirm the intake still answers the same way** (`scan_session_token` + `request_id` on accept; `confirmation_required` or `verification_required` when email confirmation is needed). | Conversions now fire only on an accepted scan (see README). If the email-confirmation link starts the scan, the conversion for that path must fire server-side or from the page the link opens. Tell us where that link lands. |

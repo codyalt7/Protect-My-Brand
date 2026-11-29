@@ -424,10 +424,9 @@
     ]
   },
   "engagement": {
-    "plan_name": "Repair Core",
-    "note": "Covers the complaint post, the review pages and the news roundup above.",
-    "checkout_url": "https://checkout.example.com/pmb/repair-core",
-    "upgrade_checkout_url": "https://checkout.example.com/pmb/repair-plus",
-    "protect_checkout_url": "https://checkout.example.com/pmb/protect-managed"
+    "checkout_url": "https://checkout.example.com/pmb/recommended",
+    "upgrade_checkout_url": "https://checkout.example.com/pmb/upgrade",
+    "protect_checkout_url": "https://checkout.example.com/pmb/protect-managed",
+    "note": "Covers the complaint post, the review pages and the news roundup above."
   }
 }

@@ -1,0 +1,65 @@
+# How the report picks a plan: rules v1.0
+
+Every audit report recommends one plan, chosen the same way every time from the report's own evidence. The rules live in [`recommend.mjs`](recommend.mjs). The report prints the reason in plain words ("Why we recommend Repair Core: 3 different negative pages are on page one…") and notes that it was chosen by the rules.
+
+- **Override:** a strategist can set `engagement.plan_name` together with an `override_reason`. The reader then sees the strategist's reason instead. If the plan differs from what the rules pick and no reason is given, the kit warns, and `--strict` refuses to render.
+- **Upsell:** after the recommended plan, every report also offers the next tier up and Protect as protection moving forward, where the plan allows (see `upgradeTo` and `offersProtect` in `src/data/pricing.ts`).
+
+## What the rules read
+
+| Signal | Meaning |
+|---|---|
+| Negative pages on page one | Distinct URLs, confirmed as the subject's and classified negative, at position 10 or better (or in an AI answer), across all searches |
+| Serious findings | Findings rated high |
+| Top-three negatives | Negative results in the top three for the main search |
+| Visibility | Visibility score v1.0 ([`SCORING.md`](SCORING.md)) |
+| Presence gaps | Presence items missing, incomplete, outdated or inconsistent; no Business Profile (business audits) |
+| Analyst flags | `plan.private_candidate` (high-profile or multi-name), `plan.owner_business_candidate` (owner's name and business both affected); any finding routed to `crisis` |
+
+## The rules, in order (the first match wins)
+
+| Rule | When | Plan |
+|---|---|---|
+| R1 | Fewer than 3 results confirmed, and at least as many unresolved | **No plan yet.** Confirm identity on a call with Branden first |
+| R2 | A finding is routed to Crisis (urgent and still spreading) | **Crisis** |
+| R3 | Flagged high-profile or multi-name, with negatives | **Repair Private** (by application) |
+| R4 | Flagged owner and business, with negatives | **Owner + Business** |
+| R5 | 6+ negative pages on page one, or 3+ serious findings | **Repair Intensive** |
+| R6 | 4+ negative pages on page one, or 2+ serious findings | **Repair Plus** |
+| R7 | 2+ negative pages on page one, or any serious finding, or a negative in the top three | **Repair Core** |
+| R8a | Negatives exist, but none on page one | **Repair Intro**, no setup fee |
+| R8b | One negative page on page one, below the top three, not serious | **Repair Intro**, with the page-one setup (from $2,500) |
+| R9 | Nothing negative, and Visibility under 40, or under 70 with presence gaps | **Build Starter** |
+| R10 | Nothing negative, and a strong presence | **Protect Managed**, labelled optional. The report says no work is needed |
+
+**Why these thresholds**
+- Page-one negatives drive what people see, so they size the Repair tier.
+- A serious finding (court record, regulator, fraud allegation) or a negative in the top three moves a case up at least to Core, whatever the count.
+- R8b uses the Repair Intro plan exactly as it is sold today: $498 every 29 days, with setup by severity.
+- R9 and R10 follow the Final Handoff routing:
+  - clean but thin → Build;
+  - clean and strong → no work, or optional Protect.
+
+## Upsell on every recommendation
+
+| Recommended | Upgrade shown | Protect add-on shown |
+|---|---|---|
+| Repair Intro | Repair Core | Yes |
+| Repair Core | Repair Plus | Yes |
+| Repair Plus | Repair Intensive | Yes |
+| Repair Intensive | Repair Private (apply) | Yes |
+| Build Starter / Pro | Build Pro / Authority | Yes |
+| Build Authority | — | Yes |
+| Protect Managed / Plus | Protect Plus / Executive | No (already Protect) |
+| Owner + Business | Repair Private (apply) | No (Protect included) |
+| Crisis | — | Yes |
+
+## The samples
+
+- **Harbor Point Roofing → R7, Repair Core.** 3 negative pages on page one, 1 serious, and 2 in the top three for the business name. Offers: Repair Plus (+$1,250/mo) and Protect Managed (together $2,997/mo).
+- **Jordan Avery → R4, Owner + Business.** The founder's name and the studio both carry negatives on page one. Offers: Repair Private by application.
+
+## Changing the rules
+
+- Edit `recommend.mjs` and this document together, and bump `RULES_VERSION`.
+- `npm run test:report` asserts the result for each rule.

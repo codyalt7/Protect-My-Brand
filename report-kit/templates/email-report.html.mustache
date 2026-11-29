@@ -133,9 +133,11 @@ a { color: #0868e8; }
         <p class="plan-price">{{price_label}}</p>
         <p class="small" style="margin:2px 0 0;color:#1b2a3d;font-weight:600">{{setup}}</p>
         {{#quote}}<p class="p" style="margin-top:8px">For your case: <b>{{quote}}</b></p>{{/quote}}
-        <p class="p muted" style="margin-top:8px">{{why}}</p>
+        {{#reason}}<p class="p" style="margin-top:8px"><b>Why we chose this:</b> {{reason}}</p>{{/reason}}
+        <p class="p muted" style="margin-top:8px"><b>Includes:</b> {{why}}</p>
         <table role="presentation" style="margin-top:16px"><tr><td class="btn-cell" bgcolor="#0868e8"><a class="btn" href="{{cta_url}}">{{cta_label}}</a></td></tr></table>
         <p class="small" style="margin-top:10px">{{cta_note}}</p>
+        <p class="small" style="margin-top:4px;font-style:italic">{{chosen_by}}</p>
       </td></tr>
     </table>
   </td></tr>
@@ -164,8 +166,10 @@ a { color: #0868e8; }
   </td></tr>
 
   <tr><td class="pad" style="padding-top:18px;padding-bottom:28px">
-    <p class="p">Questions about anything in it? Reply to this email and a person on our team will walk you through it. If nothing needs work, we will say so.</p>
-    {{#booking_url}}<p style="margin:14px 0 0"><a class="btn-quiet" href="{{booking_url}}">Book a call</a></p>{{/booking_url}}
+    {{#clarify.show}}<p class="p" style="margin-bottom:14px"><b>Before we recommend a plan:</b> {{clarify.reason}}</p>{{/clarify.show}}
+    {{#advisor.has_booking}}<p class="p">Questions about anything in it? Book a call with {{advisor.name}}{{#advisor.title_lower}}, our {{advisor.title_lower}}{{/advisor.title_lower}}. {{advisor.first}} will walk you through the findings and the plan that fits. If nothing needs work, we will say so.</p>
+    <p style="margin:14px 0 0"><a class="btn-quiet" href="{{advisor.booking_url}}">{{advisor.call_label}}</a></p>{{/advisor.has_booking}}
+    {{^advisor.has_booking}}<p class="p">Questions about anything in it? Reply to this email{{#advisor.first}} and {{advisor.first}} or our team{{/advisor.first}}{{^advisor.first}} and a person on our team{{/advisor.first}} will walk you through it. If nothing needs work, we will say so.</p>{{/advisor.has_booking}}
     {{#private_candidate}}<p class="p muted" style="margin-top:14px">Your case may suit <b>Repair Private</b>, our by-application service for high-profile and multi-name cases. <a href="{{apply_url}}">Apply for a consult call</a>.</p>{{/private_candidate}}
     {{#owner_business_candidate}}<p class="p muted" style="margin-top:14px">Your own name and your business both show up here. <b>Owner + Business</b> covers both in one plan. <a href="{{pricing_url}}">See how it works</a>.</p>{{/owner_business_candidate}}
   </td></tr>

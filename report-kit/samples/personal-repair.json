@@ -466,11 +466,7 @@
     "owner_business_candidate": true
   },
   "engagement": {
-    "plan_name": "Repair Intro",
-    "quote": "$498 every 29 days + $2,500 setup, because negative results are on page one",
-    "checkout_url": "https://checkout.example.com/pmb/repair-intro-with-setup",
-    "note": "Covers the court opinion, the forum thread and the AI answer above.",
-    "upgrade_checkout_url": "https://checkout.example.com/pmb/repair-core",
-    "protect_checkout_url": "https://checkout.example.com/pmb/protect-managed"
+    "checkout_url": "https://checkout.example.com/pmb/recommended",
+    "note": "Covers the court opinion, the forum thread and the AI answer above, plus a separate audit of Brightwell Studio."
   }
 }

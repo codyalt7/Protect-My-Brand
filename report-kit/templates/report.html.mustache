@@ -176,6 +176,12 @@ tr { break-inside: avoid; }
 .offer-price { margin-top: 4px; font-size: 19px; font-weight: 750; letter-spacing: -0.02em; color: var(--navy); }
 .offer-setup { margin-top: 1px; font-size: 10px; font-weight: 600; color: var(--ink-2); }
 .offer-quote { margin-top: 6px; font-size: 10.5px; color: var(--ink-2); }
+.offers-why { margin-top: 8px; padding: 9px 12px; border-radius: 10px; background: var(--blue-soft); border: 1px solid #c6dbfb; font-size: 11px; line-height: 1.5; color: var(--ink-2); break-after: avoid; }
+.offers-why b { color: var(--navy); }
+.offers-why span { color: var(--slate); font-style: italic; }
+.offer-reason { margin-top: 7px; padding: 7px 9px; border-radius: 8px; background: #fff; border: 1px solid #c6dbfb; font-size: 10.5px; line-height: 1.45; color: var(--ink-2); }
+.offer-reason b, .offer-why b { color: var(--navy); }
+.offer-by { margin-top: 6px; font-size: 9px; color: var(--slate); font-style: italic; }
 .offer-why { margin-top: 6px; font-size: 10.5px; line-height: 1.45; color: var(--slate); flex: 1; }
 .offer-note { margin-top: 5px; font-size: 10px; font-weight: 600; color: var(--navy); }
 .offer-btn { display: block; margin-top: 10px; padding: 7px 10px; border-radius: 8px; text-align: center; font-size: 11px; font-weight: 700; border: 1px solid var(--blue); color: var(--blue) !important; background: #fff; }
@@ -185,6 +191,8 @@ tr { break-inside: avoid; }
 .next h2 { color: #fff; font-size: 16px; }
 .next p { margin-top: 6px; color: #c9d4e3; font-size: 12px; }
 .next a { color: #fff; text-decoration: underline; }
+.next-cta { margin-top: 12px; }
+.next-btn { display: inline-block; padding: 9px 16px; border-radius: 9px; background: #fff; color: var(--navy) !important; font-size: 12.5px; font-weight: 700; text-decoration: none !important; }
 .next .extra { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.16); }
 .method { margin-top: 14px; font-size: 10px; color: var(--slate); }
 </style>
@@ -368,7 +376,8 @@ tr { break-inside: avoid; }
   <p class="plan-note">Timing is a plan, not a promise. Final scope is confirmed in writing before you pay. We cannot promise removal of public records, court documents, or content we do not control.</p>
   {{/plan.has_steps}}
   {{#engagement.show}}
-  <div class="offers-head"><h3>Your plan options</h3><span>Prices and terms match protectmybrand.com/pricing</span></div>
+  <div class="offers-head"><h3>Your plan options</h3><span>{{#advisor.has_booking}}Not sure which fits? <a href="{{advisor.booking_url}}">{{advisor.call_label}}</a>{{/advisor.has_booking}}{{^advisor.has_booking}}Prices and terms match protectmybrand.com/pricing{{/advisor.has_booking}}</span></div>
+  {{#engagement.first}}{{#reason}}<p class="offers-why"><b>Why we recommend {{plan_name}}:</b> {{reason}} <span>{{chosen_by}}.</span></p>{{/reason}}{{/engagement.first}}
   <div class="offers {{engagement.cols}}">
     {{#engagement.options}}
     <article class="offer{{#featured}} featured{{/featured}}">
@@ -377,7 +386,7 @@ tr { break-inside: avoid; }
       <p class="offer-price">{{price_label}}</p>
       <p class="offer-setup">{{setup}}</p>
       {{#quote}}<p class="offer-quote">For your case: <b>{{quote}}</b></p>{{/quote}}
-      <p class="offer-why">{{why}}</p>
+      <p class="offer-why">{{#featured}}<b>Includes:</b> {{/featured}}{{why}}</p>
       {{#note}}<p class="offer-note">{{note}}</p>{{/note}}
       <a class="offer-btn" href="{{cta_url}}">{{cta_label}} →</a>
       <p class="offer-terms">{{cta_note}}</p>
@@ -387,9 +396,17 @@ tr { break-inside: avoid; }
   {{/engagement.show}}
 </section>
 
+{{#clarify.show}}
+<section class="section avoid">
+  <div class="card"><h3>Before we recommend a plan</h3><p class="none">{{clarify.reason}}</p></div>
+</section>
+{{/clarify.show}}
+
 <section class="next avoid">
   <h2>Questions about anything in this report?</h2>
-  <p>Reply to the email this report came with and a person on our team will walk you through it.{{#booking_url}} Or <a href="{{booking_url}}">book a call</a>.{{/booking_url}} If nothing needs work, we will say so.</p>
+  {{#advisor.has_booking}}<p>Book a call with {{advisor.name}}{{#advisor.title_lower}}, our {{advisor.title_lower}}{{/advisor.title_lower}}. {{advisor.first}} will walk you through the findings and the plan that fits. If nothing needs work, we will say so.</p>
+  <p class="next-cta"><a class="next-btn" href="{{advisor.booking_url}}">{{advisor.call_label}} →</a></p>{{/advisor.has_booking}}
+  {{^advisor.has_booking}}<p>Reply to the email this report came with{{#advisor.first}} and {{advisor.first}} or our team{{/advisor.first}}{{^advisor.first}} and a person on our team{{/advisor.first}} will walk you through it. If nothing needs work, we will say so.</p>{{/advisor.has_booking}}
   {{#private_candidate}}<p class="extra">Your case may suit <b>Repair Private</b>, our by-application service for high-profile and multi-name cases: <a href="{{apply_url}}">apply for a consult call</a>.</p>{{/private_candidate}}
   {{#owner_business_candidate}}<p class="extra">Your own name and your business both show up here. <b>Owner + Business</b> covers both in one plan: <a href="{{pricing_url}}">see how it works</a>.</p>{{/owner_business_candidate}}
 </section>

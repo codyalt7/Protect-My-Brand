@@ -22,6 +22,7 @@ export const GET: APIRoute = () => {
     best_for: p.bestFor ?? '',
     purchase: p.apply ? 'apply' : p.quoted ? 'quote' : 'checkout',
     checkout_url: !p.apply && !p.quoted && p.checkoutUrl && /^https:\/\//.test(p.checkoutUrl) ? p.checkoutUrl : '',
+    checkout_url_with_setup: p.checkoutUrlWithSetup && /^https:\/\//.test(p.checkoutUrlWithSetup) ? p.checkoutUrlWithSetup : '',
     upgrade_to: p.upgradeTo && names.has(p.upgradeTo) ? p.upgradeTo : '',
     offers_protect: !!p.offersProtect && names.has(PROTECT_ADD_ON),
     bundle_checkout_url: p.offersProtect && p.bundleCheckoutUrl && /^https:\/\//.test(p.bundleCheckoutUrl) ? p.bundleCheckoutUrl : '',

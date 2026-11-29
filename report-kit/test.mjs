@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { validateReport, renderReport, renderConfirm, computeCounts, loadPlans } from './render.mjs';
 import { computeScore } from './score.mjs';
+import { recommendPlan } from './recommend.mjs';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`./samples/${f}`, import.meta.url), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -84,7 +85,7 @@ await check('score v1.0: computed from evidence, kept apart, shown with its work
 await check('plan offers: recommended + upgrade + protection, each with its own checkout', async () => {
   const { files } = await renderReport(business);
   const html = files['report.html'].replace(/&#x2F;/g, '/').replace(/&#x3D;/g, '=');
-  for (const [label, url] of [['Start Repair Core', 'checkout.example.com/pmb/repair-core'], ['Upgrade to Repair Plus', 'checkout.example.com/pmb/repair-plus'], ['Add Protect Managed', 'checkout.example.com/pmb/protect-managed']]) {
+  for (const [label, url] of [['Start Repair Core', 'checkout.example.com/pmb/recommended'], ['Upgrade to Repair Plus', 'checkout.example.com/pmb/upgrade'], ['Add Protect Managed', 'checkout.example.com/pmb/protect-managed']]) {
     assert(html.includes(label), `missing offer button "${label}"`);
     assert(html.includes(url), `missing checkout link ${url}`);
   }
@@ -92,7 +93,7 @@ await check('plan offers: recommended + upgrade + protection, each with its own 
   assert(html.includes('Together with Repair Core: $2,997/mo'), 'protection total missing');
   const mail = files['email-report.html'].replace(/&#x2F;/g, '/');
   assert(mail.includes('Start Repair Core') && mail.includes('Upgrade to Repair Plus') && mail.includes('Add Protect Managed'), 'email offers missing');
-  assert(files['email-report.txt'].includes('Upgrade to Repair Plus: https://checkout.example.com/pmb/repair-plus'), 'text email offers missing');
+  assert(files['email-report.txt'].includes('Upgrade to Repair Plus: https://checkout.example.com/pmb/upgrade'), 'text email offers missing');
 });
 
 await check('plan offers: defaults, apply-only upgrade, reply fallback, reference parameter', async () => {
@@ -111,6 +112,63 @@ await check('plan offers: defaults, apply-only upgrade, reply fallback, referenc
   r = clone(business); r.engagement = { plan_name: 'Repair Core' };
   const hosts = validateReport({ ...r, engagement: { plan_name: 'Repair Core', checkout_url: 'https://evil.example.net/pay' } }, plans, { checkout_hosts: ['checkout.example.com'] });
   assert(hosts.errors.some((e) => /checkout_hosts/.test(e)), 'checkout host allowlist not enforced');
+});
+
+await check('plan rules v1.0: each rule picks the right plan', () => {
+  const pick = (mut) => { const r = clone(business); mut(r); return recommendPlan(r); };
+  const neg = (r, ids) => { for (const x of r.results) if (x.match === 'confirmed' && x.classification === 'negative' && !ids.includes(x.id)) x.classification = 'neutral'; r.findings = r.findings.filter((f) => f.evidence.every((id) => ids.includes(id))); r.plan.routes = [{ route: 'repair', reason: 'x' }]; };
+  // Samples
+  assert(recommendPlan(business).plan === 'Repair Core' && recommendPlan(business).rule === 'R7', 'roofing sample should be R7 Repair Core');
+  assert(recommendPlan(personal).plan === 'Owner + Business', 'personal sample should be R4 Owner + Business');
+  // R1 identity first
+  let rec = pick((r) => { r.results = r.results.map((x) => (['r1', 'r6'].includes(x.id) ? x : { ...x, match: 'unresolved', classification: undefined })); r.findings = []; });
+  assert(rec.rule === 'R1' && rec.plan === null, 'R1: ' + JSON.stringify(rec));
+  // R2 crisis
+  rec = pick((r) => { r.findings[0].route = 'crisis'; });
+  assert(rec.rule === 'R2' && rec.plan === 'Crisis', 'R2: ' + JSON.stringify(rec));
+  // R3 private
+  rec = pick((r) => { r.plan.private_candidate = true; });
+  assert(rec.rule === 'R3' && rec.plan === 'Repair Private', 'R3');
+  // R6 plus: two serious findings
+  rec = pick((r) => { r.findings[1].severity = 'high'; });
+  assert(rec.rule === 'R6' && rec.plan === 'Repair Plus', 'R6: ' + rec.rule);
+  // R5 intensive: three serious findings
+  rec = pick((r) => { r.findings[1].severity = 'high'; r.findings[2].severity = 'high'; });
+  assert(rec.rule === 'R5' && rec.plan === 'Repair Intensive', 'R5');
+  // R8b intro with setup: one page-one negative, below the top three, not serious
+  rec = pick((r) => { neg(r, ['r7']); r.findings = [{ ...r.findings.find((f) => f.id === 'f3') ?? business.findings[2], severity: 'medium' }]; });
+  assert(rec.rule === 'R8b' && rec.plan === 'Repair Intro' && rec.setup === 'page-one', 'R8b: ' + JSON.stringify(rec));
+  // R8a intro, negatives only past page one
+  rec = pick((r) => { neg(r, ['r7']); r.results.find((x) => x.id === 'r7').position = 14; r.findings = []; });
+  assert(rec.rule === 'R8a' && rec.setup === 'none', 'R8a: ' + JSON.stringify(rec));
+  // R9 build: clean and thin
+  rec = pick((r) => { neg(r, []); r.findings = []; });
+  assert(rec.rule === 'R9' && rec.plan === 'Build Starter', 'R9: ' + JSON.stringify(rec));
+  // R10 protect optional: clean and strong
+  rec = pick((r) => { neg(r, []); r.findings = []; for (const x of r.results) if (x.match === 'confirmed') x.owned = true; for (const pr of r.presence) pr.status = 'found'; r.business_profile.status = 'found'; });
+  assert(rec.rule === 'R10' && rec.plan === 'Protect Managed' && rec.optional, 'R10: ' + JSON.stringify(rec));
+});
+
+await check('report shows why the plan was chosen; strategist override needs a reason', async () => {
+  const { files } = await renderReport(business);
+  assert(files['report.html'].includes('Why we recommend Repair Core:') && files['report.html'].includes('Chosen by PMB plan rules v1.0'), 'reason or rules note missing');
+  assert(files['email-report.txt'].includes('Why we chose this:'), 'reason missing in text email');
+  const r = clone(business); r.engagement = { plan_name: 'Repair Plus' };
+  const w = await renderReport(r);
+  assert(w.warnings.some((x) => /override_reason/.test(x)), 'override without a reason should warn');
+  r.engagement.override_reason = 'The owner asked for wider coverage of review sites.';
+  const ok = await renderReport(r);
+  assert(!ok.warnings.some((x) => /override_reason/.test(x)) && ok.files['report.html'].includes('Chosen by your strategist'), 'override reason not shown');
+});
+
+await check('Branden call link: in plan options, closing block and emails when a booking link is set', async () => {
+  const { files } = await renderReport(business, { config: { booking_url: 'https://booking.example.com/branden' } });
+  const html = files['report.html'].replace(/&#x2F;/g, '/');
+  assert((html.match(/Book a call with Branden/g) || []).length >= 2, 'call link missing from report');
+  assert(files['email-report.html'].includes('Book a call with Branden'), 'call link missing from email');
+  assert(files['email-report.txt'].includes('Book a call with Branden Condy, our founder: https://booking.example.com/branden'), 'call link missing from text email');
+  const none = await renderReport(business);
+  assert(!none.files['report.html'].includes('Book a call with Branden') && none.files['report.html'].includes('Branden or our team'), 'without a link the report should offer a reply');
 });
 
 await check('emails: inlined styles, text version, address placeholder flagged, strict mode refuses', async () => {

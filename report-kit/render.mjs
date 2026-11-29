@@ -17,6 +17,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import juice from 'juice';
 import { computeScore } from './score.mjs';
+import { recommendPlan, RULES_VERSION } from './recommend.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -148,7 +149,8 @@ export function validateReport(r, plans = null, config = {}) {
   const negatives = r.results.filter((x) => x.match === 'confirmed' && x.classification === 'negative').length;
   if (!negatives && r.findings.some((f) => f.severity === 'high')) errors.push('a high finding exists but no confirmed negative result is counted');
   if (r.ai_answers?.length && !r.coverage.some((c) => c.category === 'ai' && c.status !== 'not_checked')) warnings.push('ai_answers present but coverage does not list the "ai" category as checked');
-  if (r.engagement) {
+  // Without plan_name the plan rules choose at render time (applyRecommendation), then this runs on the result.
+  if (r.engagement?.plan_name) {
     const e = r.engagement;
     const plan = plans?.find((p) => p.name === e.plan_name);
     if (!plans) errors.push('the plan list (/plans.json) is not available, so the recommended plan cannot be checked: run `npm run build` or pass plans');
@@ -157,7 +159,6 @@ export function validateReport(r, plans = null, config = {}) {
       if (plan.purchase === 'apply' && e.checkout_url) errors.push(`${plan.name} is by application: it cannot carry a checkout link`);
       if (plan.purchase === 'quote' && !e.checkout_url) warnings.push(`${plan.name} is priced per case and has no case checkout link: the report will offer a call instead`);
       if (plan.purchase === 'checkout' && !e.checkout_url && !plan.checkout_url) warnings.push(`${plan.name} has no checkout link yet (set checkoutUrl in src/data/pricing.ts): the report will offer a reply instead`);
-      if (plan.purchase === 'quote' && !e.quote) warnings.push(`${plan.name} is priced per case: add engagement.quote with the figure for this case`);
     }
     if (plan && e.upgrade_checkout_url && !plan.upgrade_to) errors.push(`${plan.name} has no upgrade tier, so upgrade_checkout_url is not used`);
     if (plan && (e.protect_checkout_url || e.bundle_checkout_url) && !plan.offers_protect) errors.push(`${plan.name} does not offer the Protect add-on`);
@@ -255,7 +256,7 @@ function ctaFor(plan, link, cfg, r, applyUrl, label) {
   if (plan.purchase !== 'apply' && link) return { kind: 'checkout', label: label ?? `Start ${plan.name}`, url: withRef(link, cfg, r.report_id), note: `Secure checkout. ${plan.cadence}. ${plan.cancellation}.` };
   if (plan.purchase === 'apply') return { kind: 'apply', label: `Apply for ${plan.name}`, url: applyUrl, note: 'By application: apply, consult call, then a written proposal before you pay.' };
   const talk = cfg.booking_url || `mailto:${cfg.email}?subject=${encodeURIComponent(`Start ${plan.name} (report ${r.report_id})`)}`;
-  return { kind: 'talk', label: cfg.booking_url ? `Book a call: ${plan.name}` : `Reply to start ${plan.name}`, url: talk, note: plan.purchase === 'quote' ? 'We confirm the figure for your case before you pay.' : 'We send your secure checkout link by email.' };
+  return { kind: 'talk', label: cfg.booking_url ? `Book a call to start ${plan.name}` : `Reply to start ${plan.name}`, url: talk, note: plan.purchase === 'quote' ? 'We confirm the figure for your case before you pay.' : 'We send your secure checkout link by email.' };
 }
 
 /**
@@ -263,7 +264,7 @@ function ctaFor(plan, link, cfg, r, applyUrl, label) {
  * forward, each with its own way to start. Upgrade and add-on come from
  * /plans.json (upgrade_to, offers_protect), so they always match /pricing.
  */
-function engagementView(r, plans, cfg, applyUrl, addOnName) {
+function engagementView(r, plans, cfg, applyUrl, addOnName, rec) {
   const e = r.engagement;
   const plan = e && plans.find((p) => p.name === e.plan_name);
   if (!e || !plan) return { show: false };
@@ -271,8 +272,10 @@ function engagementView(r, plans, cfg, applyUrl, addOnName) {
   const up = plan.upgrade_to && plans.find((p) => p.name === plan.upgrade_to);
   const addOn = plan.offers_protect && plans.find((p) => p.name === addOnName);
   const options = [{
-    tag: 'Recommended for you', featured: true, plan_name: plan.name, price_label: priceLabel(plan), setup: plan.setup,
+    tag: rec?.optional ? 'Optional' : 'Recommended for you', featured: true, plan_name: plan.name, price_label: priceLabel(plan), setup: plan.setup,
     quote: e.quote ?? '', why: plan.scope, note: e.note ?? '', terms: [plan.cadence, plan.minimum_term, plan.cancellation].join(' · '),
+    reason: rec?.chosen_by === 'strategist' ? (e.override_reason ?? '') : (rec?.plan === plan.name ? rec.reason : ''),
+    chosen_by: rec?.chosen_by === 'strategist' ? 'Chosen by your strategist' : `Chosen by PMB plan rules v${RULES_VERSION} from the findings above`,
     cta_label: main.label, cta_url: main.url, cta_note: main.note,
   }];
   if (up) {
@@ -426,10 +429,20 @@ export function buildReportView(r, opts = {}) {
       has_steps: !!r.plan.steps?.length,
       steps: r.plan.steps ?? [],
     },
-    engagement: engagementView(r, opts.plans ?? [], cfg, applyUrl, opts.addOn ?? 'Protect Managed'),
+    engagement: engagementView(r, opts.plans ?? [], cfg, applyUrl, opts.addOn ?? 'Protect Managed', opts.recommendation),
+    clarify: opts.recommendation?.rule === 'R1' && !r.engagement ? { show: true, reason: opts.recommendation.reason } : { show: false },
+    advisor: {
+      name: cfg.advisor_name ?? '',
+      first: (cfg.advisor_name ?? '').split(/\s+/)[0] ?? '',
+      title: cfg.advisor_title ?? '',
+      title_lower: (cfg.advisor_title ?? '').toLowerCase(),
+      booking_url: cfg.booking_url ?? '',
+      has_booking: !!cfg.booking_url,
+      call_label: cfg.booking_url ? `Book a call with ${(cfg.advisor_name ?? 'us').split(/\s+/)[0]}` : '',
+    },
     score: scoreView(r, cfg),
-    private_candidate: !!r.plan.private_candidate,
-    owner_business_candidate: !!r.plan.owner_business_candidate,
+    private_candidate: !!r.plan.private_candidate && !['Repair Private'].includes(r.engagement?.plan_name) && !(opts.plans ?? []).some((p) => p.name === r.engagement?.plan_name && p.upgrade_to === 'Repair Private'),
+    owner_business_candidate: !!r.plan.owner_business_candidate && r.engagement?.plan_name !== 'Owner + Business',
     booking_url: cfg.booking_url ?? '',
     apply_url: applyUrl,
     pricing_url: cfg.pricing_url,
@@ -460,11 +473,40 @@ function addressCheck(cfg, strict) {
   return [msg];
 }
 
+/**
+ * Plan selection (rules v1.0, recommend.mjs). Without engagement.plan_name the
+ * rules pick the plan; with one, it is a strategist's choice and must carry an
+ * override_reason when it differs from the rules. Returns the report with the
+ * effective engagement, the rules' recommendation, and notes for people.
+ */
+export function applyRecommendation(r, plans, cfg = CONFIG) {
+  if (!r?.results || !r?.snapshot || !r?.plan || !r?.findings) return { report: r, recommendation: null, notes: [] };
+  const rec = recommendPlan(r);
+  const notes = [];
+  const e = r.engagement ?? {};
+  if (e.plan_name) {
+    if (rec.plan && e.plan_name !== rec.plan && !e.override_reason) notes.push(`a strategist chose ${e.plan_name}, but plan rules v${RULES_VERSION} (${rec.rule}) recommend ${rec.plan}: add engagement.override_reason`);
+    return { report: r, recommendation: { ...rec, chosen_by: 'strategist' }, notes };
+  }
+  if (cfg.auto_recommend === false || !rec.plan) return { report: r, recommendation: { ...rec, chosen_by: 'rules' }, notes };
+  const plan = plans.find((p) => p.name === rec.plan);
+  const engagement = { ...e, plan_name: rec.plan };
+  if (rec.setup === 'page-one' && plan) {
+    if (!engagement.quote) engagement.quote = 'Setup from $2,500, because a negative result is on page one';
+    if (!engagement.checkout_url && plan.checkout_url_with_setup) engagement.checkout_url = plan.checkout_url_with_setup;
+  }
+  if (rec.setup === 'none' && !engagement.quote) engagement.quote = 'No setup fee: the negatives are past page one';
+  return { report: { ...r, engagement }, recommendation: { ...rec, chosen_by: 'rules' }, notes };
+}
+
 /** Render everything for one report. Returns { files, warnings }. */
-export async function renderReport(r, opts = {}) {
-  const plans = r?.engagement ? await loadPlans(opts) : [];
-  opts = { ...opts, plans: plans ?? [] };
+export async function renderReport(input, opts = {}) {
+  const cfg0 = { ...CONFIG, ...(opts.config ?? {}) };
+  const plans = await loadPlans(opts);
+  const { report: r, recommendation, notes } = applyRecommendation(input, plans ?? [], cfg0);
+  opts = { ...opts, plans: plans ?? [], recommendation };
   const { errors, warnings } = validateReport(r, plans, opts.config);
+  warnings.push(...notes);
   if (errors.length) throw new Error(`Report ${r?.report_id ?? ''} is not valid:\n- ${errors.join('\n- ')}`);
   if (opts.strict && warnings.length) throw new Error(`Warnings in strict mode:\n- ${warnings.join('\n- ')}`);
   const cfg = { ...CONFIG, ...(opts.config ?? {}) };
@@ -537,7 +579,7 @@ async function main(argv) {
   const data = JSON.parse(readFileSync(file, 'utf8'));
   const out = resolve(value('out') ?? join(HERE, 'out', String(data.report_id ?? 'confirm')));
   const result = kind === 'report'
-    ? await renderReport(data, { pdf: flag('pdf'), view: flag('view'), strict: flag('strict'), plansFile: value('plans'), reportUrl: value('report-url'), reportExpires: value('report-expires') })
+    ? await renderReport(data, { pdf: flag('pdf'), view: flag('view'), strict: flag('strict'), plansFile: value('plans'), reportUrl: value('report-url'), reportExpires: value('report-expires'), config: value('booking-url') ? { booking_url: value('booking-url') } : undefined })
     : renderConfirm(data, { strict: flag('strict') });
   mkdirSync(out, { recursive: true });
   for (const [name, body] of Object.entries(result.files)) writeFileSync(join(out, name), body);

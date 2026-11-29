@@ -724,16 +724,13 @@
       }
     },
     "engagement": {
-      "description": "Optional. The plan we recommend, shown after the findings, always with an upgrade to the next tier and Protect as an add-on where the plan offers them (from /plans.json). Price, terms and default checkout links come from /plans.json, the same source as /pricing.",
+      "description": "Optional. Leave plan_name out and the kit picks the plan with plan rules v1.0 (recommend.mjs, PLAN-RULES.md). Set plan_name to choose it yourself; if it differs from the rules, add override_reason. Every report also offers the next tier and Protect where the plan allows.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "plan_name"
-      ],
       "properties": {
         "plan_name": {
           "type": "string",
-          "description": "Must match a plan published on /pricing."
+          "description": "Optional: a strategist's choice. Must match a plan published on /pricing."
         },
         "quote": {
           "type": "string",
@@ -766,6 +763,11 @@
           "format": "uri",
           "pattern": "^https://",
           "description": "One checkout for the recommended plan plus Protect. Defaults to the plan's bundle link."
+        },
+        "override_reason": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Why a strategist chose a different plan than the rules. Shown to the reader as the reason for the recommendation."
         }
       }
     }

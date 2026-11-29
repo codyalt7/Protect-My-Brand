@@ -19,9 +19,10 @@ scanner ──> report.json ──> render.mjs ──> report.pdf + email-report
 |---|---|
 | `schema/audit-report.schema.json` | The data contract (JSON Schema 2020-12). Every field is documented inline. |
 | `render.mjs` | Validates a report, builds the view, renders the HTML and text, and prints the PDF with headless Chromium. |
+| `recommend.mjs`, [`PLAN-RULES.md`](PLAN-RULES.md) | Plan selection rules v1.0: which plan the report recommends, chosen from the evidence the same way every time, with the reason printed. |
 | `score.mjs`, [`SCORING.md`](SCORING.md) | PMB Reputation Score v1.0 (approved by Cody, 29 Nov 2026): Reputation and Visibility, computed from the evidence. |
 | `templates/*.mustache` | Logic-less Mustache templates: report, report email (HTML and text), confirmation email (HTML and text). |
-| `config.json` | Company name, sender, links, the **mailing address** (required before sending), booking and apply links, timezone. |
+| `config.json` | Company name, sender, links, the **mailing address** (required before sending), the booking link for calls with Branden (`booking_url`, `advisor_name`), the apply link, checkout hosts, timezone. |
 | `samples/` | Fictional sample data: a person with a court case and a forum allegation, a local business with a thin presence, and a confirmation request. |
 | `test.mjs` | Checks the samples and confirms that bad data is refused. |
 
@@ -67,6 +68,7 @@ These block rendering:
 - **Business Profile:** business audits only, and "unclaimed" only when verified.
 - **Plans:** an `engagement.plan_name` must be a plan published on `/pricing` (read from `src/data/pricing.ts`).
 - **Score:** the kit computes the PMB Reputation Score (method v1.0, [`SCORING.md`](SCORING.md)); the scanner never supplies it, so it always matches the evidence. Reputation and Visibility are kept apart, and a person with too few verified results is not scored.
+- **Plan choice:** leave `engagement.plan_name` out and the kit picks the plan with plan rules v1.0 ([`PLAN-RULES.md`](PLAN-RULES.md)) and prints why. A strategist who sets `plan_name` to a different plan must add `override_reason`.
 - **Plans:** the recommended plan, its upgrade and the Protect add-on come from `/plans.json`, the same data as `/pricing`. A by-application plan can never carry a checkout link, and checkout links can be limited to approved hosts (`config.checkout_hosts`).
 
 These come back as warnings (fatal with `--strict`):

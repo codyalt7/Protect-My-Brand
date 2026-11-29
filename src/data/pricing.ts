@@ -52,6 +52,8 @@ export type Plan = {
   upgradeTo?: string;
   /** Offer Protect Managed as an add-on ("protection moving forward") with this plan. */
   offersProtect?: boolean;
+  /** Repair Intro only: Commas link that includes the page-one setup fee (plan rules R8b). */
+  checkoutUrlWithSetup?: string;
   /** Optional Commas link that buys this plan and Protect Managed together in one checkout. */
   bundleCheckoutUrl?: string;
   /**

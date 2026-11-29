@@ -29,7 +29,8 @@ RECOMMENDED NEXT STEP
 {{#engagement.options}}
 {{tag}}: {{plan_name}} ({{price_label}})
 {{#quote}}For your case: {{quote}}
-{{/quote}}{{why}}
+{{/quote}}{{#reason}}Why we chose this: {{reason}}
+{{/reason}}{{why}}
 {{#note}}{{note}}
 {{/note}}{{cta_label}}: {{cta_url}}
 {{/engagement.options}}
@@ -37,9 +38,11 @@ RECOMMENDED NEXT STEP
 {{/engagement.show}}{{#report_url}}Open your private report: {{report_url}}{{#report_expires}} (expires {{report_expires}}){{/report_expires}}
 {{/report_url}}{{^report_url}}Your full report is attached as a PDF, with every source linked and dated.
 {{/report_url}}
-Questions about anything in it? Reply to this email and a person on our team will walk you through it. If nothing needs work, we will say so.
-{{#booking_url}}Book a call: {{booking_url}}
-{{/booking_url}}{{#private_candidate}}Your case may suit Repair Private (by application, for high-profile and multi-name cases). Apply for a consult call: {{apply_url}}
+{{#clarify.show}}Before we recommend a plan: {{clarify.reason}}
+{{/clarify.show}}{{#advisor.has_booking}}Questions? Book a call with {{advisor.name}}{{#advisor.title_lower}}, our {{advisor.title_lower}}{{/advisor.title_lower}}: {{advisor.booking_url}}
+{{/advisor.has_booking}}{{^advisor.has_booking}}Questions about anything in it? Reply to this email and {{#advisor.first}}{{advisor.first}} or our team{{/advisor.first}}{{^advisor.first}}a person on our team{{/advisor.first}} will walk you through it.
+{{/advisor.has_booking}}If nothing needs work, we will say so.
+{{#private_candidate}}Your case may suit Repair Private (by application, for high-profile and multi-name cases). Apply for a consult call: {{apply_url}}
 {{/private_candidate}}{{#owner_business_candidate}}Your own name and your business both show up here. Owner + Business covers both in one plan: {{pricing_url}}
 {{/owner_business_candidate}}
 --
