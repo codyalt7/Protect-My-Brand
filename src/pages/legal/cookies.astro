@@ -1,0 +1,36 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import { SITE, LEGAL_UPDATED } from '../../config/site';
+---
+<Legal title="Cookie Notice" metaTitle="Cookie Notice | Protect My Brand" description="Which cookies and similar tools protectmybrand.com uses, and how to opt out." path="/legal/cookies" updated={LEGAL_UPDATED.cookies}>
+  <p>This notice explains the cookies and similar technologies on protectmybrand.com. It works alongside our <a href="/legal/privacy">Privacy Policy</a>.</p>
+
+  <h2>Essential</h2>
+  <p>Needed for the site and the free scan to work. These cannot be switched off here.</p>
+  <ul>
+    <li><strong>Security check.</strong> Cloudflare Turnstile helps stop automated abuse of the free scan.</li>
+    <li><strong>Your choices and your scan.</strong> Your browser stores your cookie choice and, during a scan, the details needed to show the thank-you page. These stay on your device.</li>
+  </ul>
+
+  <h2>Advertising measurement</h2>
+  <p>Used to learn which ads bring people to the free scan.</p>
+  <ul>
+    <li><strong>Google Ads</strong> conversion measurement (Google tag), using Google Consent Mode.</li>
+    <li><strong>OpenAI (ChatGPT ads)</strong> measurement pixel. It loads only when advertising measurement is allowed.</li>
+  </ul>
+
+  <h2>Analytics</h2>
+  <p>We do not currently run a separate analytics tool. If we add one, we will list it here first.</p>
+
+  <h2>How to opt out</h2>
+  <ul>
+    <li>Use <button type="button" class="link-button" data-consent-open>Cookie choices</button> (also in the footer) and choose Decline.</li>
+    <li>Turn on Global Privacy Control in your browser; we treat it as a Decline.</li>
+    <li>Block or delete cookies in your browser settings. The site and the scan still work.</li>
+    <li>Adjust Google ad personalization at <a href="https://adssettings.google.com" rel="noopener" target="_blank">adssettings.google.com</a>.</li>
+  </ul>
+  <p>Visitors in Europe and the UK see measurement off until they choose Accept.</p>
+
+  <h2>Contact</h2>
+  <p>Questions: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+</Legal>

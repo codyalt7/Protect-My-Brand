@@ -1,0 +1,210 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "access",
+          "value": "scan"
+        }
+      ],
+      "destination": "/free-scan",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pricing",
+      "destination": "/services/reputation-repair#pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing.html",
+      "destination": "/services/reputation-repair#pricing",
+      "permanent": true
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/legal/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/legal/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/legal/terms",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/legal/terms",
+      "permanent": true
+    },
+    {
+      "source": "/cookies",
+      "destination": "/legal/cookies",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/thank-you.html",
+      "destination": "/thank-you",
+      "permanent": true
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "/thank-you",
+      "permanent": true
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/thank-you",
+      "permanent": true
+    },
+    {
+      "source": "/online-reputation-repair.html",
+      "destination": "/services/reputation-repair",
+      "permanent": true
+    },
+    {
+      "source": "/online-reputation-repair",
+      "destination": "/services/reputation-repair",
+      "permanent": true
+    },
+    {
+      "source": "/remove-negative-google-results.html",
+      "destination": "/services/reputation-repair",
+      "permanent": true
+    },
+    {
+      "source": "/remove-negative-google-results",
+      "destination": "/services/reputation-repair",
+      "permanent": true
+    },
+    {
+      "source": "/business-brand-protection.html",
+      "destination": "/services/build-visibility",
+      "permanent": true
+    },
+    {
+      "source": "/business-brand-protection",
+      "destination": "/services/build-visibility",
+      "permanent": true
+    },
+    {
+      "source": "/reputation-monitoring.html",
+      "destination": "/services/reputation-monitoring",
+      "permanent": true
+    },
+    {
+      "source": "/reputation-monitoring",
+      "destination": "/services/reputation-monitoring",
+      "permanent": true
+    },
+    {
+      "source": "/free-scan.html",
+      "destination": "/free-scan",
+      "permanent": true
+    },
+    {
+      "source": "/scan",
+      "destination": "/free-scan",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://bzrcdn.openai.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://challenges.cloudflare.com https://*.challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://bzr.openai.com https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.googletagmanager.com https://stats.g.doubleclick.net https://ad.doubleclick.net https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.google-analytics.com; frame-src https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://www.googletagmanager.com https://www.google.com https://td.doubleclick.net; child-src blob: https://challenges.cloudflare.com https://*.challenges.cloudflare.com; connect-src 'self' data: https://bzr.openai.com https://bzrcdn.openai.com https://fabulous-comfort-production-e923.up.railway.app https://fabulous-comfort-staging.up.railway.app https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://ad.doubleclick.net https://www.googletagmanager.com https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob: https://challenges.cloudflare.com https://*.challenges.cloudflare.com"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/thank-you",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "pmb-v2-staging.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    }
+  ]
+}

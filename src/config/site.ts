@@ -1,0 +1,127 @@
+/**
+ * Single source of truth for facts, decisions, and switches.
+ *
+ * Every public claim on the site must come from the build brief (Appendix B)
+ * or from Cody / Branden in writing. If a value below is a placeholder, the
+ * page shows the brief's default wording instead of inventing something.
+ */
+
+export const SITE = {
+  name: 'Protect My Brand',
+  legalName: 'Protect My Brand LLC',
+  url: 'https://www.protectmybrand.com',
+  email: 'pmb@protectmybrand.com',
+  city: 'Miami',
+  region: 'FL',
+  regionName: 'Florida',
+  country: 'US',
+  founder: 'Branden Condy',
+  /** Locked. Do not rewrite. Used in footer, Home <title>, Home og:title, schema slogan. */
+  tagline: 'Protect My Brand: your name, fixed and built in Google and AI search.',
+  ogImage: 'https://www.protectmybrand.com/og.png',
+  /** Required promise, word for word, on Home, Free Scan, and every lander. */
+  promise: 'Free scan. No sales call required. If we do not find a real problem, we will tell you.',
+  copyrightYear: 2026,
+} as const;
+
+/** Open decisions from the brief. Flip these only when Cody or Branden confirms. */
+export const DECISIONS = {
+  /**
+   * Show the suggested competitive prices (brief §12) on service pages and /compare.
+   * Default false: the brief says do not publish them until Cody confirms.
+   */
+  showPrices: false,
+  /** Crisis setup range is already published on the live site (Appendix B). */
+  showCrisisSetup: true,
+  /** "Cancel anytime" is on the live pricing page. Keep only while billing works that way. */
+  cancelAnytime: true,
+  /** Booking URL (Calendly, SavvyCal...). Empty = mailto fallback per the brief. */
+  bookingUrl: '',
+  /** Published phone number. Empty = email only (brief default). */
+  phone: '',
+  /** LinkedIn company page etc. Only profiles that really exist. */
+  sameAs: [] as string[],
+} as const;
+
+export const mailto = (subject?: string) =>
+  `mailto:${SITE.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
+
+export const bookCallHref = () => DECISIONS.bookingUrl || mailto('Book a call');
+
+/**
+ * Suggested prices from brief §12. NOT published unless DECISIONS.showPrices is true.
+ * Figures are suggestions for Cody, not facts.
+ */
+export const SUGGESTED_PRICES = {
+  repair: [
+    { name: 'Repair Core', price: '$2,250/mo', setup: 'No setup fee' },
+    { name: 'Repair Plus', price: '$3,750/mo', setup: 'No setup fee' },
+    { name: 'Repair Intensive', price: '$5,625/mo', setup: 'No setup fee' },
+    { name: 'Repair Private', price: 'From $7,500/mo', setup: 'Quoted in writing' },
+  ],
+  protect: [
+    { name: 'Protect', price: '$497/mo', setup: 'One name or brand' },
+    { name: 'Protect Plus', price: '$997/mo', setup: 'More terms and reviews' },
+    { name: 'Protect Executive', price: '$1,497/mo', setup: 'Named monthly scorecard' },
+  ],
+  build: [
+    { name: 'Build Starter', price: '$497/mo', setup: '$1,500 setup' },
+    { name: 'Build Pro', price: '$997/mo', setup: '$3,500 setup' },
+    { name: 'Build Authority', price: '$1,997/mo', setup: 'From $7,500 setup' },
+  ],
+  crisisMonthly: '$5,625 to $7,500/mo if the situation stays active',
+} as const;
+
+/** Published fact (Appendix B): Crisis setup from $10,000, severe cases up to $30,000. */
+export const CRISIS_SETUP = 'Crisis setup starts from $10,000. Severe cases can run up to $30,000.';
+
+export const PRICE_FALLBACK = 'Your free scan includes the figure for your case. Plans are month to month.';
+
+/** Competitor figures, verified from each firm's own site (brief §12.1). */
+export const COMPARE_CHECKED = '28 November 2026';
+export const COMPARE_SOURCES = {
+  pros: 'https://www.reputationpros.com/',
+  x: 'https://www.reputationx.com/pricing',
+} as const;
+
+export const NAV = [
+  { label: 'Repair', href: '/services/reputation-repair' },
+  { label: 'Protect', href: '/services/reputation-monitoring' },
+  { label: 'Build', href: '/services/build-visibility' },
+  { label: 'Crisis', href: '/services/crisis-response' },
+  { label: 'About', href: '/about' },
+] as const;
+
+export const SERVICES = [
+  {
+    key: 'repair',
+    name: 'Repair',
+    href: '/services/reputation-repair',
+    line: 'Remove what qualifies, and push down the rest.',
+  },
+  {
+    key: 'protect',
+    name: 'Protect',
+    href: '/services/reputation-monitoring',
+    line: 'We watch for new results and verify them before you react.',
+  },
+  {
+    key: 'build',
+    name: 'Build',
+    href: '/services/build-visibility',
+    line: 'If you have little or no Google presence, we help you show up accurately.',
+  },
+  {
+    key: 'crisis',
+    name: 'Crisis',
+    href: '/services/crisis-response',
+    line: 'If something just broke, talk to a person today.',
+  },
+] as const;
+
+/** Date shown on legal pages. Set to the launch date once counsel signs off. */
+export const LEGAL_UPDATED = {
+  terms: '29 November 2026',
+  privacy: '29 November 2026',
+  cookies: '29 November 2026',
+} as const;

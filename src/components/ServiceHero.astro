@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+import { mailto } from '../config/site';
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede: string;
+  variant?: 'default' | 'presence';
+  primary?: 'scan' | 'person';
+}
+const { eyebrow, title, lede, variant = 'default', primary = 'scan' } = Astro.props;
+const scanHref = variant === 'presence' ? '/free-scan?variant=presence' : '/free-scan';
+---
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    <p class="lede">{lede}</p>
+    <div class="actions">
+      {primary === 'scan' ? (
+        <>
+          <a class="btn btn--primary" href={scanHref} data-scan-trigger data-variant={variant}>Get my free scan <Icon name="arrow" class="arrow" /></a>
+          <a class="text-link" href={mailto()}>Email us</a>
+        </>
+      ) : (
+        <slot name="person" />
+      )}
+    </div>
+  </div>
+</section>

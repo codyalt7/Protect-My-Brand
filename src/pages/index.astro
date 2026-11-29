@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import QuickScan from '../components/QuickScan.astro';
+import SamplePreview from '../components/SamplePreview.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, SERVICES } from '../config/site';
+import { faqSchema, webSiteSchema, type QA } from '../lib/schema';
+
+/*
+  Alternate headlines (brief §2.1). Do not stack on the page; keep as options.
+  - H1 B: We show you what the internet says about you, then repair what is wrong, protect what you built, or build what is missing.
+  - H1 C: See what page one says about you. Then fix it, watch it, or grow it.
+  - Offer-first subline: Start with a free scan. Then we remove what can be removed, push down the rest, or build a presence if you have none.
+*/
+
+const faqs: QA[] = [
+  {
+    q: 'Can you remove a negative Google result?',
+    a: 'Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.',
+  },
+  {
+    q: 'What if nothing bad is there, I just do not show up?',
+    a: 'That is the Build plan: help you appear accurately on Google and in the places people look, including a Business Profile when you qualify.',
+  },
+  {
+    q: 'What does the free scan include?',
+    a: 'A private report of what we can verify on page one, what belongs to you, and a recommended next step. If there is nothing to fix, we say so.',
+  },
+  {
+    q: 'What does it cost?',
+    a: 'Your free scan includes the figure for your case before you pay. Plans are month to month, and you can cancel anytime.',
+  },
+  {
+    q: 'How long does it take?',
+    a: 'The report is aimed at about 20 minutes. Repair and presence work usually take months. We will not give a date for a result to move.',
+  },
+];
+
+const icons: Record<string, string> = { repair: 'repair', protect: 'protect', build: 'build', crisis: 'crisis' };
+---
+<Base
+  title={SITE.tagline}
+  ogTitle={SITE.tagline}
+  description="Repair, protect, or build your name in Google and AI search. Start with a free scan. We do not promise a removal, a ranking, or a date."
+  path="/"
+  pageType="home"
+  schema={[webSiteSchema(), faqSchema(faqs)]}
+>
+  <!-- 1. Hero + free scan -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <h1>We fix what Google says about you.</h1>
+        <p class="lede">Repair, protect, or build your name in search and AI. Start with a free scan.</p>
+        <QuickScan />
+      </div>
+      <div>
+        <SamplePreview />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Four services -->
+  <section class="section" aria-labelledby="what-we-do">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="what-we-do">What we do.</h2>
+        <p>Four ways we work, matched to where you are.</p>
+      </div>
+      <div class="card-grid card-grid--2">
+        {SERVICES.map((service) => (
+          <a class="card card--link" href={service.href}>
+            <span class="card-icon"><Icon name={icons[service.key]} /></span>
+            <h3>{service.name}</h3>
+            <p>{service.line}</p>
+            <span class="card-more">Learn about {service.name} <Icon name="arrow" class="arrow" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. How it works -->
+  <section class="section section--tint" aria-labelledby="how-it-works">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="how-it-works">How it works.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <h3>Find and verify.</h3>
+          <p>We check public results for your name or business and confirm what actually belongs to you.</p>
+        </li>
+        <li class="step">
+          <h3>Choose the route.</h3>
+          <p>Remove what qualifies, push down what cannot be removed, or build what is missing.</p>
+        </li>
+        <li class="step">
+          <h3>Do the work and show proof.</h3>
+          <p>We build or request the changes, then show you what moved, with links.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. Proof strip. Real proof assets go here once Branden supplies them:
+       [PLACEHOLDER: needs real asset from Branden] review source, one consented result, founder name. -->
+  <section class="section" aria-label="What we check">
+    <div class="container">
+      <p class="proof-strip">What we check, and <a href="/about#limits">what we cannot promise</a>.</p>
+    </div>
+  </section>
+
+  <!-- 5. FAQ -->
+  <section class="section" aria-labelledby="questions">
+    <div class="container reading">
+      <div class="section-head">
+        <h2 id="questions">Common questions.</h2>
+      </div>
+      <Faq items={faqs} />
+    </div>
+  </section>
+
+  <!-- 6. Final CTA -->
+  <CtaBand title="Find out what page one says about you." />
+</Base>

@@ -1,0 +1,22 @@
+---
+// One field + "Get my free scan". Opens the full form with the name pre-filled.
+import Icon from './Icon.astro';
+import { SITE, mailto } from '../config/site';
+interface Props {
+  id?: string;
+  variant?: 'default' | 'presence';
+  label?: string;
+  showEmail?: boolean;
+}
+const { id = 'heroScan', variant = 'default', label = 'Name or business', showEmail = true } = Astro.props;
+---
+<form class="quick-scan" action="/free-scan" method="get" data-quick-scan data-variant={variant} role="search" aria-label="Start a free scan">
+  <label for={id}>{label}</label>
+  <div class="quick-scan-row">
+    <input id={id} name="name" type="text" autocomplete="name" maxlength="120" placeholder="Your name or business" />
+    <button class="btn btn--primary" type="submit">Get my free scan <Icon name="arrow" class="arrow" /></button>
+  </div>
+  {variant === 'presence' && <input type="hidden" name="variant" value="presence" />}
+</form>
+<p class="promise"><Icon name="checkCircle" /><span>{SITE.promise}</span></p>
+{showEmail && <p class="hero-contact">Prefer email? <a href={mailto()}>{SITE.email}</a></p>}

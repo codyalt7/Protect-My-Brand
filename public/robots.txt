@@ -1,0 +1,6 @@
+# Protect My Brand. Public pages are open to search and AI crawlers.
+User-agent: *
+Allow: /
+Disallow: /thank-you
+
+Sitemap: https://www.protectmybrand.com/sitemap.xml

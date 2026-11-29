@@ -1,0 +1,42 @@
+---
+// Calm, clearly labeled sample of a scan report. Not a real report, no fear stamps.
+interface Props { kind?: 'repair' | 'presence' }
+const { kind = 'repair' } = Astro.props;
+const rows = kind === 'presence'
+  ? [
+      { title: 'yourbusiness.com', meta: 'Your website · Verified as yours', tag: 'Keep', tone: 'ok' },
+      { title: 'Google Business Profile', meta: 'Not found for this name and city', tag: 'Build', tone: 'blue' },
+      { title: 'Directory listing', meta: 'Old phone number and address', tag: 'Correct', tone: 'warn' },
+      { title: 'Same-name company', meta: 'Different state · Not you', tag: 'Ignore', tone: '' },
+      { title: 'AI answer check', meta: 'No accurate source to cite yet', tag: 'Build', tone: 'blue' },
+    ]
+  : [
+      { title: 'yourname.com', meta: 'Your website · Verified as yours', tag: 'Keep', tone: 'ok' },
+      { title: 'Forum thread · forum.example.com', meta: 'Verified match · Position 4', tag: 'Push down', tone: 'blue' },
+      { title: 'Review site listing', meta: 'Verified match · Policy may apply', tag: 'Request removal', tone: 'warn' },
+      { title: 'News article · news.example.com', meta: 'Same name, different person', tag: 'Not you', tone: '' },
+      { title: 'AI answer check', meta: 'Cites an outdated profile', tag: 'Correct source', tone: 'blue' },
+    ];
+const next = kind === 'presence' ? 'Build' : 'Repair';
+---
+<figure class="sample" aria-label="Sample report. Illustrative preview, not a real report.">
+  <div class="sample-top">
+    <div>
+      <div class="sample-title">Private scan report</div>
+      <div class="sample-sub">Name or business · City, State</div>
+    </div>
+    <span class="tag">Sample</span>
+  </div>
+  <ul class="sample-list">
+    {rows.map((row) => (
+      <li class="sample-row">
+        <div><b>{row.title}</b><span class="meta">{row.meta}</span></div>
+        <span class:list={['tag', 'sample-route', row.tone && `tag--${row.tone}`]}>{row.tag}</span>
+      </li>
+    ))}
+  </ul>
+  <figcaption class="sample-foot">
+    <span>Recommended next step: <strong>{next}</strong></span>
+    <span>Illustrative preview. Not a real report.</span>
+  </figcaption>
+</figure>

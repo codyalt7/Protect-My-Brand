@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import ServiceHero from '../../components/ServiceHero.astro';
+import PriceSection from '../../components/PriceSection.astro';
+import Limits from '../../components/Limits.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { faqSchema, serviceSchema, breadcrumbSchema, type QA } from '../../lib/schema';
+
+const path = '/services/reputation-repair';
+const description = 'A repair plan starts with what searchers actually see. We remove what qualifies and work to push down the rest. Free scan. No promise of a ranking or a date.';
+const faqs: QA[] = [
+  { q: 'Can every article come down?', a: 'Not every article. Lawful, accurate pages often stay. We push those down when we can.' },
+  { q: 'How long does suppression take?', a: 'Usually months, not days. Search engines decide what moves and when.' },
+  { q: 'What do you show me each month?', a: 'A report with links to what we published, requested, or measured.' },
+];
+---
+<Base
+  title="Reputation Repair | Protect My Brand"
+  description={description}
+  path={path}
+  pageType="service"
+  schema={[
+    serviceSchema({ name: 'Reputation Repair', serviceType: 'Online reputation repair', description, path }),
+    faqSchema(faqs),
+    breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Repair', path }]),
+  ]}
+>
+  <ServiceHero
+    eyebrow="Repair"
+    title="Remove what qualifies. Push down the rest."
+    lede="Some results can come down when a platform or publisher policy allows it. Many lawful pages cannot. For those, we build accurate pages that can compete."
+  />
+
+  <section class="section section--tint" aria-labelledby="routes">
+    <div class="container">
+      <div class="section-head"><h2 id="routes">The three routes.</h2></div>
+      <div class="card-grid card-grid--3">
+        <div class="card"><span class="card-index">01</span><h3>Removal</h3><p>When a platform or publisher policy applies.</p></div>
+        <div class="card"><span class="card-index">02</span><h3>Correction</h3><p>When the source can fix an error.</p></div>
+        <div class="card"><span class="card-index">03</span><h3>Suppression</h3><p>Building stronger, accurate pages — not deleting the old one.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="included">
+    <div class="container split">
+      <div><h2 id="included">What is included.</h2></div>
+      <ul class="check-list">
+        <li>A verified report of what is ranking and what belongs to you.</li>
+        <li>A written plan for each result: remove, correct, or push down.</li>
+        <li>New or improved assets meant to compete on page one.</li>
+        <li>Proof of every move, with links.</li>
+        <li>Ongoing work and monitoring while you are on a monthly plan.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Limits and price">
+    <div class="container card-grid card-grid--2">
+      <Limits id="limits">
+        <p>We do not promise that a particular link will disappear, that a ranking will arrive by a deadline, or that a result will be invisible to everyone. We do not post fake reviews. We will not claim a result can be deleted before we check the source and the applicable route.</p>
+      </Limits>
+      <PriceSection service="repair" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="repair-faq">
+    <div class="container reading">
+      <div class="section-head"><h2 id="repair-faq">Questions about Repair.</h2></div>
+      <Faq items={faqs} />
+      <p class="related mt-48">Related: <a href="/services/reputation-monitoring">Protect</a><a href="/services/build-visibility">Build</a><a href="/compare">Compare plans</a></p>
+    </div>
+  </section>
+
+  <CtaBand title="Start with what page one actually shows." secondary="email" />
+</Base>

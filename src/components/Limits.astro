@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro';
+interface Props { title?: string; id?: string }
+const { title = 'What we cannot promise', id } = Astro.props;
+---
+<div class="limits" id={id}>
+  <h3><Icon name="info" />{title}</h3>
+  <slot />
+</div>

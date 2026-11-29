@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+import ServiceHero from '../../components/ServiceHero.astro';
+import PriceSection from '../../components/PriceSection.astro';
+import Limits from '../../components/Limits.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import SamplePreview from '../../components/SamplePreview.astro';
+import Icon from '../../components/Icon.astro';
+import { mailto } from '../../config/site';
+import { faqSchema, serviceSchema, breadcrumbSchema, type QA } from '../../lib/schema';
+
+const path = '/services/build-visibility';
+const description = 'If your name or business barely appears in search, we help you show up accurately. Free presence scan. No promise of a knowledge panel.';
+const faqs: QA[] = [
+  { q: 'Do I need this if nothing bad is ranking?', a: 'Yes, if your name search is thin, missing, or confusing. That is what Build is for.' },
+  { q: 'Can you get me a knowledge panel?', a: 'No one can sell a knowledge panel. We can improve the accurate sources Google uses; Google decides.' },
+  { q: 'Do I qualify for a Business Profile?', a: 'Only if the business meets Google’s current rules. We will check and tell you.' },
+  { q: 'How long does it take?', a: 'Setup work starts after your scan and a written plan. Search engines decide what appears and when. We will not give a date for a result to move.' },
+];
+
+const groups = [
+  { title: 'Presence audit', text: 'What appears for your name or business, and what is missing, with links and dates.' },
+  { title: 'Google Business Profile', text: 'Setup, cleanup, and verification support when the business qualifies under Google’s rules. Google decides verification.' },
+  { title: 'Branded search buildout', text: 'A clear bio or company page, plus accurate pages meant to compete for your name search.' },
+  { title: 'Profiles', text: 'Setup or cleanup on high-authority sites that fit the case, for example LinkedIn and Crunchbase.' },
+  { title: 'Press', text: 'A press release, clearly labeled as such, and outreach for guest or podcast placements where it fits.' },
+  { title: 'Schema and knowledge graph', text: 'Structured data on owned pages. Wikidata or knowledge-panel support only where the subject is eligible. Nobody can buy a knowledge panel.' },
+  { title: 'AI answers', text: 'We check how major assistants describe you and work on accurate, citable sources. No one controls what an assistant says.' },
+  { title: 'International and multilingual', text: 'Extra-language or extra-country profiles, only when that is in the plan.' },
+  { title: 'Reviews', text: 'The same invitation sent to every customer. No incentives, no fake reviews.' },
+  { title: 'Monthly scorecard', text: 'A note on what went live, with links.' },
+];
+---
+<Base
+  title="Build Your Google Presence | Protect My Brand"
+  description={description}
+  path={path}
+  pageType="service"
+  variant="presence"
+  schema={[
+    serviceSchema({ name: 'Build (Google Fix)', serviceType: 'Online presence and branded search buildout', description, path }),
+    faqSchema(faqs),
+    breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Build', path }]),
+  ]}
+>
+  <section class="page-hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">Build</p>
+        <h1>Be easy to find, and described accurately.</h1>
+        <p class="lede">For people and businesses with little or no Google presence — even if nothing bad is ranking. We help you show up with accurate profiles and pages. We cannot promise a knowledge panel, a page-one position, or what an AI assistant will say.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="/free-scan?variant=presence" data-scan-trigger data-variant="presence">Get my free scan <Icon name="arrow" class="arrow" /></a>
+          <a class="text-link" href={mailto()}>Email us</a>
+        </div>
+      </div>
+      <div><SamplePreview kind="presence" /></div>
+    </div>
+  </section>
+
+  <section class="section section--tint section--compact" aria-label="Who this is for">
+    <div class="container">
+      <p class="reading"><strong>Who this is for:</strong> <span class="muted">New founders, local businesses with no Business Profile, doctors, attorneys, creators and influencers, and brands whose name search is thin or confusing.</span></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="build-what">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="build-what">What we do.</h2>
+        <p>This is the Google Fix: the work that makes a thin or missing presence accurate and easy to find. Each plan uses the pieces your case needs.</p>
+      </div>
+      <div class="card-grid card-grid--2">
+        {groups.map((group) => (
+          <div class="card"><h3>{group.title}</h3><p>{group.text}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="build-how">
+    <div class="container">
+      <div class="section-head"><h2 id="build-how">How it works.</h2></div>
+      <ol class="steps">
+        <li class="step"><h3>Audit what is missing.</h3><p>Your presence scan shows what appears, what is wrong, and what is absent.</p></li>
+        <li class="step"><h3>Build or request the accurate assets.</h3><p>Profiles, pages, and listings that fit your case and the platforms’ rules.</p></li>
+        <li class="step"><h3>Show proof each month.</h3><p>A scorecard with links to everything that went live.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Limits and price">
+    <div class="container card-grid card-grid--2">
+      <Limits title="Limits and eligibility">
+        <p>Google decides Business Profile verification and what appears in knowledge panels. Wikipedia and Wikidata have their own rules; paid Wikipedia work, if ever offered, must follow disclosure rules and is never guaranteed to be accepted. We will say no when a request does not qualify.</p>
+      </Limits>
+      <PriceSection service="build" fallback="Build plans are quoted after your presence scan. Month to month after setup. Your scan names the figure for your case before you pay." />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="build-faq">
+    <div class="container reading">
+      <div class="section-head"><h2 id="build-faq">Questions about Build.</h2></div>
+      <Faq items={faqs} />
+      <p class="related mt-48">Related: <a href="/services/reputation-repair">Repair</a><a href="/services/reputation-monitoring">Protect</a><a href="/compare">Compare plans</a></p>
+    </div>
+  </section>
+
+  <CtaBand title="See what shows up for your name, and what is missing." secondary="email" variant="presence" />
+</Base>

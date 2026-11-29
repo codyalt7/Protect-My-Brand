@@ -1,0 +1,30 @@
+import type { APIRoute } from 'astro';
+import { SITE } from '../config/site';
+import { LANDERS } from '../data/landers';
+
+// Indexable pages only. /thank-you, /404, and staging never appear here.
+const PAGES = [
+  '/',
+  '/services/reputation-repair',
+  '/services/reputation-monitoring',
+  '/services/build-visibility',
+  '/services/crisis-response',
+  '/free-scan',
+  '/about',
+  '/contact',
+  '/compare',
+  '/legal/privacy',
+  '/legal/terms',
+  '/legal/cookies',
+  ...LANDERS.map((lander) => `/lp/${lander.slug}`),
+];
+
+export const GET: APIRoute = () => {
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${PAGES.map((path) => `  <url><loc>${SITE.url}${path === '/' ? '/' : path}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}
+</urlset>
+`;
+  return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+};

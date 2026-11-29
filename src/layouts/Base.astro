@@ -1,0 +1,144 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Logo from '../components/Logo.astro';
+import ScanForm from '../components/ScanForm.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, DECISIONS, mailto } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Canonical path, e.g. "/about". */
+  path: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  noindex?: boolean;
+  schema?: Record<string, unknown>[];
+  /** site = full header/footer; lander = logo + privacy only; bare = logo only. */
+  chrome?: 'site' | 'lander' | 'bare';
+  /** Include the scan dialog on this page. /free-scan renders the form inline instead. */
+  scanDialog?: boolean;
+  variant?: 'default' | 'presence';
+  /** Load the scanner without a dialog (used by /free-scan, which renders the form inline). */
+  loadScanner?: boolean;
+  /** Used for the GA4 view_service event and page-level analytics. */
+  pageType?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  ogTitle = title,
+  ogDescription = description,
+  noindex = false,
+  schema = [],
+  chrome = 'site',
+  scanDialog = true,
+  variant = 'default',
+  loadScanner = false,
+  pageType = 'page',
+} = Astro.props;
+
+const canonical = SITE.url + (path === '/' ? '/' : path);
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${SITE.url}/#organization`,
+  name: SITE.name,
+  legalName: SITE.legalName,
+  url: `${SITE.url}/`,
+  logo: `${SITE.url}/apple-touch-icon.png`,
+  image: SITE.ogImage,
+  email: SITE.email,
+  slogan: SITE.tagline,
+  founder: { '@type': 'Person', name: SITE.founder },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: SITE.city,
+    addressRegion: SITE.region,
+    addressCountry: SITE.country,
+  },
+  areaServed: 'US',
+  contactPoint: { '@type': 'ContactPoint', email: SITE.email, contactType: 'customer support', availableLanguage: 'en' },
+  ...(DECISIONS.sameAs.length ? { sameAs: DECISIONS.sameAs } : {}),
+};
+const jsonLd = [organization, ...schema];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={SITE.ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Protect My Brand: your name, fixed and built in Google and AI search." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={ogDescription} />
+    <meta name="twitter:image" content={SITE.ogImage} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    {jsonLd.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+    <script src="/js/config.js" defer></script>
+    <script src="/js/tags.js" defer></script>
+    <script src="/js/site.js" defer></script>
+    {(scanDialog || loadScanner) && <script src="/js/scanner.js" defer></script>}
+  </head>
+  <body data-page-type={pageType} data-scan-variant={variant}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {chrome === 'site' && <Header />}
+    {chrome !== 'site' && (
+      <header class="lander-header">
+        <div class="container">
+          <a class="brand" href="/" aria-label="Protect My Brand, home"><Logo /><span>{SITE.name}</span></a>
+          {chrome === 'lander' && <a class="text-link small" href={mailto()}>{SITE.email}</a>}
+        </div>
+      </header>
+    )}
+
+    <main id="main">
+      <slot />
+    </main>
+
+    {chrome === 'site' && <Footer />}
+    {chrome === 'lander' && (
+      <footer class="lander-footer">
+        <div class="container">
+          <span>&copy; {SITE.copyrightYear} {SITE.legalName}. {SITE.tagline}</span>
+          <span><a href="/legal/privacy">Privacy</a> · <a href="/legal/terms">Terms</a> · <button type="button" class="link-button" data-consent-open>Cookie choices</button></span>
+        </div>
+      </footer>
+    )}
+
+    {scanDialog && (
+      <dialog class="scan-dialog" id="scanDialog" aria-labelledby="scanTitle">
+        <button class="dialog-close" type="button" data-scan-close aria-label="Close the scan form"><Icon name="close" /></button>
+        <ScanForm mode="dialog" variant={variant} />
+      </dialog>
+    )}
+
+    <div class="consent" id="consentBanner" role="region" aria-label="Cookie choices" hidden>
+      <p>We use cookies to measure which ads bring people to the free scan. You can decline; the site and the scan still work. <a href="/legal/cookies">Cookie notice</a></p>
+      <div class="actions">
+        <button class="btn btn--quiet btn--sm" type="button" data-consent="denied">Decline</button>
+        <button class="btn btn--primary btn--sm" type="button" data-consent="granted">Accept</button>
+      </div>
+    </div>
+  </body>
+</html>

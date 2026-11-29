@@ -1,0 +1,51 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import { SITE, LEGAL_UPDATED } from '../../config/site';
+// COUNSEL REVIEW REQUIRED: Under-18 scan option, state privacy law notices.
+---
+<Legal title="Privacy Policy" metaTitle="Privacy Policy | Protect My Brand" description="How Protect My Brand LLC handles information from the website, free scan, and services." path="/legal/privacy" updated={LEGAL_UPDATED.privacy}>
+  <p>This policy explains how {SITE.legalName} handles information submitted through our website, free reputation scan, client onboarding, and related services.</p>
+
+  <h2>Information we collect</h2>
+  <p>We may collect your name, business name, location, age range, email address, website, social or public profile information, messages, billing status, and information you choose to provide. We may also collect limited technical information such as IP address, browser data, security-check results, and submission timestamps to operate the service and prevent abuse.</p>
+
+  <h2>Public-source reputation information</h2>
+  <p>When you request a scan, we may search and process information that is publicly available through search engines, websites, review platforms, news sources, forums, social platforms, directories, and public records. A scan may contain incomplete or mismatched information. Findings are reviewed before being treated as verified.</p>
+
+  <h2>How we use information</h2>
+  <ul>
+    <li>Provide, secure, and improve reputation scans and managed services.</li>
+    <li>Distinguish you from people or businesses with similar names.</li>
+    <li>Email you your report and communicate about your request, account, payment, or service progress.</li>
+    <li>Prevent duplicate scans, fraud, spam, and misuse.</li>
+    <li>Measure which ads lead people to request a free scan.</li>
+    <li>Maintain service records and comply with legal obligations.</li>
+  </ul>
+
+  <h2>Service providers</h2>
+  <p>We may use vetted providers for hosting, databases, security checks (including Cloudflare Turnstile), public search data, communications, payment processing, analytics, and service delivery. These providers receive only the information reasonably needed for their function and operate under their own terms and privacy practices.</p>
+
+  <h2>Advertising measurement</h2>
+  <p>We use measurement tools from advertising partners to understand which ads lead people to request a free scan:</p>
+  <ul>
+    <li><strong>Google Ads</strong>, including conversion measurement. When you start a free scan, a securely hashed (scrambled) version of your email address may be sent to Google to match the visit to an ad (Enhanced Conversions).</li>
+    <li><strong>OpenAI (ChatGPT ads)</strong> measurement pixel, which records page visits and a lead event when a scan starts. It does not receive your name or email.</li>
+  </ul>
+  <p>These tools may collect information such as pages visited, device and browser details, and general location. We will update this policy before adding any other analytics or advertising tool. See our <a href="/legal/cookies">Cookie notice</a> for your choices.</p>
+
+  <h2>Sharing and selling</h2>
+  <p>We do not sell personal information for money. We may share information with service providers, professional advisers, or authorities when reasonably necessary to deliver the service, protect rights and safety, investigate misuse, or comply with law. Advertising measurement may count as “sharing” under some state privacy laws; you can opt out at any time with “Cookie choices” in the site footer, and we honor Global Privacy Control signals. Payment information is handled by the payment provider and is not stored directly in the public website.</p>
+
+  <h2>Retention and security</h2>
+  <p>We retain information for as long as reasonably necessary to provide services, maintain records, prevent abuse, resolve disputes, and meet legal obligations. We use administrative and technical safeguards, but no online system can be guaranteed completely secure.</p>
+
+  <h2>Your choices</h2>
+  <p>You may ask to access, correct, or delete information you submitted, subject to legal, security, fraud-prevention, and recordkeeping requirements. You may opt out of nonessential marketing communications and of advertising measurement at any time.</p>
+
+  <h2>Children</h2>
+  <!-- COUNSEL: the scan form keeps an "Under 18" age option from the live site. Decide whether it stays. -->
+  <p>Our services are not directed to children, and we do not market to them. If you are under 18, please ask a parent or legal guardian to contact us.</p>
+
+  <h2>Contact</h2>
+  <p>Questions or privacy requests may be sent to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+</Legal>

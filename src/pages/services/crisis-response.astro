@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import PriceSection from '../../components/PriceSection.astro';
+import Limits from '../../components/Limits.astro';
+import Icon from '../../components/Icon.astro';
+import { serviceSchema, breadcrumbSchema } from '../../lib/schema';
+import { SITE, mailto, bookCallHref } from '../../config/site';
+
+const path = '/services/crisis-response';
+const description = 'If a new story or post is spreading, talk to a person. We help you assess the result and choose a path. We do not promise a takedown.';
+---
+<Base
+  title="Crisis Reputation Support | Protect My Brand"
+  description={description}
+  path={path}
+  pageType="service"
+  schema={[
+    serviceSchema({ name: 'Crisis Response', serviceType: 'Reputation crisis support', description, path }),
+    breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Crisis', path }]),
+  ]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Crisis</p>
+      <h1>If something just broke, talk to a person today.</h1>
+      <p class="lede">For sudden news, a viral post, or a result that is spreading now. This path starts with a conversation, not a form you have to finish first.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={mailto('Crisis')}><Icon name="mail" />Email us: subject “Crisis”</a>
+        <a class="btn btn--quiet" href={bookCallHref()} data-track="book_call_click">Book a call</a>
+      </div>
+      <p class="mt-16 small muted">Tell us it is urgent in the subject line. A person will reply. Still want the report? <a href="/free-scan" data-scan-trigger>Get my free scan</a>.</p>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="when">
+    <div class="container split">
+      <div><h2 id="when">When to use this.</h2></div>
+      <div>
+        <ul class="check-list">
+          <li>A new article about you or your business.</li>
+          <li>A viral thread or post.</li>
+          <li>A serious false claim.</li>
+          <li>A situation already in the press.</li>
+        </ul>
+        <p class="mt-24 muted">If it can wait for a standard repair plan, use <a href="/services/reputation-repair">Repair</a> instead.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="crisis-can">
+    <div class="container split">
+      <div><h2 id="crisis-can">What we can do.</h2></div>
+      <ul class="check-list">
+        <li>Faster monitoring of the names and terms involved.</li>
+        <li>Publisher or platform outreach where a policy may apply.</li>
+        <li>Accurate response content.</li>
+        <li>Introductions to legal counsel when a defamation question is involved. We are not a law firm.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Limits and price">
+    <div class="container card-grid card-grid--2">
+      <Limits>
+        <p>We cannot stop every story. We cannot promise a takedown or a timeline. Legal strategy stays with attorneys.</p>
+      </Limits>
+      <PriceSection service="crisis" />
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="container">
+      <h2>Talk to a person.</h2>
+      <p>Email {SITE.email} with the subject “Crisis,” or book a call.</p>
+      <div class="actions">
+        <a class="btn btn--on-dark" href={mailto('Crisis')}>Email us</a>
+        <a class="btn btn--ghost-dark" href={bookCallHref()} data-track="book_call_click">Book a call</a>
+      </div>
+    </div>
+  </section>
+</Base>

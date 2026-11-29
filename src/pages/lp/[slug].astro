@@ -1,0 +1,123 @@
+---
+import Base from '../../layouts/Base.astro';
+import QuickScan from '../../components/QuickScan.astro';
+import SamplePreview from '../../components/SamplePreview.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import { LANDERS, type Lander } from '../../data/landers';
+import { SITE, DECISIONS, PRICE_FALLBACK, mailto } from '../../config/site';
+import { faqSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return LANDERS.map((lander) => ({ params: { slug: lander.slug }, props: { lander } }));
+}
+
+const { lander } = Astro.props as { lander: Lander };
+const presence = lander.variant === 'presence';
+const priceLine = presence ? 'Your presence scan includes the figure for your case.' : PRICE_FALLBACK;
+const cancel = DECISIONS.cancelAnytime ? 'Paid plans are month to month, and you can cancel anytime.' : 'Paid plans are month to month.';
+---
+<Base
+  title={lander.metaTitle}
+  description={lander.metaDescription}
+  path={`/lp/${lander.slug}`}
+  chrome="lander"
+  variant={lander.variant}
+  pageType="lander"
+  schema={[faqSchema(lander.faqs)]}
+>
+  <!-- Avatar: {lander.avatar} -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <h1 class="lander-h1">{lander.h1}</h1>
+        <p class="lede">{lander.sub}</p>
+        {lander.note && <p class="mt-12 small muted">{lander.note}</p>}
+        <QuickScan id={`scan-${lander.slug}`} variant={lander.variant} showEmail={false} />
+      </div>
+      <div><SamplePreview kind={lander.kind} /></div>
+    </div>
+  </section>
+
+  {lander.situations && (
+    <section class="section section--tint" aria-labelledby="situations">
+      <div class="container split">
+        <div><h2 id="situations">{lander.situations.title}</h2></div>
+        <ul class="dash-list">{lander.situations.items.map((item) => <li>{item}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="mechanism">
+    <div class="container split">
+      <div><h2 id="mechanism">{lander.mechanism.title}</h2></div>
+      <div class="stack">
+        <p class="reading">{lander.mechanism.text}</p>
+        <ol class="steps steps--stack mt-24">
+          <li class="step"><h3>Verify what is yours.</h3></li>
+          {presence
+            ? <li class="step"><h3>Build what is missing.</h3></li>
+            : <li class="step"><h3>Remove what qualifies, push down the rest.</h3></li>}
+          <li class="step"><h3>Show proof, with links.</h3></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="hard">
+    <div class="container split">
+      <div><h2 id="hard">{lander.hard.title}</h2></div>
+      <p class="reading muted">{lander.hard.text}</p>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="why">
+    <div class="container split">
+      <div><h2 id="why">Why Protect My Brand.</h2></div>
+      <ul class="check-list">{lander.why.map((item) => <li>{item}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Timeline, price, and risk">
+    <div class="container card-grid card-grid--3">
+      <div class="limits">
+        <h2 class="h-sm"><Icon name="info" />Honest timeline</h2>
+        <p>{lander.limits}</p>
+      </div>
+      <div class="price-box">
+        <h2 class="h-sm">What it costs</h2>
+        <p>{priceLine} {cancel}</p>
+      </div>
+      <div class="price-box">
+        <h2 class="h-sm">What you risk</h2>
+        <p>{SITE.promise}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="What we check">
+    <div class="container">
+      <!-- [PLACEHOLDER: needs real asset from Branden] up to three real proof items. -->
+      <p class="proof-strip">What we check, and <a href="/about#limits">what we cannot promise</a>. Questions? <a href={mailto()}>{SITE.email}</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="lander-faq">
+    <div class="container reading">
+      <div class="section-head"><h2 id="lander-faq">Common questions.</h2></div>
+      <Faq items={lander.faqs} />
+      {lander.related && (
+        <p class="related mt-48">{lander.related.map((link) => <a href={link.href}>{link.label}</a>)}</p>
+      )}
+    </div>
+  </section>
+
+  <section class="cta-plain">
+    <div class="container">
+      <h2>{presence ? 'Find out what shows up for you, and what is missing.' : 'Find out what page one says about you.'}</h2>
+      <div class="mt-24">
+        <QuickScan id={`scan2-${lander.slug}`} variant={lander.variant} />
+      </div>
+    </div>
+  </section>
+</Base>

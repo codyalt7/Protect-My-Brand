@@ -1,0 +1,160 @@
+---
+/**
+ * The free-scan form. Same fields, same payload, same Railway API as the
+ * live site (brief §13). Restyled into two steps; the POST body is unchanged.
+ * Rendered inline on /free-scan, or inside a <dialog> on every other page.
+ */
+import '../styles/scan.css';
+import Icon from './Icon.astro';
+import { SITE } from '../config/site';
+
+interface Props {
+  mode?: 'dialog' | 'inline';
+  variant?: 'default' | 'presence';
+}
+const { mode = 'dialog', variant = 'default' } = Astro.props;
+
+const COPY = {
+  default: {
+    title: 'Start your free scan.',
+    line: 'We check public results and verify matches before showing findings. Your report is private.',
+  },
+  presence: {
+    title: 'Start your free presence scan.',
+    line: 'We check what appears for your name or business, what is missing, and a recommended next step. Your report is private.',
+  },
+};
+const copy = COPY[variant];
+const showHead = mode === 'dialog';
+---
+<div class="scan-shell" data-scan-root data-variant={variant} data-mode={mode}>
+  {/* Step: details (two parts of one form) */}
+  <section class="scan-step" data-step="details" aria-labelledby={showHead ? 'scanTitle' : undefined}>
+    <div class="scan-progress" aria-hidden="true">
+      <span data-part-label>Step 1 of 2</span><i style="--p:50%" data-part-bar></i>
+    </div>
+    {showHead && (
+      <div class="scan-head">
+        <h2 id="scanTitle" data-copy-title data-title-default={COPY.default.title} data-title-presence={COPY.presence.title}>{copy.title}</h2>
+        <p data-copy-line data-line-default={COPY.default.line} data-line-presence={COPY.presence.line}>{copy.line}</p>
+      </div>
+    )}
+
+    <form class="scan-form" id="deliveryForm" novalidate>
+      <div class="form-alert" id="formValidationMessage" role="alert" aria-live="assertive" tabindex="-1" hidden></div>
+
+      <fieldset class="scan-part" data-part="1">
+        <legend class="sr-only">Who should we scan?</legend>
+        <div class="field">
+          <label for="scanSubject">Name or business</label>
+          <input id="scanSubject" name="subject" autocomplete="name" required maxlength="120" placeholder="Your name or business" />
+        </div>
+        <div class="field">
+          <label for="scanEmail">Email address</label>
+          <input id="scanEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="you@email.com" aria-describedby="scanEmailHint" />
+          <span class="hint" id="scanEmailHint">Your private report goes to this email — use a real one you check.</span>
+        </div>
+        <div class="scan-actions">
+          <button class="btn btn--primary" type="button" data-next>Continue <Icon name="arrow" class="arrow" /></button>
+        </div>
+      </fieldset>
+
+      <fieldset class="scan-part" data-part="2" hidden>
+        <legend class="sr-only">Help us find the right match</legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="scanCity">City</label>
+            <input id="scanCity" name="city" autocomplete="address-level2" required maxlength="120" placeholder="e.g. Miami" />
+          </div>
+          <div class="field">
+            <label for="scanRegion">State / region</label>
+            <input id="scanRegion" name="region" autocomplete="address-level1" required maxlength="120" placeholder="e.g. FL or Florida" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="scanAge">Age range</label>
+          {/* COUNSEL: "Under 18" kept from the live form until counsel decides (brief: open decisions). */}
+          <select id="scanAge" name="age_range" required aria-describedby="scanAgeHint">
+            <option value="">Choose your age range</option>
+            <option value="under-18">Under 18</option>
+            <option value="18-24">18–24</option>
+            <option value="25-34">25–34</option>
+            <option value="35-44">35–44</option>
+            <option value="45-54">45–54</option>
+            <option value="55-64">55–64</option>
+            <option value="65+">65+</option>
+          </select>
+          <span class="hint" id="scanAgeHint">No birth date needed. This helps separate people with the same name.</span>
+        </div>
+        <div class="field">
+          <label for="scanSocial">Social profile or username <span class="optional">(optional)</span></label>
+          <input id="scanSocial" name="social_profile" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="@username or link" aria-describedby="scanSocialHint" />
+          <span class="hint" id="scanSocialHint">Add the platform if you know it, for example Instagram @yourname.</span>
+        </div>
+        <details class="match-help">
+          <summary>Help us find the right you <span class="optional">(optional)</span></summary>
+          <div class="inner">
+            <div class="field">
+              <label for="scanOtherNames">Other names or nicknames</label>
+              <input id="scanOtherNames" name="other_names" maxlength="200" autocomplete="off" placeholder="Nicknames, maiden name, brand names" />
+            </div>
+            <div class="field">
+              <label for="scanPastCities">Past cities</label>
+              <input id="scanPastCities" name="past_cities" maxlength="200" autocomplete="off" placeholder="Earlier cities" />
+            </div>
+            <div class="field">
+              <label for="scanWebsite">Website or business domain</label>
+              <input id="scanWebsite" name="website_or_business" maxlength="200" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yoursite.com" />
+            </div>
+          </div>
+        </details>
+        <p class="scan-covers"><b>Every scan covers:</b> reviews, arrest and court records, old news, explicit content, and negative articles.</p>
+        <div class="field">
+          <label for="scanIssue">Anything specific? <span class="optional">(optional)</span></label>
+          <textarea id="scanIssue" name="specific_issue" maxlength="1000" rows="3" placeholder="A URL or issue you want us to check"></textarea>
+        </div>
+        <div class="turnstile-wrap" id="turnstileWidget" hidden></div>
+        <div class="captcha-message" id="captchaMessage" role="status" hidden>
+          <span id="captchaMessageText">Please complete the security check before starting your scan.</span>
+          <button type="button" id="retryCaptcha" hidden>Retry security check</button>
+        </div>
+        <label class="consent-field">
+          <input name="search_consent" type="checkbox" required />
+          <span>I authorize Protect My Brand to search public web, news, legal, forum and social results for this scan and agree to the <a href="/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/legal/terms" target="_blank" rel="noopener">Terms</a>.</span>
+        </label>
+        <div class="scan-actions">
+          <button class="back-link" type="button" data-back>Back</button>
+          <button class="btn btn--primary" type="submit">Get my free scan <Icon name="arrow" class="arrow" /></button>
+        </div>
+      </fieldset>
+    </form>
+    <p class="scan-promise"><Icon name="checkCircle" />{SITE.promise}</p>
+  </section>
+
+  {/* Step: confirm email (no conversion fires here) */}
+  <section class="scan-step" data-step="confirm-email" hidden tabindex="-1">
+    <div class="scan-head">
+      <h2>Check your email to start your free scan.</h2>
+      <p id="confirmEmailDetail">Open the link in that email to start your free scan. The scan does not start until you click the link.</p>
+    </div>
+    <p class="scan-legal">The email comes from {SITE.email}. If it is not in your inbox, check spam or promotions.</p>
+  </section>
+
+  {/* Step: sending / error / preview-only */}
+  <section class="scan-step" data-step="status" hidden tabindex="-1">
+    <div class="scan-head">
+      <h2 data-status-title>Starting your scan.</h2>
+    </div>
+    <div class="status-panel" data-status-panel aria-live="polite">
+      <div class="sending" data-status-sending><span class="spinner" aria-hidden="true"></span><span>Sending your details securely…</span></div>
+      <div data-status-error hidden>
+        <b data-error-title>We could not start your scan.</b>
+        <span data-error-detail>Your scan did not start. Please try again.</span>
+        <div class="actions">
+          <button class="btn btn--primary btn--sm" type="button" id="retryScan">Try again</button>
+          <button class="back-link" type="button" data-edit>Edit details</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

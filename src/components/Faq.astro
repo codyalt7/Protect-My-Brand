@@ -1,0 +1,13 @@
+---
+import type { QA } from '../lib/schema';
+interface Props { items: QA[]; open?: boolean }
+const { items, open = false } = Astro.props;
+---
+<div class="faq">
+  {items.map((item, index) => (
+    <details open={open && index === 0}>
+      <summary>{item.q}</summary>
+      <p class="answer">{item.a}</p>
+    </details>
+  ))}
+</div>

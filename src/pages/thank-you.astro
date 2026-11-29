@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, mailto, bookCallHref } from '../config/site';
+---
+<Base
+  title="Your deep scan is running | Protect My Brand"
+  description="Your deep scan is running. Your private report is aimed at about 20 minutes and is sent by email."
+  path="/thank-you"
+  noindex={true}
+  chrome="bare"
+  scanDialog={false}
+  pageType="thank-you"
+>
+  <section class="page-hero">
+    <div class="container reading">
+      <p class="eyebrow">Free scan</p>
+      <h1 id="thankYouHeadline">Your deep scan is running.</h1>
+      <p class="lede" id="thankYouDelivery">Your private report is aimed at about 20 minutes. It will be emailed to you from {SITE.email}.</p>
+      <p class="mt-16 muted">If you do not see it, check your spam or promotions folder for {SITE.email}. You can close this page; the report still arrives by email.</p>
+
+      <div class="status-panel mt-32" id="scanStatus" hidden aria-live="polite">
+        <b id="scanStatusTitle">Scan status</b>
+        <span id="scanStatusDetail"></span>
+      </div>
+
+      <h2 class="mt-48 h-sm">What happens while you wait.</h2>
+      <ol class="steps steps--stack mt-24">
+        <li class="step"><h3>We search public results.</h3><p>Web, news, legal, forum, and social results for the name you gave us.</p></li>
+        <li class="step"><h3>We verify what belongs to you.</h3><p>Same-name matches are common, so we check before we include anything.</p></li>
+        <li class="step"><h3>We send your private report.</h3><p>What we verified, why it ranks, and which route applies. If the scan is clean, we say so.</p></li>
+      </ol>
+
+      <hr class="rule mt-48" />
+      <p class="mt-24 muted">Questions while you wait? <a href={bookCallHref()} data-track="book_call_click">Book a call</a> or email <a href={mailto()}>{SITE.email}</a>.</p>
+    </div>
+  </section>
+  <script src="/js/thank-you.js" defer></script>
+</Base>

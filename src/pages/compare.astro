@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Limits from '../components/Limits.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { DECISIONS, SUGGESTED_PRICES, COMPARE_CHECKED, COMPARE_SOURCES } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+
+const show = DECISIONS.showPrices;
+const quoted = 'Quoted after your scan';
+const none = 'No public price for this exact service';
+const p = SUGGESTED_PRICES;
+
+// Competitor figures: brief §12.1, from each firm's own site, checked 28 Nov 2026.
+const rows = [
+  {
+    service: 'Repair: entry',
+    pros: ['$3,000/mo', 'Essential: 2 search terms'],
+    x: ['From $3,000/mo', 'Targeted Suppression: 1–2 negative results'],
+    us: show ? [p.repair[0].price, 'Repair Core · no setup fee'] : [quoted, ''],
+  },
+  {
+    service: 'Repair: wider scope',
+    pros: ['$5,000/mo', 'Growth: 3 search terms'],
+    x: ['From $5,000/mo', 'Full Suppression: multiple negatives'],
+    us: show ? [p.repair[1].price, 'Repair Plus · no setup fee'] : [quoted, ''],
+  },
+  {
+    service: 'Repair: intensive',
+    pros: ['$7,500/mo', 'Elite: 5 search terms'],
+    x: [none, ''],
+    us: show ? [p.repair[2].price, 'Repair Intensive · no setup fee'] : [quoted, ''],
+  },
+  {
+    service: 'Repair: complex or multi-name',
+    pros: ['$10,000+/mo', 'VIP: 7 search terms'],
+    x: ['From $10,000/mo', 'Enterprise: multi-keyword, multi-language'],
+    us: show ? [p.repair[3].price, 'Repair Private · custom above'] : [quoted, ''],
+  },
+  {
+    service: 'Monitoring (Protect)',
+    pros: [none, ''],
+    x: ['From $2,000/mo', 'Ongoing protection after a campaign'],
+    us: show ? [`From ${p.protect[0].price}`, 'Watch plan with AI-answer checks'] : [quoted, ''],
+  },
+  {
+    service: 'Presence building (Build)',
+    pros: [none, ''],
+    x: ['From $3,000–$3,500/mo', 'Reputation SEO Core / Reputation Marketing'],
+    us: show ? [`${p.build[0].setup} + ${p.build[0].price}`, 'Build Starter · narrower scope'] : [quoted, ''],
+  },
+  {
+    service: 'Crisis',
+    pros: [none, ''],
+    x: ['From $8,000/mo', 'Custom campaigns'],
+    us: DECISIONS.showCrisisSetup ? ['Setup from $10,000', 'Severe cases up to $30,000'] : [quoted, ''],
+  },
+  {
+    service: 'First step',
+    pros: ['Free 30-minute consultation', ''],
+    x: ['Free assessment and tools', ''],
+    us: ['Free scan with a private report', 'No sales call required'],
+  },
+  {
+    service: 'Contract terms',
+    pros: ['Publishes “no setup fees” and “cancel anytime”', ''],
+    x: ['Says it does not lock clients into long-term contracts', ''],
+    us: ['Month to month', DECISIONS.cancelAnytime ? 'Cancel anytime' : ''],
+  },
+];
+---
+<Base
+  title="Compare Plans | Protect My Brand"
+  description={`Published starting prices from Reputation Pros, Reputation X, and Protect My Brand, last checked ${COMPARE_CHECKED}. Free scan. No promised ranking or date.`}
+  path="/compare"
+  pageType="compare"
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Compare us', path: '/compare' }])]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Compare us</p>
+      <h1>How our plans compare.</h1>
+      <p class="lede">Starting prices from each firm’s own site, last checked {COMPARE_CHECKED}. Their quote for your case may differ. We do not promise a better ranking, a removal, or a date.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="/free-scan" data-scan-trigger>Get my free scan <Icon name="arrow" class="arrow" /></a>
+        <span class="small muted">Start with a sourced report, then see the figure for your case.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="table-title">
+    <div class="container">
+      <h2 id="table-title" class="sr-only">Published starting prices</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Price comparison table, scrolls sideways on small screens">
+        <table class="compare-table">
+          <caption>Published starting points. Checked {COMPARE_CHECKED}.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Reputation Pros<sup>1</sup></th>
+              <th scope="col">Reputation X<sup>2</sup></th>
+              <th scope="col" class="us">Protect My Brand{!show && <sup>3</sup>}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr>
+                <th scope="row">{row.service}</th>
+                <td>{row.pros[0]}{row.pros[1] && <small>{row.pros[1]}</small>}</td>
+                <td>{row.x[0]}{row.x[1] && <small>{row.x[1]}</small>}</td>
+                <td class="us">{row.us[0]}{row.us[1] && <small>{row.us[1]}</small>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="footnotes">
+        <p>1. Reputation Pros public pricing section, <a href={COMPARE_SOURCES.pros} rel="nofollow noopener" target="_blank">reputationpros.com</a>, checked {COMPARE_CHECKED}.</p>
+        <p>2. <a href={COMPARE_SOURCES.x} rel="nofollow noopener" target="_blank">reputationx.com/pricing</a>, checked {COMPARE_CHECKED}. Reputation X describes these as sample investments and says pricing may vary.</p>
+        {!show && <p>3. Protect My Brand quotes each case after the free scan, in writing, before you pay.</p>}
+        <p>Wikipedia services are not compared here because we do not sell the same work.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="differently">
+    <div class="container split">
+      <div><h2 id="differently">How we work differently.</h2></div>
+      <ul class="check-list">
+        <li><b>A free scan that leads to a private report</b> <span>with links, dates, and ranks. No sales call required. If nothing needs work, we say so.</span></li>
+        <li><b>AI-answer checks are included</b> <span>in Protect and Repair plans. This is monitoring and source work, not a claim that we control what an assistant says.</span></li>
+        <li><b>A written monthly scorecard</b> <span>with sources and dates.</span></li>
+        <li><b>A dedicated Build path</b> <span>for people and businesses with little or no presence, not only a repair campaign.</span></li>
+        <li><b>Month-to-month plans.</b> <span>Reputation Pros also publishes “cancel anytime”, and Reputation X publishes that it does not lock clients into long-term contracts.</span></li>
+        <li><b>Transparent scope in writing</b> <span>before you pay.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Limits">
+    <div class="container reading">
+      <Limits title="Results vary">
+        <p>Search engines and publishers decide what stays and what moves. A lower price does not mean a faster or bigger result, and no firm can promise a removal, a ranking, or a date.</p>
+      </Limits>
+    </div>
+  </section>
+
+  <CtaBand title="See the figure for your case." secondary="email" />
+</Base>

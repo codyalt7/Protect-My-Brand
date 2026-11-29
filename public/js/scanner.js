@@ -1,0 +1,707 @@
+// Protect My Brand: free-scan client.
+//
+// Ported from the live app.js?v=live-42 (brief §13). The API contract is
+// unchanged: same Railway endpoints, same JSON body, same Turnstile site key,
+// same sessionStorage keys. What changed:
+//   - Two-step form (name + email, then location, details, consent).
+//   - Google Ads + ChatGPT lead conversions fire ONLY when the scan is accepted
+//     (scan_session_token + request_id returned). Never when the API only
+//     queued a confirmation email, never on errors, never off production.
+//   - No simulated progress. Preview hosts say plainly that no scan started.
+(function () {
+  var root = document.querySelector('[data-scan-root]');
+  if (!root) return;
+
+  var config = window.PMB_CONFIG || {};
+  var dialog = document.getElementById('scanDialog');
+  var form = document.getElementById('deliveryForm');
+  var alertBox = document.getElementById('formValidationMessage');
+  var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var PRESENCE_NOTE = 'Presence scan: check for a missing or unclaimed Business Profile and a thin name search.';
+  var state = { subject: '', city: '', region: '', match: 'business', email: '', website: '' };
+  var turnstileWidgetId = null;
+  var turnstileRenderPending = false;
+  var clientRequestId = null;
+  var intakeFailed = false;
+  var lastErrorCode = null;
+  var submitting = false;
+  var scanGeneration = 0;
+  var variant = root.getAttribute('data-variant') || 'default';
+
+  // A finished or abandoned intake must not reopen anything on the next visit.
+  clearLiveScanResume();
+
+  function track(name, params) {
+    try { if (typeof window.pmbTrack === 'function') window.pmbTrack(name, params || {}); } catch (_) {}
+  }
+
+  function newSubmissionId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    var bytes = new Uint8Array(24);
+    window.crypto.getRandomValues(bytes);
+    return Array.prototype.map.call(bytes, function (value) { return value.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  function clearLiveScanResume() {
+    ['pmbScanSessionToken', 'pmbResumeLiveScan'].forEach(function (key) {
+      try { sessionStorage.removeItem(key); } catch (_) {}
+      try { localStorage.removeItem(key); } catch (_) {}
+    });
+  }
+
+  function saveScan() {
+    try { sessionStorage.setItem('pmbScan', JSON.stringify(state)); } catch (_) {}
+  }
+
+  // ---------- Variant (default / presence) ----------
+  function setVariant(next) {
+    variant = next === 'presence' ? 'presence' : 'default';
+    root.setAttribute('data-variant', variant);
+    document.querySelectorAll('[data-copy-title]').forEach(function (title) {
+      title.textContent = title.getAttribute('data-title-' + variant) || title.textContent;
+    });
+    document.querySelectorAll('[data-copy-line]').forEach(function (line) {
+      line.textContent = line.getAttribute('data-line-' + variant) || line.textContent;
+    });
+    var notes = form.elements.specific_issue;
+    if (notes) {
+      if (variant === 'presence' && !notes.value.trim()) notes.value = PRESENCE_NOTE;
+      if (variant !== 'presence' && notes.value.trim() === PRESENCE_NOTE) notes.value = '';
+    }
+  }
+
+  // ---------- Steps ----------
+  function showStep(name) {
+    root.querySelectorAll('.scan-step').forEach(function (step) {
+      step.hidden = step.getAttribute('data-step') !== name;
+    });
+    if (name !== 'details') {
+      var active = root.querySelector('.scan-step[data-step="' + name + '"]');
+      if (active) setTimeout(function () { try { active.focus({ preventScroll: true }); } catch (_) {} }, 30);
+    }
+  }
+
+  function showPart(number, focus) {
+    form.querySelectorAll('.scan-part').forEach(function (part) {
+      part.hidden = part.getAttribute('data-part') !== String(number);
+    });
+    var label = root.querySelector('[data-part-label]');
+    var bar = root.querySelector('[data-part-bar]');
+    if (label) label.textContent = 'Step ' + number + ' of 2';
+    if (bar) bar.style.setProperty('--p', number === 1 ? '50%' : '100%');
+    if (number === 2) ensureTurnstile();
+    if (focus !== false) {
+      var first = form.querySelector('.scan-part[data-part="' + number + '"] input, .scan-part[data-part="' + number + '"] select');
+      if (number === 1 && form.elements.subject.value.trim()) first = form.elements.email;
+      if (first) setTimeout(function () { try { first.focus({ preventScroll: number === 2 ? false : true }); } catch (_) {} }, 60);
+    }
+  }
+
+  function openScan(query, options) {
+    options = options || {};
+    var value = String(query || '').trim().slice(0, 120);
+    if (options.variant) setVariant(options.variant);
+    state.subject = value || form.elements.subject.value.trim();
+    state.submissionId = newSubmissionId();
+    state.requestId = null;
+    state.scanSessionToken = null;
+    if (value) form.elements.subject.value = value;
+    hideAlert();
+    showStep('details');
+    showPart(1, options.focus);
+    if (dialog && !dialog.open) {
+      try { dialog.showModal(); } catch (_) { dialog.setAttribute('open', ''); }
+    }
+    track('start_scan', { scan_variant: variant, page_path: window.location.pathname });
+  }
+
+  // ---------- Validation ----------
+  var FIELD_LABELS = {
+    subject: 'Enter the name or business you want us to scan.',
+    email: 'Enter a complete email address, like name@example.com.',
+    city: 'Enter your city.',
+    region: 'Enter your state or region.',
+    age_range: 'Choose your age range.',
+    search_consent: 'Check the box to authorize the search.'
+  };
+
+  function hideAlert() {
+    alertBox.hidden = true;
+    alertBox.textContent = '';
+    form.querySelectorAll('[aria-invalid="true"]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+  }
+
+  function showAlert(problems, headline) {
+    alertBox.textContent = '';
+    var title = document.createElement('strong');
+    title.textContent = headline || (problems.length === 1 ? 'One thing to fix:' : 'A few things to fix:');
+    alertBox.appendChild(title);
+    if (problems.length) {
+      var list = document.createElement('ul');
+      problems.forEach(function (problem) {
+        var item = document.createElement('li');
+        if (problem.id) {
+          var link = document.createElement('a');
+          link.href = '#' + problem.id;
+          link.textContent = problem.message;
+          link.addEventListener('click', function (event) {
+            event.preventDefault();
+            var target = document.getElementById(problem.id);
+            if (target) target.focus();
+          });
+          item.appendChild(link);
+        } else {
+          item.textContent = problem.message;
+        }
+        list.appendChild(item);
+      });
+      alertBox.appendChild(list);
+    }
+    alertBox.hidden = false;
+    try { alertBox.focus({ preventScroll: false }); } catch (_) {}
+  }
+
+  function check(names) {
+    var problems = [];
+    names.forEach(function (name) {
+      var field = form.elements[name];
+      if (!field) return;
+      var ok;
+      if (name === 'search_consent') ok = field.checked;
+      else if (name === 'email') ok = emailPattern.test(String(field.value || '').trim().toLowerCase());
+      else ok = String(field.value || '').trim().length > 0;
+      if (!ok) {
+        field.setAttribute('aria-invalid', 'true');
+        problems.push({ id: field.id, message: FIELD_LABELS[name] });
+      } else {
+        field.removeAttribute('aria-invalid');
+      }
+    });
+    return problems;
+  }
+
+  // Same normalization as the live client (validateDelivery + matchNotes).
+  function collect() {
+    var data = new FormData(form);
+    state.subject = String(data.get('subject') || '').trim();
+    state.email = String(data.get('email') || '').trim().toLowerCase();
+    state.city = String(data.get('city') || '').trim();
+    state.region = String(data.get('region') || '').trim();
+    state.ageRange = String(data.get('age_range') || '');
+    state.socialProfile = String(data.get('social_profile') || '').trim();
+    state.concerns = ['bad_reviews', 'arrest_court', 'old_news', 'explicit_content', 'negative_articles'];
+    state.primaryConcern = '';
+    state.specificIssue = matchNotes(data);
+    state.searchConsent = data.get('search_consent') === 'on';
+    state.website = '';
+    state.variant = variant;
+  }
+
+  // Optional matching answers stay inside the existing notes field.
+  function matchNotes(data) {
+    var lines = [];
+    var typed = String(data.get('specific_issue') || '').trim();
+    if (typed) lines.push(typed);
+    [['Other names', 'other_names'], ['Past cities', 'past_cities'], ['Website or business', 'website_or_business']].forEach(function (pair) {
+      var value = String(data.get(pair[1]) || '').replace(/\s+/g, ' ').trim();
+      if (value) lines.push(pair[0] + ': ' + value);
+    });
+    return lines.join('\n').slice(0, 1000);
+  }
+
+  // ---------- Form wiring ----------
+  root.querySelector('[data-next]').addEventListener('click', function () {
+    var problems = check(['subject', 'email']);
+    if (problems.length) return showAlert(problems);
+    hideAlert();
+    state.subject = form.elements.subject.value.trim();
+    track('scan_step_1', { scan_variant: variant });
+    showPart(2);
+  });
+
+  root.querySelector('[data-back]').addEventListener('click', function () {
+    hideAlert();
+    showPart(1);
+  });
+
+  // Enter in step 1 should continue, not submit the hidden step 2.
+  form.querySelector('.scan-part[data-part="1"]').addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+      event.preventDefault();
+      root.querySelector('[data-next]').click();
+    }
+  });
+
+  form.addEventListener('input', function (event) {
+    if (event.target && event.target.removeAttribute) event.target.removeAttribute('aria-invalid');
+    if (intakeFailed) clientRequestId = null;
+  });
+  form.addEventListener('change', function () {
+    if (intakeFailed) clientRequestId = null;
+  });
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (submitting) return;
+    var part1 = check(['subject', 'email']);
+    if (part1.length) { showPart(1, false); return showAlert(part1); }
+    var problems = check(['city', 'region', 'age_range', 'search_consent']);
+    if (problems.length) return showAlert(problems);
+    if (config.intakeUrl && !state.captchaToken) {
+      setCaptchaMessage('Please complete the security check before starting your scan.', false);
+      var host = document.getElementById('turnstileWidget');
+      if (host) host.classList.add('invalid');
+      return showAlert([{ id: '', message: 'Complete the security check above the consent box.' }]);
+    }
+    hideAlert();
+    collect();
+    beginClientRequest();
+    state.startedAt = new Date().toISOString();
+    state.mode = 'preliminary';
+    saveScan();
+    await run();
+  });
+
+  async function run() {
+    submitting = true;
+    var submitButton = form.querySelector('[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+    setStatus('sending');
+    showStep('status');
+    var result = await submitIntake(state);
+    if (submitButton) submitButton.disabled = false;
+    submitting = false;
+    await handleIntakeResult(result);
+  }
+
+  function beginClientRequest() {
+    if (!clientRequestId) clientRequestId = newSubmissionId();
+    state.clientRequestId = clientRequestId;
+  }
+
+  function finishClientRequest() {
+    clientRequestId = null;
+    intakeFailed = false;
+  }
+
+  function reportFirstName(subject) {
+    var token = String(subject || '').trim().split(/\s+/)[0] || '';
+    var name = token.replace(/^[.,!?:;]+|[.,!?:;]+$/g, '');
+    return /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’-]{0,39}$/.test(name) ? name : '';
+  }
+
+  // The report is emailed. Remember the address and first name, then leave.
+  function openThankYou() {
+    scanGeneration += 1;
+    finishClientRequest();
+    try {
+      if (state.email) sessionStorage.setItem('pmbReportEmail', state.email);
+      var firstName = reportFirstName(state.subject);
+      if (firstName) sessionStorage.setItem('pmbReportFirstName', firstName);
+      else sessionStorage.removeItem('pmbReportFirstName');
+      sessionStorage.setItem('pmbThankYouStartedAt', String(Date.now()));
+    } catch (_) {}
+    if (!config.thankYouStatusPolling) clearLiveScanResume();
+    window.location.assign('/thank-you');
+  }
+
+  // ---------- API ----------
+  async function submitIntake(scan) {
+    if (!config.intakeUrl) return { queued: false, previewOnly: true };
+    var payload = {
+      display_name: scan.subject,
+      business_name: null,
+      intake_version: 2,
+      age: null,
+      age_range: scan.ageRange,
+      social_profile: scan.socialProfile || null,
+      specific_issue: scan.specificIssue || '',
+      primary_concern: scan.primaryConcern,
+      concerns: scan.concerns || [scan.primaryConcern],
+      handles: [],
+      city: scan.city || null,
+      state: scan.region || null,
+      email: scan.email,
+      website_domain: String(scan.website || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''),
+      submission_id: scan.submissionId,
+      client_request_id: scan.clientRequestId,
+      captcha_token: scan.captchaToken || null,
+      search_consent: scan.searchConsent === true
+    };
+    // Needs Branden: only send attribution once the API accepts the field.
+    if (config.sendAttribution && typeof window.PMB_ATTRIBUTION === 'function') {
+      try { payload.attribution = window.PMB_ATTRIBUTION(); } catch (_) {}
+    }
+    var body = JSON.stringify(payload);
+    var networkError = null;
+    for (var attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        var response = await fetch(config.intakeUrl, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: body
+        });
+        var result = await response.json().catch(function () { return {}; });
+        if (!response.ok) {
+          intakeFailed = true;
+          return { queued: false, error: true, status: response.status, code: result.error || 'error', message: result.message || '' };
+        }
+        if (!needsEmailConfirmation(result)) {
+          scan.requestId = result.request_id || null;
+          scan.scanSessionToken = result.scan_session_token || null;
+          scan.mode = 'queued-live';
+        }
+        saveScan();
+        track('scan_submitted', { scan_variant: variant });
+        return { queued: true, result: result, duplicate: result.duplicate === true };
+      } catch (error) {
+        networkError = error;
+      }
+    }
+    scan.mode = 'preliminary';
+    saveScan();
+    intakeFailed = true;
+    return { queued: false, error: true, code: 'network', status: 0, message: networkError ? String(networkError.message || '') : '' };
+  }
+
+  function needsEmailConfirmation(payload) {
+    if (!payload) return false;
+    if (payload.confirmation_required === true) return true;
+    return payload.verification_required === true && !payload.scan_session_token;
+  }
+
+  async function handleIntakeResult(result) {
+    var response = result && result.result ? result.result : {};
+
+    if (result && result.previewOnly) {
+      setStatus('error', ['Preview only. No scan was started.', 'Live scans run on protectmybrand.com and the staging host. Nothing was sent from this address.']);
+      return;
+    }
+
+    // Confirmation email queued: the scan has NOT started. No conversions here.
+    if (result && result.queued && needsEmailConfirmation(response)) {
+      var detail = document.getElementById('confirmEmailDetail');
+      if (detail) {
+        var email = state.email || 'your email';
+        var lead = response.duplicate
+          ? 'We already sent a confirmation link to ' + email + '.'
+          : 'We sent a confirmation link to ' + email + '.';
+        detail.textContent = lead + ' Open it to start your free scan. The scan does not start until you click the link.';
+      }
+      finishClientRequest();
+      showStep('confirm-email');
+      return;
+    }
+
+    if (result && result.duplicate) {
+      // Same submission already accepted earlier; its conversion already fired.
+      openThankYou();
+      return;
+    }
+
+    if (!result || result.error) {
+      handleError(result || { code: 'error' });
+      return;
+    }
+
+    var token = response.scan_session_token;
+    if (!token || !response.request_id) {
+      intakeFailed = true;
+      handleError({ code: 'scan-session' });
+      return;
+    }
+
+    // Scan accepted and started: the one moment conversions may fire.
+    state.requestId = response.request_id;
+    state.scanSessionToken = token;
+    state.mode = 'queued-live';
+    try { sessionStorage.setItem('pmbScanSessionToken', token); } catch (_) {}
+    saveScan();
+    track('scan_confirmed', { scan_variant: variant, transaction_id: state.submissionId });
+    try {
+      if (typeof window.pmbLeadConversion === 'function') await window.pmbLeadConversion(state.submissionId, state.email);
+    } catch (_) {}
+    openThankYou();
+  }
+
+  // ---------- Errors ----------
+  var ERROR_COPY = {
+    captcha: ['The security check expired.', 'Please complete a fresh security check, then start the scan again.'],
+    'rate-limit': ['Too many scans were requested.', 'Please wait a little while before trying again from this network.'],
+    'scan-session': ['We could not open this scan securely.', 'Please try again. If it keeps happening, email us and we will run it for you.'],
+    network: ['We could not reach the scan service.', 'Your scan did not start. Check your connection and try again.'],
+    'scan-timeout': ['This is taking longer than expected.', 'Your scan did not finish. Please try again.'],
+    'scan-failed': ['We could not complete this scan.', 'No incomplete or unverified results were shown. Please try again.'],
+    'retry-limit': ['This scan has reached its retry limit.', 'Please start a new scan.'],
+    'retry-expired': ['This scan’s retry window has expired.', 'Please start a new scan.'],
+    budget: ['Live scanning is paused for a moment.', 'Please try again later, or email us and we will run it for you.'],
+    'scan-session-required': ['This scan session has expired.', 'Please return to the form and start a fresh scan.']
+  };
+
+  function badInputCopy(message) {
+    var detail = String(message || '').toLowerCase();
+    if (detail.indexOf('website') !== -1) return { part: 2, id: 'scanWebsite', copy: 'Check the website address. Enter a domain like company.com, or leave it blank.' };
+    if (detail.indexOf('email') !== -1) return { part: 1, id: 'scanEmail', copy: 'Check the email address. Enter a complete address like name@example.com.' };
+    if (detail.indexOf('city') !== -1 || detail.indexOf('state') !== -1) return { part: 2, id: 'scanCity', copy: 'Check the location. Enter your city and state, like Miami, FL.' };
+    if (detail.indexOf('name') !== -1) return { part: 1, id: 'scanSubject', copy: 'Check the name. Enter the full person or business name you want us to scan.' };
+    return { part: 1, id: '', copy: 'Please check your name or business, email, city, and search consent, then try again.' };
+  }
+
+  function handleError(result) {
+    lastErrorCode = result.code || 'error';
+    // A server answer consumes the Turnstile token; send people back to the form.
+    if (lastErrorCode === 'captcha') {
+      showStep('details');
+      showPart(2, false);
+      resetTurnstile();
+      setCaptchaMessage('The security check expired. Please complete it again.', false);
+      showAlert([], ERROR_COPY.captcha[0] + ' ' + ERROR_COPY.captcha[1]);
+      return;
+    }
+    if (lastErrorCode === 'bad-input') {
+      var info = badInputCopy(result.message);
+      showStep('details');
+      showPart(info.part, false);
+      resetTurnstile();
+      showAlert([{ id: info.id, message: info.copy }], 'Please check your scan details.');
+      return;
+    }
+    setStatus('error', ERROR_COPY[lastErrorCode] || ['We could not start your scan.', 'Your scan did not start. Please try again.']);
+  }
+
+  function setStatus(mode, copy) {
+    var sending = root.querySelector('[data-status-sending]');
+    var error = root.querySelector('[data-status-error]');
+    var panel = root.querySelector('[data-status-panel]');
+    var title = root.querySelector('[data-status-title]');
+    var retry = document.getElementById('retryScan');
+    if (mode === 'sending') {
+      if (title) title.textContent = 'Starting your scan.';
+      if (panel) panel.classList.remove('is-error');
+      if (sending) sending.hidden = false;
+      if (error) error.hidden = true;
+      return;
+    }
+    if (title) title.textContent = 'Your scan did not start.';
+    if (panel) panel.classList.add('is-error');
+    if (sending) sending.hidden = true;
+    if (error) error.hidden = false;
+    root.querySelector('[data-error-title]').textContent = copy[0];
+    root.querySelector('[data-error-detail]').textContent = copy[1];
+    if (retry) retry.hidden = !config.intakeUrl;
+    showStep('status');
+  }
+
+  // Retry. With a live session token, use the retry endpoint (as today).
+  // After a network error, resend the same request (same client_request_id).
+  // Otherwise the Turnstile token was used, so return to the form for a fresh one.
+  document.getElementById('retryScan').addEventListener('click', async function (event) {
+    var button = event.currentTarget;
+    var token = null;
+    try { token = sessionStorage.getItem('pmbScanSessionToken'); } catch (_) {}
+    if (token && config.dashboardRetryUrl) {
+      button.disabled = true;
+      setStatus('sending');
+      var retried = await retryScanSession(config.dashboardRetryUrl, token);
+      button.disabled = false;
+      if (!retried.error) return pollSession(token);
+      return handleError({ code: retried.code });
+    }
+    if (lastErrorCode === 'network' && (clientRequestId || state.clientRequestId)) {
+      beginClientRequest();
+      return run();
+    }
+    showStep('details');
+    showPart(2);
+    resetTurnstile();
+  });
+
+  root.querySelector('[data-edit]').addEventListener('click', function () {
+    showStep('details');
+    showPart(1);
+    resetTurnstile();
+  });
+
+  async function retryScanSession(url, token) {
+    if (!url || !token) return { error: true, code: 'scan-session-required' };
+    try {
+      var response = await fetch(url, { method: 'POST', headers: { accept: 'application/json', authorization: 'Bearer ' + token } });
+      var payload = await response.json().catch(function () { return {}; });
+      if (!response.ok) return { error: true, code: payload.error || 'error', status: response.status };
+      return { error: false, payload: payload };
+    } catch (_) {
+      return { error: true, code: 'network', status: 0 };
+    }
+  }
+
+  async function loadScanSession(url, token) {
+    if (!url || !token) return null;
+    var response = await fetch(url, { headers: { accept: 'application/json', authorization: 'Bearer ' + token } });
+    if (response.status === 401 || response.status === 404) return null;
+    if (!response.ok) throw new Error('session-temporarily-unavailable');
+    var payload = await response.json();
+    if (payload.session_authorized !== true) return null;
+    return payload.scan || payload;
+  }
+
+  // Used only by the retry path: wait up to 20 seconds for real status.
+  async function pollSession(token) {
+    var generation = ++scanGeneration;
+    var startedAt = Date.now();
+    try {
+      while (Date.now() - startedAt < 20000) {
+        if (generation !== scanGeneration) return;
+        var latest = await loadScanSession(config.dashboardSessionUrl, token).catch(function () { return { status: 'reconnecting' }; });
+        if (generation !== scanGeneration) return;
+        if (!latest) return handleError({ code: 'scan-session-required' });
+        if (latest.status === 'failed') return handleError({ code: 'scan-failed' });
+        if (['completed', 'verification_incomplete'].indexOf(latest.status) !== -1) return openThankYou();
+        await new Promise(function (resolve) { setTimeout(resolve, 2000); });
+      }
+      handleError({ code: 'scan-timeout' });
+    } catch (_) {
+      if (generation === scanGeneration) handleError({ code: 'network' });
+    }
+  }
+
+  // ---------- Turnstile ----------
+  var captchaWatch = 0;
+
+  function resetTurnstile() {
+    state.captchaToken = null;
+    if (window.turnstile && turnstileWidgetId !== null) {
+      try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+    }
+  }
+
+  function setCaptchaMessage(text, showRetry) {
+    var message = document.getElementById('captchaMessage');
+    var textNode = document.getElementById('captchaMessageText');
+    var button = document.getElementById('retryCaptcha');
+    if (textNode) textNode.textContent = text;
+    if (button) button.hidden = !showRetry;
+    if (message) message.hidden = false;
+  }
+
+  function showCaptchaRetry() {
+    captchaWatch += 1;
+    var host = document.getElementById('turnstileWidget');
+    if (host) host.classList.add('invalid');
+    setCaptchaMessage('The security check did not finish.', true);
+    resetTurnstile();
+  }
+
+  function armCaptchaWatch() {
+    var ticket = ++captchaWatch;
+    setTimeout(function () {
+      if (ticket !== captchaWatch || state.captchaToken) return;
+      var host = document.getElementById('turnstileWidget');
+      if (!host || host.hidden || host.offsetParent === null) return;
+      showCaptchaRetry();
+    }, 20000);
+  }
+
+  function turnstileOptions(host) {
+    return {
+      sitekey: config.turnstileSiteKey,
+      theme: 'light',
+      callback: function (token) {
+        captchaWatch += 1;
+        state.captchaToken = token;
+        host.classList.remove('invalid');
+        var message = document.getElementById('captchaMessage');
+        var button = document.getElementById('retryCaptcha');
+        if (button) button.hidden = true;
+        if (message) message.hidden = true;
+      },
+      'expired-callback': function () {
+        state.captchaToken = null;
+        showCaptchaRetry();
+      },
+      'error-callback': function () {
+        state.captchaToken = null;
+        showCaptchaRetry();
+      }
+    };
+  }
+
+  function ensureTurnstile() {
+    if (!config.intakeUrl || !config.turnstileSiteKey) return;
+    var host = document.getElementById('turnstileWidget');
+    host.hidden = false;
+    function render() {
+      if (!window.turnstile || turnstileWidgetId !== null || turnstileRenderPending) return;
+      turnstileRenderPending = true;
+      try {
+        turnstileWidgetId = window.turnstile.render(host, turnstileOptions(host));
+        armCaptchaWatch();
+      } finally {
+        turnstileRenderPending = false;
+      }
+    }
+    if (turnstileWidgetId !== null) return;
+    var script = document.querySelector('script[data-pmb-turnstile]');
+    if (script && window.turnstile) return render();
+    if (!script) {
+      script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.setAttribute('data-pmb-turnstile', '1');
+      document.head.appendChild(script);
+    }
+    script.addEventListener('load', render, { once: true });
+  }
+
+  var retryCaptcha = document.getElementById('retryCaptcha');
+  if (retryCaptcha) {
+    retryCaptcha.addEventListener('click', function () {
+      var host = document.getElementById('turnstileWidget');
+      if (host) host.classList.remove('invalid');
+      var message = document.getElementById('captchaMessage');
+      if (message) message.hidden = true;
+      retryCaptcha.hidden = true;
+      resetTurnstile();
+      armCaptchaWatch();
+    });
+  }
+
+  // ---------- Dialog ----------
+  if (dialog) {
+    var closeButton = dialog.querySelector('[data-scan-close]');
+    if (closeButton) closeButton.addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog && !submitting) dialog.close();
+    });
+    dialog.addEventListener('cancel', function (event) {
+      if (submitting) event.preventDefault();
+    });
+    dialog.addEventListener('close', function () {
+      scanGeneration += 1;
+      clearLiveScanResume();
+      hideAlert();
+      showStep('details');
+    });
+    window.addEventListener('popstate', function () { if (dialog.open) dialog.close(); });
+  }
+
+  // ---------- Public API + page start ----------
+  window.PMB_SCAN = { open: openScan, setVariant: setVariant };
+
+  var params = new URLSearchParams(window.location.search);
+  var prefill = '';
+  try {
+    prefill = sessionStorage.getItem('pmbPrefillSubject') || '';
+    sessionStorage.removeItem('pmbPrefillSubject');
+  } catch (_) {}
+  var urlVariant = params.get('variant');
+  if (urlVariant === 'presence') setVariant('presence');
+  else if (variant === 'presence') setVariant('presence');
+
+  if (root.getAttribute('data-mode') === 'inline') {
+    openScan(prefill, { focus: !!prefill || params.get('access') === 'scan' });
+  } else if (params.get('access') === 'scan') {
+    // Old links: /?access=scan. Vercel redirects to /free-scan; this is the fallback.
+    setTimeout(function () { openScan(''); }, 0);
+  }
+})();

@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
+---
+<Base
+  title="Contact | Protect My Brand"
+  description="Email pmb@protectmybrand.com, book a call, or start a free scan to see what page one says about you."
+  path="/contact"
+  pageType="contact"
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Contact</p>
+      <h1>Talk to Protect My Brand.</h1>
+      <p class="lede">Everything is handled online. No walk-in location.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container card-grid card-grid--3">
+      <div class="card">
+        <span class="card-icon"><Icon name="mail" /></span>
+        <h2 class="h-sm">Email</h2>
+        <p><a href={mailto()}>{SITE.email}</a></p>
+        <p>This is our public contact. We reply by email.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon"><Icon name="checkCircle" /></span>
+        <h2 class="h-sm">Book a call</h2>
+        <!-- [PLACEHOLDER: booking URL from Cody/Branden]. Falls back to email with subject "Book a call". -->
+        <p><a href={bookCallHref()} data-track="book_call_click">{DECISIONS.bookingUrl ? 'Pick a time' : 'Ask for a time by email'}</a></p>
+        <p>Not required. The scan never needs a sales call.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon"><Icon name="search" /></span>
+        <h2 class="h-sm">Free scan</h2>
+        <p><a href="/free-scan" data-scan-trigger>Start your free scan</a></p>
+        <p>See what page one says about you, in a private report.</p>
+      </div>
+    </div>
+  </section>
+</Base>

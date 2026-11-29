@@ -1,0 +1,19 @@
+---
+import Base from './Base.astro';
+interface Props { title: string; metaTitle: string; description: string; path: string; updated: string }
+const { title, metaTitle, description, path, updated } = Astro.props;
+---
+<Base title={metaTitle} description={description} path={path} pageType="legal">
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Legal</p>
+      <h1>{title}</h1>
+      <p class="updated muted mt-16 small">Last updated: {updated}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container prose">
+      <slot />
+    </div>
+  </section>
+</Base>
