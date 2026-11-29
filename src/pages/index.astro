@@ -7,6 +7,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, SERVICES, AUDIENCES } from '../config/site';
 import { faqSchema, webSiteSchema, type QA } from '../lib/schema';
+import { publicPlans } from '../data/pricing';
 import HomeCompare from '../components/HomeCompare.astro';
 import { readyFocusRows } from '../data/compare';
 import { DECISIONS } from '../config/site';
@@ -20,6 +21,13 @@ const showCompare = DECISIONS.homeCompare && readyFocusRows().length >= 3;
   - We fix what Google says about you.
   - See what page one says about you. Then fix it, watch it, or grow it.
 */
+
+// Cost answer follows approved plans (src/data/pricing.ts); falls back to "quoted after your audit".
+const introPlan = publicPlans('repair').find((p) => p.intro);
+const buildPlan = publicPlans('build')[0];
+const costAnswer = introPlan && buildPlan
+  ? `Repair starts at ${introPlan.price} every 29 days, with setup by severity. Build starts at ${buildPlan.price} a month plus setup. Your free audit names the figure for your case before you pay. Cancel anytime.`
+  : 'We quote after your audit, before you pay. Plans are month to month, and you can cancel anytime.';
 
 const faqs: QA[] = [
   {
@@ -36,7 +44,7 @@ const faqs: QA[] = [
   },
   {
     q: 'What does it cost?',
-    a: 'We quote after your audit, before you pay. Plans are month to month, and you can cancel anytime.',
+    a: costAnswer,
   },
   {
     q: 'How long does it take?',

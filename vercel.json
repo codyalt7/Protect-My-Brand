@@ -24,16 +24,6 @@
       "permanent": true
     },
     {
-      "source": "/pricing",
-      "destination": "/services/reputation-repair#pricing",
-      "permanent": true
-    },
-    {
-      "source": "/pricing.html",
-      "destination": "/services/reputation-repair#pricing",
-      "permanent": true
-    },
-    {
       "source": "/privacy.html",
       "destination": "/legal/privacy",
       "permanent": true
@@ -131,6 +121,11 @@
     {
       "source": "/scan",
       "destination": "/free-scan",
+      "permanent": true
+    },
+    {
+      "source": "/pricing.html",
+      "destination": "/pricing",
       "permanent": true
     }
   ],

@@ -1,50 +1,58 @@
 ---
 // Homepage comparison module (Comparison & Pricing Handoff §01).
-// A service-focus comparison against CATEGORIES of providers, not named firms,
-// and not a claim that anyone lacks a capability. Unready rows are hidden.
+// Service-focus comparison against CATEGORIES of providers (not named firms,
+// not a claim that anyone lacks a capability). Unready rows are hidden.
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { SITE, DECISIONS } from '../config/site';
 import { readyFocusRows } from '../data/compare';
 
 const rows = readyFocusRows();
-const cols = [
-  { key: 'pmb', name: 'ProtectMyBrand' },
-  { key: 'orm', name: 'Traditional ORM focus' },
-  { key: 'local', name: 'Local SEO focus' },
-] as const;
 ---
 <div class="home-compare">
-  <div class="section-head">
+  <div class="vs-head">
+    <p class="eyebrow">Why ProtectMyBrand</p>
     <h2 id="how-we-compare">More than reputation management.</h2>
     <p>Understand what people find, what is missing and what to do next.</p>
   </div>
 
-  <div class="hc-table-wrap" role="region" aria-label="Service focus comparison" tabindex="0">
-    <table class="hc-table hc-table--3">
+  <div class="vs-panel">
+    <table class="vs-table">
+      <caption class="sr-only">How ProtectMyBrand’s focus compares with typical reputation agencies and local SEO providers</caption>
       <thead>
         <tr>
-          <th scope="col">Capability</th>
-          {cols.map((c) => <th scope="col" class:list={[c.key === 'pmb' && 'hc-us']}>{c.name}</th>)}
+          <th scope="col" class="vs-cap-h"><span>What you get</span></th>
+          <th scope="col" class="vs-us vs-us-head">
+            <span class="vs-brand"><Logo variant="mark" class="vs-mark" /><span><b>ProtectMyBrand</b><small>Reputation intelligence</small></span></span>
+          </th>
+          <th scope="col" class="vs-cat"><b>Traditional ORM focus</b><small>Typical reputation agency</small></th>
+          <th scope="col" class="vs-cat"><b>Local SEO focus</b><small>Typical local search provider</small></th>
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
-          <tr>
-            <th scope="row">{row.label}</th>
-            <td class="hc-us" data-firm="ProtectMyBrand">
-              <span class="hc-text">{row.pmb.href ? <a href={row.pmb.href}>{row.pmb.text}</a> : row.pmb.text}</span>
+        {rows.map((row, i) => (
+          <tr class:list={[i === rows.length - 1 && 'vs-last']}>
+            <th scope="row" class="vs-cap"><span class="vs-cap-in"><span class="vs-icon"><Icon name={row.icon} /></span><span>{row.label}</span></span></th>
+            <td class="vs-us" data-col="ProtectMyBrand">
+              <span class="vs-us-in">
+                <span class="vs-check"><Icon name="checkSolid" /></span>
+                <span class="vs-us-text">
+                  {row.pmb.href ? <a href={row.pmb.href}>{row.pmb.text}</a> : <b>{row.pmb.text}</b>}
+                  <small>{row.pmb.desc}</small>
+                </span>
+              </span>
             </td>
-            <td data-firm="Traditional ORM focus"><span class="hc-text">{row.orm}</span></td>
-            <td data-firm="Local SEO focus"><span class="hc-text">{row.local}</span></td>
+            <td class="vs-cat-cell" data-col="Traditional ORM focus"><span class:list={['vs-pill', `vs-pill--${row.orm.tone}`]}>{row.orm.text}</span></td>
+            <td class="vs-cat-cell" data-col="Local SEO focus"><span class:list={['vs-pill', `vs-pill--${row.local.tone}`]}>{row.local.text}</span></td>
           </tr>
         ))}
       </tbody>
     </table>
   </div>
 
-  <div class="hc-foot">
-    <p>Columns describe the typical focus of each kind of provider, not any specific firm. Individual providers vary. {DECISIONS.publishCompare && <a href="/compare">Compare named providers, with sources</a>}</p>
-    <p><a href="/about#method">How we verify results</a>, and <a href="/about#limits">what we cannot promise</a>.</p>
+  <div class="vs-foot">
+    <p>Columns describe the typical focus of each kind of provider, not any specific firm; individual providers vary. {DECISIONS.publishCompare && <a href="/compare">Compare named providers, with sources <Icon name="arrow" class="arrow" /></a>}</p>
+    <p><a href="/about#method">How we verify results</a> · <a href="/about#limits">What we cannot promise</a></p>
   </div>
 
   <div class="hc-cta">

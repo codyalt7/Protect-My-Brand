@@ -57,7 +57,7 @@ The site keeps the following unchanged:
 | `/lp/contractors`: roofing, HVAC, plumbing and contractors, the top outbound Build segment. One audience. | ✅ No outreach is sent | Strategy Update §07 |
 | **Homepage comparison module:** "More than reputation management." ProtectMyBrand vs Traditional ORM focus vs Local SEO focus, by service focus. Not named firms, and not a claim that anyone lacks something. Unready rows (AI search intelligence) are hidden. It sits in section 4, after How it works. | ✅ Live in build | Comparison & Pricing Handoff §01 |
 | **`/compare` provider table:** 7 providers verified live on 29 Nov 2026, each claim with its source, date, scope and approval. Unverified rows stay unpublished (BrandYourself price). Reviewed quarterly. | ✅ Published; linked from the module and the footer | Comparison & Pricing Handoff §02–03 |
-| **`/pricing` page:** setup next to monthly, cadence, minimum term, cancellation and scope; custom proposals for Private Client, Enterprise and Crisis | ⏸ Built, and generated only for approved, complete, released plans | Comparison & Pricing Handoff §04 |
+| **`/pricing` page:** setup next to monthly, cadence, minimum term, cancellation and scope. Repair Intro $498 every 29 days is highlighted; the approved ladder for Repair, Build and Protect; Crisis as a custom proposal | ✅ Live (Cody approved 29 Nov 2026). Private Client and Enterprise held by their release gate; software tiers are future | Comparison & Pricing Handoff §04 |
 | `/compare` rebuilt as a sourced benchmark of deliverables. "Unknown" means unconfirmed, not absent. There are no superiority claims, and prices appear only with their stated scope. | ✅ Built, **unpublished**. The build fails if it is switched on while any cell is unverified, pending, or older than 45 days. | Final Handoff §10 |
 | Pricing hidden everywhere: services quote after the audit, Crisis setup is hidden, and the $498 headline is gone | ✅ | Master brief §06; Strategy Update §05 |
 | `/enterprise`, `/private-client`, reputation score, AI or combined audits, software tiers | ❌ Not built. `check:copy` fails if they appear. | Strategy Update §02, §06 |
@@ -106,7 +106,9 @@ The order follows Strategy Update §09: first preserve and restyle the working r
 
 Proposals only. None are advertised. Each needs the flags shown.
 
-The ladder, with its release gates, is in [`src/data/pricing.ts`](../src/data/pricing.ts) (Comparison & Pricing Handoff §04–05). Prices are proposed and need approval.
+The ladder, with its release gates, is in [`src/data/pricing.ts`](../src/data/pricing.ts) (Comparison & Pricing Handoff §04–05).
+
+**Approved by Cody, 29 Nov 2026.** The intro $498 is kept (Repair Intro, billed every 29 days, setup by severity). Repair, Build, Protect Managed and Crisis are published. Private Client and Enterprise wait on their release gate, and the software tiers wait on the build.
 
 | Plan | Setup | Monthly | Release gate | Flags |
 |---|---|---|---|---|

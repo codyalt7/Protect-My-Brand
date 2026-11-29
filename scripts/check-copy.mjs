@@ -10,8 +10,7 @@ const FORBIDDEN = ['delve', 'transformative', 'tap into', 'harness', 'unlock', '
   'leverage', 'supercharge', 'navigate', 'realm', 'landscape', 'testament to', 'dive in', 'embark', 'foster', 'robust', 'seamless'];
 // Over-claims and fear copy the brief bans (§7). Matched case-insensitively against visible text + metadata.
 const BANNED_PHRASES = ['we bury', 'bury it', 'we will get it taken down', 'we control google', 'say what you want', 'last chance',
-  'act now', 'countdown', 'complaint found', 'guaranteed removal', 'guaranteed ranking', 'as seen in', '#1', 'number one',
-  '$498'];
+  'act now', 'countdown', 'complaint found', 'guaranteed removal', 'guaranteed ranking', 'as seen in', '#1', 'number one'];
 // Suggested prices (brief §12) must not appear until Cody confirms.
 // ($7,500/mo alone is Reputation Pros' published Elite price, so PMB's suggestion is matched as 'From $7,500/mo'.)
 const SUGGESTED = ['$2,250', '$3,750', '$5,625', '$7,500+', '$497', '$997', '$1,497', '$1,500', '$3,500', '$1,997', '$49/mo', '$99/mo', '$199/mo', '$2,500+', '$6,000', 'Managed from $599'];
@@ -77,6 +76,10 @@ for (const file of files) {
   for (const phrase of BANNED_PHRASES) if (searchable.includes(phrase)) fail(`banned phrase "${phrase}"`);
   if (!showPrices) for (const price of SUGGESTED) if (text.includes(price)) fail(`unapproved suggested price "${price}" is visible`);
   if (/\[PLACEHOLDER/i.test(text)) fail('a [PLACEHOLDER] is visible on the page');
+  // Priced but unreleased offers (release gate not met) and future software tiers never appear publicly.
+  for (const held of ['Private Client', 'Family Office', 'Enterprise Intelligence', 'Enterprise Managed', 'Enterprise Strategic', 'Protect Digital', 'Protect Personal', 'Protect Business', '$2,500+', '$20,000+']) {
+    if (text.includes(held)) fail(`unreleased offer or price visible: "${held}"`);
+  }
   if (/guarantee/i.test(text)) {
     // Allowed only in negations ("does not guarantee", "never guaranteed").
     const hits = text.match(/[^.]{0,80}guarantee[^.]{0,40}/gi) || [];
@@ -130,9 +133,14 @@ if (hc) {
 const cmp = existsSync(join(DIST, 'compare.html')) ? readFileSync(join(DIST, 'compare.html'), 'utf8') : '';
 if (cmp) {
   const t = visibleText(cmp);
-  const cells = (cmp.match(/<td data-label=/g) || []).length;
-  const sources = (cmp.match(/class="claim-src"/g) || []).length;
-  if (cells !== sources) problems.push(`/compare: ${cells - sources} claims without a source and date`);
+  // Every claim (table cell or featured value) carries a numbered note; every note resolves to a dated source.
+  const claims = (cmp.match(/<td data-label=/g) || []).length + (cmp.match(/<dd>/g) || []).length;
+  const markers = [...cmp.matchAll(/href="#src-(\d+)"/g)].map((m) => m[1]);
+  if (claims !== markers.length) problems.push(`/compare: ${claims - markers.length} claims without a source note`);
+  for (const n of new Set(markers)) {
+    const li = (cmp.match(new RegExp(`<li id="src-${n}">([\\s\\S]*?)</li>`)) || [])[1] || '';
+    if (!/href="https:\/\//.test(li) || !/verified \d{1,2} \w+ \d{4}/.test(visibleText(li))) problems.push(`/compare: source note ${n} lacks a link or verification date`);
+  }
   if (/Managed from \$599/.test(t)) problems.push('/compare shows an unverified BrandYourself price');
   if (SUPERIOR.test(t.replace(/No provider can promise/g, ''))) problems.push('/compare contains a superiority claim');
 }

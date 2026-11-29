@@ -307,7 +307,7 @@ await test('Homepage comparison module: service-focus categories, ready rows onl
     const box = document.querySelector('.home-compare');
     return box && {
       title: box.querySelector('h2')?.textContent.trim(),
-      heads: [...box.querySelectorAll('thead th')].map((th) => th.textContent.trim()),
+      heads: [...box.querySelectorAll('thead th b')].map((b) => b.textContent.trim()),
       rows: [...box.querySelectorAll('tbody th')].map((th) => th.textContent.trim()),
       text: box.textContent,
       sections: document.querySelectorAll('main > section').length,
@@ -316,7 +316,7 @@ await test('Homepage comparison module: service-focus categories, ready rows onl
   });
   assert(info, 'comparison module missing');
   assert(info.title === 'More than reputation management.', 'headline: ' + info.title);
-  assert(JSON.stringify(info.heads) === JSON.stringify(['Capability', 'ProtectMyBrand', 'Traditional ORM focus', 'Local SEO focus']), 'columns: ' + info.heads.join(', '));
+  assert(JSON.stringify(info.heads) === JSON.stringify(['ProtectMyBrand', 'Traditional ORM focus', 'Local SEO focus']), 'columns: ' + info.heads.join(', '));
   assert(info.rows.length === 5 && !info.rows.includes('AI search intelligence'), 'unready AI row shown or rows wrong: ' + info.rows.join(' | '));
   assert(!/\bPlanned\b/.test(info.text), 'Planned shown');
   assert(info.sections === 6 && info.afterHowItWorks, 'module must sit in the section after How it works, six sections total');
@@ -326,31 +326,48 @@ await test('Homepage comparison module: service-focus categories, ready rows onl
   assert(tracked.includes('compare_cta_click') && tracked.includes('start_scan'), 'CTA tracking missing: ' + tracked.join(','));
 });
 
-await test('/compare: verified providers only, every claim sourced and dated, unverified BrandYourself hidden', async (browser) => {
+await test('/compare: verified providers only (BrandYourself left off), every claim footnoted to a dated source', async (browser) => {
   const { page } = await setup(browser, { intake: accepted });
   await page.goto(PROD + '/compare');
   const info = await page.evaluate(() => ({
     title: document.title,
-    providers: [...document.querySelectorAll('.provider-table tbody th')].map((th) => th.childNodes[0].textContent.trim()),
-    cells: document.querySelectorAll('.provider-table td').length,
-    sources: document.querySelectorAll('.provider-table td .claim-src a[href]').length,
-    dated: [...document.querySelectorAll('.provider-table td .claim-src')].every((el) => /verified \d{1,2} \w+ \d{4}/.test(el.textContent)),
-    pmbPrice: [...document.querySelectorAll('.provider-table tr.us td')][1]?.textContent || '',
-    robots: document.querySelector('meta[name="robots"]')?.content || '',
+    feature: document.querySelector('.cmp-feature h2')?.textContent.trim(),
+    providers: [...document.querySelectorAll('.cmp-table tbody th .cmp-name')].map((el) => el.textContent.trim()),
+    claims: document.querySelectorAll('.cmp-table td, .cmp-feature dd').length,
+    markers: [...document.querySelectorAll('.cmp-table td sup a, .cmp-feature dd sup a')].map((a) => a.getAttribute('href')),
+    notesOk: [...document.querySelectorAll('.cmp-sources li')].every((li) => li.querySelector('a[href^="https://"]') && /verified \d{1,2} \w+ \d{4}/.test(li.textContent)),
+    pmbPrice: document.querySelector('.cmp-feature .cmp-price')?.textContent.replace(/\s+/g, ' ').trim() || '',
+    text: document.body.textContent,
   }));
   assert(info.title === 'Compare reputation intelligence services | ProtectMyBrand', 'title: ' + info.title);
-  assert(JSON.stringify(info.providers) === JSON.stringify(['ProtectMyBrand', 'Reputation Pros', 'Reputation X', 'ReputationDefender', 'NetReputation', 'BrightLocal', 'Reputation.com']), 'providers: ' + info.providers.join(', '));
-  assert(info.cells === info.sources && info.dated, 'a claim lacks a source or date');
-  assert(/Quoted after your audit/.test(info.pmbPrice), 'PMB shows a price before approval: ' + info.pmbPrice);
-  assert(!/noindex/.test(info.robots), '/compare should be indexable now that it is published');
+  assert(info.feature === 'ProtectMyBrand', 'featured PMB card missing');
+  assert(JSON.stringify(info.providers) === JSON.stringify(['Reputation Pros', 'Reputation X', 'ReputationDefender', 'NetReputation', 'BrightLocal', 'Reputation.com']), 'providers: ' + info.providers.join(', '));
+  assert(!/BrandYourself/.test(info.text), 'BrandYourself should be left off');
+  assert(info.claims === info.markers.length && info.notesOk, 'a claim lacks a dated source note');
+  for (const href of new Set(info.markers)) assert(await page.locator(href).count() === 1, 'dangling note ' + href);
+  assert(/\$498/.test(info.pmbPrice) && /29 days/.test(info.pmbPrice), 'PMB intro price missing: ' + info.pmbPrice);
   await page.goto(PROD + '/');
   assert(await page.locator('footer a[href="/compare"]').count() === 1, 'footer link to /compare missing');
+  assert(await page.locator('footer a[href="/pricing"]').count() === 1, 'footer link to /pricing missing');
 });
 
-await test('/pricing is not a page until plans are approved (legacy URL still redirects)', async (browser) => {
+await test('/pricing: approved ladder with intro $498 every 29 days; unreleased offers never shown', async (browser) => {
   const { page } = await setup(browser, { intake: accepted });
   const res = await page.goto(PROD + '/pricing');
-  assert(res.status() === 404, 'pricing page exists before approval (got ' + res.status() + ')');
+  assert(res.status() === 200, 'pricing page missing (' + res.status() + ')');
+  const info = await page.evaluate(() => ({
+    plans: [...document.querySelectorAll('.plan-card h3')].map((h) => h.textContent.trim()),
+    intro: document.querySelector('.plan-card--intro')?.textContent.replace(/\s+/g, ' ') || '',
+    terms: [...document.querySelectorAll('.plan-card')].every((c) => c.querySelectorAll('.plan-card-terms li').length === 3 && c.querySelector('.plan-card-setup')?.textContent.trim()),
+    text: document.body.textContent,
+  }));
+  assert(JSON.stringify(info.plans) === JSON.stringify(['Repair Intro', 'Repair Core', 'Repair Plus', 'Repair Intensive', 'Repair Private', 'Build Starter', 'Build Pro', 'Build Authority', 'Protect Managed', 'Protect Plus', 'Protect Executive', 'Crisis']), 'plans: ' + info.plans.join(', '));
+  assert(/\$498/.test(info.intro) && /every 29 days/i.test(info.intro), 'intro plan wrong: ' + info.intro);
+  assert(info.terms, 'a plan is missing setup, billing, minimum term or cancellation');
+  for (const held of ['Private Client', 'Enterprise', 'Protect Digital']) assert(!info.text.includes(held), 'unreleased offer shown: ' + held);
+  for (const price of [/\$49(?![\d,])/, /\$99(?![\d,])/, /\$199(?![\d,])/]) assert(!price.test(info.text), 'future software price shown: ' + price);
+  await page.goto(PROD + '/services/reputation-repair');
+  assert(await page.locator('#pricing .plan-row--intro').count() === 1, 'repair page intro plan missing');
 });
 
 await test('Old link /?access=scan opens the scan form', async (browser) => {

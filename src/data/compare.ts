@@ -22,11 +22,13 @@ export const REVIEW_DAYS = 90; // quarterly
 // ---------------------------------------------------------------------------
 // 1. Homepage service-focus module
 // ---------------------------------------------------------------------------
+export type Tone = 'core' | 'partial' | 'varies';
 export type FocusRow = {
   label: string;
-  pmb: { text: string; href?: string };
-  orm: string;
-  local: string;
+  icon: string;
+  pmb: { text: string; desc: string; href?: string };
+  orm: { text: string; tone: Tone };
+  local: { text: string; tone: Tone };
   /** Publish only validated service scope. False rows are hidden. */
   ready: boolean;
   gate?: string;
@@ -35,44 +37,50 @@ export type FocusRow = {
 export const SERVICE_FOCUS: FocusRow[] = [
   {
     label: 'Actual search findings',
-    pmb: { text: 'Free audit of your real results', href: '/free-scan' },
-    orm: 'Search reputation',
-    local: 'Search visibility',
+    icon: 'search',
+    pmb: { text: 'Free audit', desc: 'Your real results, verified as you', href: '/free-scan' },
+    orm: { text: 'Search reputation', tone: 'partial' },
+    local: { text: 'Search visibility', tone: 'partial' },
     ready: true, // existing scanner: actual articles, URLs, verification
   },
   {
     label: 'Negative article strategy',
-    pmb: { text: 'Repair', href: '/services/reputation-repair' },
-    orm: 'Core focus',
-    local: 'Varies',
+    icon: 'repair',
+    pmb: { text: 'Repair', desc: 'Remove what qualifies, and work to push down the rest', href: '/services/reputation-repair' },
+    orm: { text: 'Core focus', tone: 'core' },
+    local: { text: 'Varies', tone: 'varies' },
     ready: true,
   },
   {
     label: 'Digital presence development',
-    pmb: { text: 'Build', href: '/services/build-visibility' },
-    orm: 'Varies',
-    local: 'Core focus',
+    icon: 'build',
+    pmb: { text: 'Build', desc: 'Establish accurate visibility when little or none exists', href: '/services/build-visibility' },
+    orm: { text: 'Varies', tone: 'varies' },
+    local: { text: 'Core focus', tone: 'core' },
     ready: true, // Build service page is approved scope; expanded Build stays gated
   },
   {
     label: 'Ongoing reputation monitoring',
-    pmb: { text: 'Protect', href: '/services/reputation-monitoring' },
-    orm: 'Often offered',
-    local: 'Often reviews and listings',
+    icon: 'protect',
+    pmb: { text: 'Protect', desc: 'Monitor and verify changes', href: '/services/reputation-monitoring' },
+    orm: { text: 'Often offered', tone: 'partial' },
+    local: { text: 'Often reviews and listings', tone: 'partial' },
     ready: true, // managed Protect; software tiers are future
   },
   {
     label: 'Personal and business strategy',
-    pmb: { text: 'Both', href: '/individuals' },
-    orm: 'Varies by provider',
-    local: 'Typically business',
+    icon: 'people',
+    pmb: { text: 'Both', desc: 'Individuals and businesses', href: '/individuals' },
+    orm: { text: 'Varies by provider', tone: 'varies' },
+    local: { text: 'Typically business', tone: 'partial' },
     ready: true, // services for both; combined audits are NOT implied
   },
   {
     label: 'AI search intelligence',
-    pmb: { text: 'Planned' },
-    orm: 'Varies',
-    local: 'Varies',
+    icon: 'search',
+    pmb: { text: 'Planned', desc: '' },
+    orm: { text: 'Varies', tone: 'varies' },
+    local: { text: 'Varies', tone: 'varies' },
     ready: false,
     gate: 'Backend B7 (AI capture) validated and released',
   },
@@ -98,6 +106,8 @@ export type Provider = {
   key: string;
   name: string;
   category: string;
+  /** Section on /compare: our row, reputation firms, or local/review software. */
+  group: 'pmb' | 'firms' | 'software';
   claims: Claim[];
 };
 
@@ -111,13 +121,14 @@ const PMB_SITE = 'https://www.protectmybrand.com';
 function pmbPrice(): Claim {
   const repair = publicPlans('repair').find((p) => !p.custom);
   return repair
-    ? v('price', `${repair.monthly}/mo`, `${PMB_SITE}/pricing`, `${repair.name}; setup ${repair.setup}; scope is not necessarily equivalent`)
+    ? v('price', `From ${repair.price} ${repair.per === '/mo' ? 'a month' : repair.per}`, `${PMB_SITE}/pricing`, `${repair.name}; setup by severity. Scopes differ between providers`)
     : v('price', 'Quoted after your audit', `${PMB_SITE}/free-scan`, 'In writing, before you pay');
 }
 
 export const PROVIDERS: Provider[] = [
   {
     key: 'pmb',
+    group: 'pmb',
     name: 'ProtectMyBrand',
     category: 'Reputation intelligence',
     claims: [
@@ -128,6 +139,7 @@ export const PROVIDERS: Provider[] = [
   },
   {
     key: 'pros',
+    group: 'firms',
     name: 'Reputation Pros',
     category: 'Traditional ORM',
     claims: [
@@ -138,6 +150,7 @@ export const PROVIDERS: Provider[] = [
   },
   {
     key: 'x',
+    group: 'firms',
     name: 'Reputation X',
     category: 'Traditional ORM',
     claims: [
@@ -148,6 +161,7 @@ export const PROVIDERS: Provider[] = [
   },
   {
     key: 'rd',
+    group: 'firms',
     name: 'ReputationDefender',
     category: 'Traditional ORM and privacy',
     claims: [
@@ -157,17 +171,8 @@ export const PROVIDERS: Provider[] = [
     ],
   },
   {
-    key: 'by',
-    name: 'BrandYourself',
-    category: 'Personal reputation and privacy',
-    claims: [
-      v('focus', 'Personal reputation, privacy, and business reviews', 'https://brandyourself.com/'),
-      { feature: 'price', text: 'Managed from $599/mo', source: 'https://brandyourself.com/reputation-management-services', checked: LIVE, status: 'unverified', approved: false, note: 'Draft figure not found on 4 live pages; only an unlabeled "$2,000 /yr" on the software page. Row stays unpublished until confirmed.' },
-      v('intake', 'Free 60-second risk scan', 'https://brandyourself.com/', 'Score and action plan; no credit card'),
-    ],
-  },
-  {
     key: 'netrep',
+    group: 'firms',
     name: 'NetReputation',
     category: 'Traditional ORM',
     claims: [
@@ -178,6 +183,7 @@ export const PROVIDERS: Provider[] = [
   },
   {
     key: 'brightlocal',
+    group: 'software',
     name: 'BrightLocal',
     category: 'Local SEO software',
     claims: [
@@ -188,8 +194,9 @@ export const PROVIDERS: Provider[] = [
   },
   {
     key: 'repcom',
+    group: 'software',
     name: 'Reputation.com',
-    category: 'Enterprise reviews and listings software',
+    category: 'Enterprise review software',
     claims: [
       v('focus', 'Reviews, listings, and reputation analytics for multi-location brands', 'https://reputation.com/'),
       v('price', '$80/location/mo', 'https://reputation.com/pricing/', 'Rep Core plan'),

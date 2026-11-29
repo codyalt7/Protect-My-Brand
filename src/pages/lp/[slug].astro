@@ -6,7 +6,7 @@ import Faq from '../../components/Faq.astro';
 import Icon from '../../components/Icon.astro';
 import { LANDERS, type Lander } from '../../data/landers';
 import { SITE, DECISIONS, mailto } from '../../config/site';
-import { PRICE_FALLBACK } from '../../data/pricing';
+import { PRICE_FALLBACK, publicPlans } from '../../data/pricing';
 import { faqSchema } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -16,7 +16,11 @@ export function getStaticPaths() {
 const { lander } = Astro.props as { lander: Lander };
 const related = (lander.related ?? []).filter((link) => DECISIONS.publishCompare || link.href !== '/compare');
 const presence = lander.variant === 'presence';
-const priceLine = presence ? 'We quote after your presence audit. It includes the figure for your case.' : PRICE_FALLBACK;
+const intro = publicPlans('repair').find((p) => p.intro);
+const starter = publicPlans('build')[0];
+const priceLine = presence
+  ? (starter ? `Build starts at ${starter.price} a month plus ${starter.setup}. Your presence audit names the figure for your case.` : 'We quote after your presence audit. It includes the figure for your case.')
+  : (intro ? `Repair starts at ${intro.price} every 29 days, with setup by severity. Your audit names the figure for your case.` : PRICE_FALLBACK);
 const cancel = DECISIONS.cancelAnytime ? 'Paid plans are month to month, and you can cancel anytime.' : 'Paid plans are month to month.';
 ---
 <Base

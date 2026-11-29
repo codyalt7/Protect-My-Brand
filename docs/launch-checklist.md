@@ -23,6 +23,33 @@ This file tracks two things:
 - ✅ **robots.txt** no longer blocks `/thank-you`. It relies on noindex, as the master brief asks.
 - ✅ **Advertising tools never receive audit findings.** Conversions carry only the submission ID and, with Enhanced Conversions, a hashed email.
 
+## Cody's decisions, 29 Nov 2026 (applied)
+
+- **BrandYourself: left off** `/compare` entirely.
+- **Intro $498 kept.** Repair Intro is shown as **$498 every 29 days** (that's how checkout bills it: 13 charges a year), with setup by severity as on the live site: $0 for light cases, from $2,500 when negatives are on page one. It is the highlighted entry plan on `/pricing` and on the Repair page.
+- **Ladder approved and published:**
+  - Repair Core, Plus, Intensive and Private;
+  - Build Starter, Pro and Authority;
+  - Protect Managed, Plus and Executive;
+  - Crisis, as a custom proposal from $10,000 per project.
+  - New plans are billed monthly with no minimum term, and you can cancel anytime. This matches the site's existing "month to month, cancel anytime" commitment and the updated Terms.
+- **Still not public:**
+  - *Private Client and Enterprise:* priced, but held until their release gate (security, access, contracts, staffing) is met.
+  - *Protect Digital, Personal and Business* ($49/$99/$199): future software.
+  - `check:copy` fails if any of these appears.
+- **Pages:**
+  - `/pricing` is live, with a footer link and a sitemap entry; the legacy `/pricing` redirect was removed.
+  - The Repair, Build, Protect and Crisis pages show their plans.
+  - The homepage cost FAQ and the landers use the approved starting prices.
+- **Design:**
+  - The homepage comparison was rebuilt as a plan-style table: a raised ProtectMyBrand column, row icons, and neutral coverage pills.
+  - `/compare` was rebuilt: a featured ProtectMyBrand card; grouped tables for firms and for software; prices shown as figures; numbered source notes with verification dates.
+- ⏳ **Branden:**
+  - configure checkout for the new plans before anyone can buy them (the site does not change checkout);
+  - keep existing $498 customers on their current billing;
+  - confirm Protect setup, which reads "quoted after your audit" until it's fixed.
+- ⏳ **Counsel:** confirm the updated Terms billing clause (renews monthly, or every 29 days for Repair Intro).
+
 ## Comparison & Pricing Handoff: release report (29 Nov 2026)
 
 Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
@@ -63,8 +90,9 @@ Source: [`comparison-pricing-handoff.md`](comparison-pricing-handoff.md).
 | Home module rows: actual search findings, negative article strategy, digital presence, monitoring, personal and business | ✅ Published (approved services) |
 | Home module row: AI search intelligence ("Planned") | ⏸ Hidden until backend B7 is validated and released |
 | `/compare`: Reputation Pros, Reputation X, ReputationDefender, NetReputation, BrightLocal, Reputation.com, ProtectMyBrand | ✅ Verified live on 29 Nov 2026, published. BrightLocal is shown as "$31/mo billed annually (Track, 1 location; $41/mo billed monthly)". Reputation.com is shown as "$80/location/mo (Rep Core)". |
-| `/compare`: BrandYourself "Managed from $599/mo" | ❌ Not found on 4 live BrandYourself pages, so the row is unpublished until confirmed |
-| All proposed prices in §04 (Repair, Build, Protect, Private Client, Enterprise, Crisis) | ⏳ Awaiting Cody's approval plus each plan's billing cadence, minimum term and cancellation terms (all TBD) |
+| `/compare`: BrandYourself | ❌ Left off by Cody, 29 Nov 2026 |
+| Repair (incl. Intro $498 every 29 days), Build, Protect Managed tiers, Crisis | ✅ Approved by Cody on 29 Nov 2026 and published |
+| Private Client, Enterprise | ⏸ Held until the release gate is met |
 | Protect Digital, Personal and Business software tiers | ⏸ Future: never shown until the software is built |
 
 ### Open dependencies

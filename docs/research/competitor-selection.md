@@ -30,7 +30,7 @@ Each candidate was scored on four questions:
 |---|---|---|---|
 | **BrightLocal** ([pricing](https://www.brightlocal.com/pricing/)) | Local SEO, listings, reviews; local AI visibility tracker | Track plan, 1 location: **$41/mo billed monthly, or $369/yr billed annually ($31/mo)**. Manage plan: $54 or $40/mo. Grow plan: $65 or $49/mo. The handoff's "$31/mo" holds only with annual billing. | Free trial of the software; managed services also offered |
 | **Reputation.com** ([pricing](https://reputation.com/pricing/)) | Reviews, listings, and reputation analytics for multi-location brands | Rep Core **$80/location/mo**; Rep Core + Pulse $115; Rep Core + Surveys $150; custom plans for 125+ locations | Demo or "Talk to Sales" |
-| **BrandYourself** | — | The handoff's "Managed from $599/mo" was **not found** on the home, services, personal-branding, or software pages. The only figure is an unlabeled "$2,000 /yr" on the software page. **The row stays unpublished until confirmed.** | Free 60-second risk scan (verified) |
+| **BrandYourself** (left off `/compare` by Cody, 29 Nov 2026) | — | The handoff's "Managed from $599/mo" was **not found** on the home, services, personal-branding, or software pages. The only figure is an unlabeled "$2,000 /yr" on the software page. **The row stays unpublished until confirmed.** | Free 60-second risk scan (verified) |
 
 ## Homepage approach changed (Comparison & Pricing Handoff §01)
 

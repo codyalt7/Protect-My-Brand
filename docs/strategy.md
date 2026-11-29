@@ -72,6 +72,8 @@ Prepared 29 November 2026 from two research passes (full reports with sources in
 
 ## 4. Pricing: decision for Cody
 
+> **Decided 29 Nov 2026.** Cody kept the intro $498 (Repair Intro, billed every 29 days) and approved the Comparison & Pricing Handoff ladder. It is now live on `/pricing`. The options below are kept for history.
+
 The site currently shows **no suggested prices** (brief default). Crisis setup ($10k–$30k) is shown because it is already public. Two directions are on the table:
 
 **A. The brief's §12 "25% under Pros and X" table.** Repair Core from $2,250/mo, Protect from $497/mo, Build Starter $1,500 setup + $497/mo. Flip `DECISIONS.showPrices` in `src/config/site.ts` and every service page and `/compare` updates.

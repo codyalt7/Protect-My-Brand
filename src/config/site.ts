@@ -43,12 +43,12 @@ export const DECISIONS = {
    * Show the suggested competitive prices (brief §12) on service pages and /compare.
    * Default false: the brief says do not publish them until Cody confirms.
    */
-  showPrices: false,
+  showPrices: true, // Cody, 29 Nov 2026: intro $498 kept; ladder approved (see src/data/pricing.ts)
   /**
    * Crisis setup range ($10k–$30k) is on the live site, but the master brief
    * says pricing remains unapproved and Crisis setup is "subject to confirmation".
    */
-  showCrisisSetup: false,
+  showCrisisSetup: true, // Cody approved the ladder (Crisis from $10,000 per project), 29 Nov 2026
   /**
    * /compare goes live (footer link, sitemap, indexable) only after competitor
    * prices and scope are re-verified (master brief §06). Until then it is noindex.
