@@ -1,127 +1,105 @@
-"""Builds the ProtectMyBrand logo set as clean, flat SVG (approved direction 01).
+"""Builds the ProtectMyBrand logo set as clean, flat SVG (approved concept 01).
+
+Mark geometry: scripts/assets/mark-geometry.json. It was measured from the
+approved concept (docs/brand/approved-concept-01.png) with trace-mark.py, then
+rebuilt as straight lines and single cubic curves. Wordmark: Montserrat
+ExtraBold (800); descriptor: Montserrat SemiBold (600). Both are SIL OFL and
+come from the @fontsource/montserrat dev dependency. Text is converted to
+outlines, so the files need no installed fonts.
 
 Outputs to public/brand/:
-  pmb-mark.svg                    shield + check, full color
-  pmb-mark-reversed.svg           for dark backgrounds
-  pmb-mark-mono.svg               one color (navy)
+  pmb-mark[-reversed|-mono].svg
   pmb-logo-horizontal[-reversed|-mono].svg   mark + wordmark + descriptor
-  pmb-logo-horizontal-compact.svg mark + wordmark, no descriptor (small sizes)
+  pmb-logo-horizontal-compact[-reversed].svg mark + wordmark (small sizes)
   pmb-logo-stacked[-reversed|-mono].svg      mark over wordmark, ruled descriptor
-  pmb-wordmark.svg                wordmark only
+  pmb-wordmark.svg
+and public/favicon.svg. No gradients, shadows, or registration mark.
 
-The wordmark and descriptor are converted to outlines from the site's own
-Inter variable font (public/fonts), so the files need no installed fonts.
-No gradients, shadows, or registration mark (trademark not cleared).
-
-Run (needs fonttools + uharfbuzz):  python scripts/assets/build-logo.py
+Run (needs fonttools, brotli, uharfbuzz):  python scripts/assets/build-logo.py
 """
+import io
+import json
 from pathlib import Path
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parents[2]
-FONT = ROOT / 'public/fonts/inter-latin-var.woff2'
+FONTS = ROOT / 'node_modules/@fontsource/montserrat/files'
+WORD_FONT = FONTS / 'montserrat-latin-800-normal.woff2'
+DESC_FONT = FONTS / 'montserrat-latin-600-normal.woff2'
+GEOM = json.loads((Path(__file__).with_name('mark-geometry.json')).read_text())
 OUT = ROOT / 'public/brand'
 OUT.mkdir(parents=True, exist_ok=True)
 
 NAVY = '#071B31'
 BLUE = '#0868E8'
 WHITE = '#FFFFFF'
-
-# ---- The mark (100 x 100 design grid) -------------------------------------
-# Shield outline with an opening on the upper right; the check breaks out of it.
-SHIELD = 'M80 20 L48 8.5 L16 20 V46 C16 69 29 84.5 48 93.5 C67 84.5 80 69 80 46 V41'
-CHECK = 'M28.5 49 L46 66.5 L93 13.5'
-SHIELD_W = 8.5
-CHECK_W = 12
+MW, MH = GEOM['viewBox']
+WORD_TRACK = -0.01
+DESC_TRACK = 0.2
+DESC_TEXT = 'REPUTATION INTELLIGENCE'
 
 
-def mark(shield=NAVY, check=BLUE, x=0, y=0, size=100):
-    s = size / 100
+def mark(shield, check, x, y, height):
+    s = height / MH
     return (
-        f'<g transform="translate({x:.2f} {y:.2f}) scale({s:.4f})">'
-        f'<path d="{SHIELD}" fill="none" stroke="{shield}" stroke-width="{SHIELD_W}" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt"/>'
-        f'<path d="{CHECK}" fill="none" stroke="{check}" stroke-width="{CHECK_W}" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt"/>'
+        f'<g transform="translate({x:.2f} {y:.2f}) scale({s:.5f})">'
+        f'<path fill="{shield}" d="{GEOM["shield"]}"/>'
+        f'<path fill="{check}" d="{GEOM["check"]}"/>'
         '</g>'
     )
 
 
-# ---- Text to outlines -------------------------------------------------------
-def load(wght, opsz):
-    font = TTFont(FONT)
-    return instantiateVariableFont(font, {'wght': wght, 'opsz': opsz}, inplace=False)
+class Face:
+    def __init__(self, path):
+        self.tt = TTFont(path)
+        self.tt.flavor = None
+        buf = io.BytesIO()
+        self.tt.save(buf)
+        self.hb_font = hb.Font(hb.Face(hb.Blob(buf.getvalue())))
+        self.glyphs = self.tt.getGlyphSet()
+        self.order = self.tt.getGlyphOrder()
+        self.upem = self.tt['head'].unitsPerEm
+        self.cap = self.tt['OS/2'].sCapHeight
+
+    def cap_height(self, size):
+        return self.cap * size / self.upem
+
+    def paths(self, runs, size, tracking=0.0, x0=0.0, baseline=0.0):
+        """runs: [(text, color)]. Returns (svg, advance width)."""
+        text = ''.join(t for t, _ in runs)
+        colors = [c for t, c in runs for _ in t]
+        buf = hb.Buffer()
+        buf.add_str(text)
+        buf.guess_segment_properties()
+        hb.shape(self.hb_font, buf, {'kern': True, 'liga': False})
+        scale = size / self.upem
+        x = x0
+        pieces = []
+        n = len(buf.glyph_infos)
+        for i, (info, pos) in enumerate(zip(buf.glyph_infos, buf.glyph_positions)):
+            pen = SVGPathPen(self.glyphs, ntos=lambda v: f'{v:.2f}'.rstrip('0').rstrip('.'))
+            tpen = TransformPen(pen, (scale, 0, 0, -scale, x + pos.x_offset * scale, baseline - pos.y_offset * scale))
+            self.glyphs[self.order[info.codepoint]].draw(tpen)
+            if pen.getCommands():
+                pieces.append((colors[info.cluster], pen.getCommands()))
+            x += pos.x_advance * scale + (tracking * size if i < n - 1 else 0)
+        out, cur, acc = [], None, []
+        for color, d in pieces:
+            if color != cur and acc:
+                out.append(f'<path fill="{cur}" d="{"".join(acc)}"/>')
+                acc = []
+            cur = color
+            acc.append(d)
+        if acc:
+            out.append(f'<path fill="{cur}" d="{"".join(acc)}"/>')
+        return ''.join(out), x - x0
 
 
-_TTF = None
-
-
-def ttf_bytes():
-    # HarfBuzz cannot read WOFF2, so decompress once to plain TrueType.
-    global _TTF
-    if _TTF is None:
-        import io
-        font = TTFont(FONT)
-        font.flavor = None
-        out = io.BytesIO()
-        font.save(out)
-        _TTF = out.getvalue()
-    return _TTF
-
-
-def shape(text, wght, opsz):
-    blob = hb.Blob(ttf_bytes())
-    face = hb.Face(blob)
-    font = hb.Font(face)
-    font.set_variations({'wght': wght, 'opsz': opsz})
-    buf = hb.Buffer()
-    buf.add_str(text)
-    buf.guess_segment_properties()
-    hb.shape(font, buf, {'kern': True, 'liga': True})
-    return buf.glyph_infos, buf.glyph_positions
-
-
-def text_paths(runs, wght, opsz, size, tracking=0.0, x0=0.0, baseline=0.0):
-    """runs: list of (text, color). Returns (svg, width). tracking in em."""
-    tt = load(wght, opsz)
-    upem = tt['head'].unitsPerEm
-    glyph_set = tt.getGlyphSet()
-    order = tt.getGlyphOrder()
-    scale = size / upem
-    x = x0
-    parts = []
-    full = ''.join(t for t, _ in runs)
-    infos, positions = shape(full, wght, opsz)
-    colors = []
-    for text, color in runs:
-        colors += [color] * len(text)
-    for i, (info, pos) in enumerate(zip(infos, positions)):
-        name = order[info.codepoint]
-        pen = SVGPathPen(glyph_set)
-        tpen = TransformPen(pen, (scale, 0, 0, -scale, x + pos.x_offset * scale, baseline - pos.y_offset * scale))
-        glyph_set[name].draw(tpen)
-        d = pen.getCommands()
-        if d:
-            parts.append((colors[info.cluster], d))
-        x += pos.x_advance * scale + (tracking * size if i < len(infos) - 1 else 0)
-    # Merge consecutive same-color glyphs into one path.
-    svg, current, buf = [], None, []
-    for color, d in parts:
-        if color != current and buf:
-            svg.append(f'<path fill="{current}" d="{" ".join(buf)}"/>')
-            buf = []
-        current = color
-        buf.append(d)
-    if buf:
-        svg.append(f'<path fill="{current}" d="{" ".join(buf)}"/>')
-    return ''.join(svg), x - x0
-
-
-def cap_height(wght, opsz, size):
-    tt = load(wght, opsz)
-    return tt['OS/2'].sCapHeight * size / tt['head'].unitsPerEm
+WORD = Face(WORD_FONT)
+DESC = Face(DESC_FONT)
 
 
 def write(name, w, h, body, title):
@@ -130,11 +108,7 @@ def write(name, w, h, body, title):
         f'<title>{title}</title>{body}</svg>\n'
     )
     (OUT / name).write_text(svg)
-    print(f'{name:38s} {w:.0f}x{h:.0f}  {len(svg)} bytes')
-
-
-WORD_W, WORD_O = 800, 32
-DESC_W, DESC_O = 600, 14
+    print(f'{name:40s} {w:.0f}x{h:.0f}  {len(svg)} bytes')
 
 
 def word_runs(navy, blue):
@@ -142,79 +116,88 @@ def word_runs(navy, blue):
 
 
 def build(variant):
-    if variant == 'color':
-        navy, blue, rule = NAVY, BLUE, BLUE
-    elif variant == 'reversed':
-        navy, blue, rule = WHITE, BLUE, BLUE
-    else:  # mono
-        navy, blue, rule = NAVY, NAVY, NAVY
-    suffix = '' if variant == 'color' else f'-{variant}'
-    shield = navy
-    check = blue
+    navy, blue, rule = {
+        'color': (NAVY, BLUE, BLUE),
+        'reversed': (WHITE, BLUE, BLUE),
+        'mono': (NAVY, NAVY, NAVY),
+    }[variant]
+    sfx = '' if variant == 'color' else f'-{variant}'
+    shield, check = navy, blue
 
     # Mark only
-    write(f'pmb-mark{suffix}.svg', 100, 100, mark(shield, check), 'ProtectMyBrand')
+    write(f'pmb-mark{sfx}.svg', MW, MH, mark(shield, check, 0, 0, MH), 'ProtectMyBrand')
 
-    # Horizontal: mark | wordmark over descriptor
+    # Horizontal lockup: mark | wordmark over a descriptor fitted to its width
     size = 64
-    cap = cap_height(WORD_W, WORD_O, size)
-    word, ww = text_paths(word_runs(navy, blue), WORD_W, WORD_O, size, tracking=-0.025, x0=0, baseline=0)
-    # Fit the descriptor to the wordmark width by scaling its size at fixed tracking.
-    desc_track = 0.3
-    probe, dw1 = text_paths([('REPUTATION INTELLIGENCE', navy)], DESC_W, DESC_O, 10, tracking=desc_track)
-    desc_size = 10 * ww / dw1
-    mark_size = 104
-    gap = 26
-    tx = mark_size + gap
-    word_base = 58
-    desc_base = word_base + 24 + cap_height(DESC_W, DESC_O, desc_size)
-    word, ww = text_paths(word_runs(navy, blue), WORD_W, WORD_O, size, tracking=-0.025, x0=tx, baseline=word_base)
-    desc, dw = text_paths([('REPUTATION INTELLIGENCE', navy)], DESC_W, DESC_O, desc_size, tracking=desc_track, x0=tx, baseline=desc_base)
-    width = tx + ww + 2
-    height = max(104, desc_base + 4)
-    body = mark(shield, check, 0, 0, mark_size) + word + desc
-    write(f'pmb-logo-horizontal{suffix}.svg', width, height, body, 'ProtectMyBrand, Reputation Intelligence')
+    cap = WORD.cap_height(size)
+    _, ww = WORD.paths(word_runs(navy, blue), size, WORD_TRACK)
+    _, dw10 = DESC.paths([(DESC_TEXT, navy)], 10, DESC_TRACK)
+    dsize = 10 * ww / dw10
+    dcap = DESC.cap_height(dsize)
+    mark_h = 118
+    mark_w = mark_h * MW / MH
+    gap = 22
+    tx = mark_w + gap
+    block = cap + 22 + dcap  # wordmark caps, gap, descriptor caps
+    top = (mark_h - block) / 2
+    wbase = top + cap
+    dbase = wbase + 22 + dcap
+    word, _ = WORD.paths(word_runs(navy, blue), size, WORD_TRACK, x0=tx, baseline=wbase)
+    desc, _ = DESC.paths([(DESC_TEXT, navy)], dsize, DESC_TRACK, x0=tx, baseline=dbase)
+    write(f'pmb-logo-horizontal{sfx}.svg', tx + ww + 2, mark_h, mark(shield, check, 0, 0, mark_h) + word + desc,
+          'ProtectMyBrand, Reputation Intelligence')
+
+    # Compact horizontal (no descriptor): headers and small sizes
+    if variant in ('color', 'reversed'):
+        mh = 84
+        mw = mh * MW / MH
+        tx2 = mw + 18
+        wb = (mh + cap) / 2
+        wordc, _ = WORD.paths(word_runs(navy, blue), size, WORD_TRACK, x0=tx2, baseline=wb)
+        write(f'pmb-logo-horizontal-compact{sfx}.svg', tx2 + ww + 2, mh, mark(shield, check, 0, 0, mh) + wordc, 'ProtectMyBrand')
 
     if variant == 'color':
-        # Compact horizontal (no descriptor) for headers and small sizes
-        word_c, wwc = text_paths(word_runs(navy, blue), WORD_W, WORD_O, size, tracking=-0.025, x0=96, baseline=66)
-        write('pmb-logo-horizontal-compact.svg', 96 + wwc + 2, 96, mark(shield, check, 0, 0, 92) + word_c, 'ProtectMyBrand')
-        word_only, wwo = text_paths(word_runs(navy, blue), WORD_W, WORD_O, size, tracking=-0.025, x0=0, baseline=cap + 2)
-        write('pmb-wordmark.svg', wwo + 2, cap + 16, word_only, 'ProtectMyBrand')
+        wo, _ = WORD.paths(word_runs(navy, blue), size, WORD_TRACK, x0=1, baseline=cap + 1)
+        write('pmb-wordmark.svg', ww + 2, cap + 18, wo, 'ProtectMyBrand')
 
-    # Stacked: mark over wordmark, descriptor between rules
-    s_size = 72
-    s_word, sww = text_paths(word_runs(navy, blue), WORD_W, WORD_O, s_size, tracking=-0.025)
-    s_desc_size = 18
-    s_desc, sdw = text_paths([('REPUTATION INTELLIGENCE', navy)], DESC_W, DESC_O, s_desc_size, tracking=0.3)
-    rule_len, rule_gap = 64, 18
-    width = max(sww, sdw + 2 * (rule_len + rule_gap)) + 8
+    # Stacked lockup (as in the concept): mark, wordmark, ruled descriptor
+    ssize = 96
+    scap = WORD.cap_height(ssize)
+    _, sww = WORD.paths(word_runs(navy, blue), ssize, WORD_TRACK)
+    # As in the concept: descriptor about 77% of the wordmark width; rules fill the rest.
+    _, sdw10 = DESC.paths([(DESC_TEXT, navy)], 10, DESC_TRACK)
+    sdsize = 10 * 0.77 * sww / sdw10
+    _, sdw = DESC.paths([(DESC_TEXT, navy)], sdsize, DESC_TRACK)
+    sdcap = DESC.cap_height(sdsize)
+    rule_gap = 20
+    rule_len = (sww - sdw) / 2 - rule_gap
+    width = sww + 4
     cx = width / 2
-    m_size = 200
-    m_top = 0
-    word_base = m_size + 82
-    desc_base = word_base + 50
-    s_word, _ = text_paths(word_runs(navy, blue), WORD_W, WORD_O, s_size, tracking=-0.025, x0=cx - sww / 2, baseline=word_base)
-    s_desc, _ = text_paths([('REPUTATION INTELLIGENCE', navy)], DESC_W, DESC_O, s_desc_size, tracking=0.3, x0=cx - sdw / 2, baseline=desc_base)
-    rule_y = desc_base - cap_height(DESC_W, DESC_O, s_desc_size) / 2
+    smh = 300
+    smw = smh * MW / MH
+    wbase = smh + 44 + scap
+    dbase = wbase + 46 + sdcap
+    sword, _ = WORD.paths(word_runs(navy, blue), ssize, WORD_TRACK, x0=cx - sww / 2, baseline=wbase)
+    sdesc, _ = DESC.paths([(DESC_TEXT, navy)], sdsize, DESC_TRACK, x0=cx - sdw / 2, baseline=dbase)
+    ry = dbase - sdcap / 2 - 2
     rules = (
-        f'<rect x="{cx - sdw / 2 - rule_gap - rule_len:.2f}" y="{rule_y - 1.75:.2f}" width="{rule_len}" height="3.5" fill="{rule}"/>'
-        f'<rect x="{cx + sdw / 2 + rule_gap:.2f}" y="{rule_y - 1.75:.2f}" width="{rule_len}" height="3.5" fill="{rule}"/>'
+        f'<rect x="{cx - sdw / 2 - rule_gap - rule_len:.2f}" y="{ry:.2f}" width="{rule_len:.2f}" height="4" fill="{rule}"/>'
+        f'<rect x="{cx + sdw / 2 + rule_gap:.2f}" y="{ry:.2f}" width="{rule_len:.2f}" height="4" fill="{rule}"/>'
     )
-    height = desc_base + 8
-    body = mark(shield, check, cx - m_size / 2 - 4, m_top, m_size) + s_word + rules + s_desc
-    write(f'pmb-logo-stacked{suffix}.svg', width, height, body, 'ProtectMyBrand, Reputation Intelligence')
+    write(f'pmb-logo-stacked{sfx}.svg', width, dbase + 6,
+          mark(shield, check, cx - smw / 2, 0, smh) + sword + rules + sdesc, 'ProtectMyBrand, Reputation Intelligence')
 
 
 for v in ('color', 'reversed', 'mono'):
     build(v)
 
-# Favicon (shield only) on a white tile, readable at 16 px.
-fav = (
+# Favicon: shield only on a white tile, readable at 16 px.
+fav_h = 86
+fav_w = fav_h * MW / MH
+(ROOT / 'public/favicon.svg').write_text(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
     '<rect width="100" height="100" rx="22" fill="#FFFFFF"/>'
-    + mark(NAVY, BLUE, 2, 4, 92)
+    + mark(NAVY, BLUE, (100 - fav_w) / 2, (100 - fav_h) / 2, fav_h)
     + '</svg>\n'
 )
-(ROOT / 'public/favicon.svg').write_text(fav)
 print('favicon.svg written')

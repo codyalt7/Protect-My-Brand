@@ -1,0 +1,6 @@
+{
+  "note": "Clean master geometry for the ProtectMyBrand mark (approved concept 01), built from points measured on the traced concept (scripts/assets/trace-mark.py). Straight edges are straight; curves are single cubic segments. Units: viewBox 0 0 316 314.",
+  "viewBox": [316, 314],
+  "shield": "M2 50 L151 4 L280 46 L248 74 L151 41 L44 76 L44 98 C44 176 87 236 149 272 L287 147 L280 171 C258 238 207 285 147 311 C60 270 2 190 2 104 Z",
+  "check": "M78 141 L148 187 L314 41 L305 102 L151 246 C121 224 89 190 78 141 Z"
+}

@@ -1,21 +1,29 @@
 ---
-// ProtectMyBrand lockup (master brief §01–02, approved direction 01).
-// Mark: inline SVG, same geometry as public/brand/pmb-mark.svg.
-// Wordmark: live text in the self-hosted Inter, matching the outlined files.
-// The descriptor is omitted at small sizes (header), shown where it is legible.
-interface Props { descriptor?: boolean; reversed?: boolean; markOnly?: boolean; class?: string }
-const { descriptor = false, reversed = false, markOnly = false, class: className } = Astro.props;
-const shield = reversed ? '#FFFFFF' : '#071B31';
+// ProtectMyBrand lockup (master brief §01–02, approved concept 01).
+// Uses the outlined logo files in public/brand (built by scripts/assets/build-logo.py),
+// so the site shows the exact approved artwork without loading Montserrat.
+//  - compact: mark + wordmark, inlined for instant render (header, lander header)
+//  - full:    mark + wordmark + descriptor (footer), as a cached image
+//  - mark:    shield only
+import compactSvg from '../../public/brand/pmb-logo-horizontal-compact.svg?raw';
+import compactReversedSvg from '../../public/brand/pmb-logo-horizontal-compact-reversed.svg?raw';
+import markSvg from '../../public/brand/pmb-mark.svg?raw';
+
+interface Props { variant?: 'compact' | 'full' | 'mark'; reversed?: boolean; class?: string }
+const { variant = 'compact', reversed = false, class: className } = Astro.props;
+
+// Decorative inside a labeled link: drop the file's own title/role, hide from AT.
+const inline = (svg: string, cls: string) =>
+  svg
+    .replace(/<title>[\s\S]*?<\/title>/, '')
+    .replace(/ role="img"/, '')
+    .replace(/ aria-label="[^"]*"/, '')
+    .replace(/ width="\d+" height="\d+"/, '')
+    .replace('<svg ', `<svg class="${cls}" aria-hidden="true" focusable="false" `)
+    .trim();
 ---
-<span class:list={['lockup', reversed && 'lockup--reversed', className]}>
-  <svg class="lockup-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-    <path d="M80 20 L48 8.5 L16 20 V46 C16 69 29 84.5 48 93.5 C67 84.5 80 69 80 46 V41" fill="none" stroke={shield} stroke-width="8.5" stroke-miterlimit="10"/>
-    <path d="M28.5 49 L46 66.5 L93 13.5" fill="none" stroke="#0868E8" stroke-width="12" stroke-miterlimit="10"/>
-  </svg>
-  {!markOnly && (
-    <span class="lockup-text">
-      <span class="wordmark">Protect<span>My</span>Brand</span>
-      {descriptor && <span class="descriptor">Reputation Intelligence</span>}
-    </span>
-  )}
-</span>
+{variant === 'compact' && <Fragment set:html={inline(reversed ? compactReversedSvg : compactSvg, ['logo-compact', className].filter(Boolean).join(' '))} />}
+{variant === 'mark' && <Fragment set:html={inline(markSvg, ['logo-mark', className].filter(Boolean).join(' '))} />}
+{variant === 'full' && (
+  <img class:list={['logo-full', className]} src={reversed ? '/brand/pmb-logo-horizontal-reversed.svg' : '/brand/pmb-logo-horizontal.svg'} width="694" height="118" alt="" loading="lazy" decoding="async" />
+)}

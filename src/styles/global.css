@@ -161,15 +161,9 @@ ul, ol { margin: 0; padding: 0; }
 .site-header .container { height: 100%; display: flex; align-items: center; gap: 16px; }
 .brand { display: inline-flex; align-items: center; color: var(--navy); text-decoration: none; white-space: nowrap; }
 .brand:hover { color: var(--navy); }
-.lockup { display: inline-flex; align-items: center; gap: 9px; color: var(--navy); }
-.lockup-mark { width: 30px; height: 30px; flex: none; }
-.lockup-text { display: inline-flex; flex-direction: column; gap: 5px; }
-.wordmark { font-size: 20px; font-weight: 800; letter-spacing: -0.025em; line-height: 1; font-variation-settings: 'opsz' 32; color: var(--navy); }
-.wordmark span { color: var(--blue); }
-.descriptor { font-size: 12px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; line-height: 1; color: var(--navy); }
-.lockup--reversed .wordmark, .lockup--reversed .descriptor { color: #fff; }
-.site-footer .lockup-mark { width: 44px; height: 44px; }
-.site-footer .wordmark { font-size: 24px; }
+.logo-compact { display: block; height: 30px; width: auto; }
+.logo-mark { display: block; height: 32px; width: auto; }
+.logo-full { display: block; height: 52px; width: auto; max-width: 100%; }
 .nav { display: none; align-items: center; gap: 4px; margin-left: 20px; }
 .nav a { padding: 8px 12px; border-radius: 8px; color: var(--ink-2); font-size: 14px; font-weight: 520; text-decoration: none; }
 .nav a:hover { background: var(--paper-2); color: var(--ink); }
@@ -192,20 +186,16 @@ ul, ol { margin: 0; padding: 0; }
   .site-header .container { gap: 8px; }
   .header-actions { gap: 2px; }
   .site-header .btn--sm { padding: 0 12px; font-size: 13.5px; }
-  .site-header .wordmark { font-size: 17px; }
-  .site-header .lockup-mark { width: 26px; height: 26px; }
-  .site-header .lockup { gap: 7px; }
+  .site-header .logo-compact { height: 24px; }
   .menu-toggle { width: 42px; margin-right: -10px; }
 }
 @media (max-width: 400px) {
   .site-header .container { padding: 0 16px; gap: 6px; }
-  .site-header .wordmark { font-size: 15px; }
-  .site-header .lockup-mark { width: 24px; height: 24px; }
-  .site-header .lockup { gap: 6px; }
-  .site-header .btn--sm { padding: 0 10px; font-size: 13px; }
+  .site-header .logo-compact { height: 20px; }
+  .site-header .btn--sm { padding: 0 9px; font-size: 12.5px; }
   .menu-toggle { width: 40px; margin-right: -10px; }
 }
-@media (max-width: 340px) { .site-header .lockup-text { display: none; } }
+
 @media (min-width: 980px) {
   .nav { display: flex; }
   .menu-toggle, .mobile-menu { display: none !important; }
