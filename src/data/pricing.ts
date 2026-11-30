@@ -15,8 +15,8 @@
  * Commas checkout links (30 Nov 2026, mapped from the Commas dashboard by link ID).
  * Before DECISIONS.checkoutLive goes on, the Commas products must match this file:
  * Billing: every 28 days for every recurring plan (Cody, 30 Nov 2026). Repair Core/Plus/
- * Intensive are still ONE-TIME products in Commas and are being recreated as recurring;
- * their links change then. The $2,500 page-one setup is a separate one-time product
+ * Intensive were recreated as recurring in Commas (old one-time links deleted); their new
+ * links are still to come. The $2,500 page-one setup is a separate one-time product
  * (ZLmx88cglRCPY), not a combined checkout, so checkoutUrlWithSetup stays empty.
  * Protect plans: no links yet. each plan must exist in Whop with the same price and
  * billing interval before its `checkoutUrl` is added. Existing $498 customers
@@ -87,9 +87,9 @@ const CRISIS_GATE = 'Confirm availability, escalation and legal review';
 export const PLANS: Plan[] = [
   // Repair. Intro is the existing live plan, kept as-is (Cody, 29 Nov 2026).
   { service: 'repair', name: 'Repair Intro', checkoutUrl: 'https://commas.com/checkout/Mr5qR41Hg3hgzK', bestFor: 'Getting started, and lighter cases', price: '$498', per: CYCLE, setup: '$0 for light cases; from $2,500 when negative results are on page one', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Ongoing monitoring of your name, new positive results on page one, social and profile cleanup, a plan for harmful results, proof of every move with links', releaseGate: 'Live plan', approved: true, upgradeTo: 'Repair Core', offersProtect: true, intro: true },
-  { service: 'repair', name: 'Repair Core', checkoutUrl: 'https://commas.com/checkout/k3OkKPoXZQqo2', bestFor: 'Harmful results on page one', price: '$2,500', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Plus', offersProtect: true },
-  { service: 'repair', name: 'Repair Plus', checkoutUrl: 'https://commas.com/checkout/q3MqkILj1e1HYyceW', bestFor: 'Problems across several searches', price: '$3,750', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Core, with wider search terms and more assets', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Intensive', offersProtect: true },
-  { service: 'repair', name: 'Repair Intensive', checkoutUrl: 'https://commas.com/checkout/k3OkvBiqERMBDTmi', bestFor: 'Heavier cases that need closer review', price: '$5,625', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Plus, with a tighter review cadence', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Private', offersProtect: true },
+  { service: 'repair', name: 'Repair Core', bestFor: 'Harmful results on page one', price: '$2,500', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Plus', offersProtect: true },
+  { service: 'repair', name: 'Repair Plus', bestFor: 'Problems across several searches', price: '$3,750', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Core, with wider search terms and more assets', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Intensive', offersProtect: true },
+  { service: 'repair', name: 'Repair Intensive', bestFor: 'Heavier cases that need closer review', price: '$5,625', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Plus, with a tighter review cadence', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Private', offersProtect: true },
   // Top tier (Cody, 29 Nov 2026): one-time setup of $7,500–$25,000, then a
   // fee every 28 days set by the severity of the case. By application and consult call.
   { service: 'repair', name: 'Repair Private', price: '$7,500–$25,000', per: 'one-time setup', setup: 'Then a fee every 28 days, set by the severity of the case, in your written proposal', cadence: 'Setup billed once, then every 28 days', quoted: true, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'High-profile, heavier or multi-name cases. Scope, setup and the recurring fee are set in a written proposal after your consult call.', releaseGate: REPAIR_GATE, approved: true, apply: true },
