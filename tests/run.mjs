@@ -384,7 +384,7 @@ await test('/pricing: approved ladder (intro $498 every 29 days, Core $2,500, Pr
   const owner = await page.evaluate(() => [...document.querySelectorAll('.plan-card')].find((c) => c.querySelector('h3')?.textContent.trim() === 'Owner + Business')?.textContent.replace(/\s+/g, ' ') || '');
   assert(/From \$4,500 one-time setup/.test(owner) && /monthly fee/.test(owner) && /two names/.test(owner), 'Owner + Business card wrong: ' + owner);
   assert(await page.locator('.price-pick').count() === 5, 'which-one-do-you-need guide should list 5 services');
-  assert(/^mailto:[^?]+\?subject=Repair%20Private%20application&body=/.test(priv.href), 'apply link should fall back to an application email: ' + priv.href);
+  assert(priv.href === 'https://calendly.com/pmb-protectmybrand/protect-my-brand-crisis-call' || /^mailto:[^?]+\?subject=Repair%20Private%20application&body=/.test(priv.href), 'apply link should open the booking page (or, without one, an application email): ' + priv.href);
   assert(!priv.checkout, 'application-only plan must not show a checkout button');
   assert(!info.text.includes('$2,250'), 'old $2,250 Core price still shown');
   assert(info.terms, 'a plan is missing setup, billing, minimum term or cancellation');

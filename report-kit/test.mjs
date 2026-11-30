@@ -98,7 +98,7 @@ await check('plan offers: recommended + upgrade + protection, each with its own 
 
 await check('plan offers: defaults, apply-only upgrade, reply fallback, reference parameter', async () => {
   let r = clone(business); r.engagement = { plan_name: 'Repair Intensive' };
-  let html = (await renderReport(r)).files['report.html'];
+  let html = (await renderReport(r, { config: { booking_url: '', apply_url: '' } })).files['report.html'];
   assert(html.includes('Apply for Repair Private'), 'Intensive should offer Repair Private by application');
   assert(html.includes('Reply to start Repair Intensive'), 'no checkout link should fall back to a reply');
   r = clone(business); r.engagement = { plan_name: 'Repair Core', checkout_url: 'https://checkout.example.com/x' };
@@ -167,7 +167,7 @@ await check('Branden call link: in plan options, closing block and emails when a
   assert((html.match(/Book a call with Branden/g) || []).length >= 2, 'call link missing from report');
   assert(files['email-report.html'].includes('Book a call with Branden'), 'call link missing from email');
   assert(files['email-report.txt'].includes('Book a call with Branden Condy, our founder: https://booking.example.com/branden'), 'call link missing from text email');
-  const none = await renderReport(business);
+  const none = await renderReport(business, { config: { booking_url: '' } });
   assert(!none.files['report.html'].includes('Book a call with Branden') && none.files['report.html'].includes('Branden or our team'), 'without a link the report should offer a reply');
 });
 

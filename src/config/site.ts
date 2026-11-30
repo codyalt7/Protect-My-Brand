@@ -71,7 +71,7 @@ export const DECISIONS = {
    */
   auditPathSelector: false,
   /** Booking URL (Calendly, SavvyCal...). Empty = mailto fallback per the brief. */
-  bookingUrl: '',
+  bookingUrl: 'https://calendly.com/pmb-protectmybrand/protect-my-brand-crisis-call',
   /**
    * Application link for plans sold by application (Repair Private): ideally a
    * booking page that asks the application questions before the consult call
