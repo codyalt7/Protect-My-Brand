@@ -106,10 +106,10 @@ Code: `lib/flows/` (functions, emails, copy), `api/lead.mjs`, `api/inngest.mjs`,
 
 | # | Flow | Trigger | What happens | Status |
 |---|---|---|---|---|
-| 1 | **Audit requested** | The form posts a copy of each accepted scan request to `/api/lead`. Stored only after the scanner confirms the scan session (`GET /public/free-scan/session`), so forged posts are refused | Saves the person and an `audits` row, then `pmb/lead.created` → emails on day 1 ("what to look at first"), day 3 (personal: what can be removed and what can't; business: what customers see) and day 7 (last note). Stops on a purchase, a booking, an unsubscribe, or our own report email (`pmb/report.sent`) | Live. Emails wait for the mailing address |
-| 2 | **Purchase** | `pmb/purchase.completed` from the Whop webhook (new purchases only; renewals are skipped) | Alert to the team, welcome email (what happens next, kickoff call), then on day 3 the Protect Managed offer with its Whop checkout link, if the plan offers Protect and they don't already have it | Live (welcome email checked 30 Nov). The offer waits for the mailing address |
+| 1 | **Audit requested** | The form posts a copy of each accepted scan request to `/api/lead`. Stored only after the scanner confirms the scan session (`GET /public/free-scan/session`), so forged posts are refused | Saves the person and an `audits` row, then `pmb/lead.created` → emails on day 1 ("what to look at first"), day 3 (personal: what can be removed and what can't; business: what customers see) and day 7 (last note). Stops on a purchase, a booking, an unsubscribe, or our own report email (`pmb/report.sent`) | Live |
+| 2 | **Purchase** | `pmb/purchase.completed` from the Whop webhook (new purchases only; renewals are skipped) | Alert to the team, welcome email (what happens next, kickoff call), then on day 3 the Protect Managed offer with its Whop checkout link, if the plan offers Protect and they don't already have it | Live (welcome email checked 30 Nov) |
 | 3 | **Payment failed** | `pmb/payment.failed` | Email with Whop's card-update link (`recovery_url`), plus an alert | Live |
-| 4 | **Refund, dispute, cancellation** | `pmb/payment.refunded`, `pmb/payment.disputed`, `pmb/membership.canceling` | Alert to the team with plan, customer and amount | Live. Alerts wait for `ALERT_EMAIL` |
+| 4 | **Refund, dispute, cancellation** | `pmb/payment.refunded`, `pmb/payment.disputed`, `pmb/membership.canceling` | Alert to the team with plan, customer and amount | Live |
 | 5 | **Booking** | A booking-tool webhook | Stops follow-ups (`pmb/booking.created`), sends Branden the audit before the call | Waiting on Branden's booking tool |
 | 6 | **Report delivery** | The scanner posts finished results to `/api/scan-complete` | Validate, score, pick the plan, render, store, create checkout links, send the report email, start the report follow-ups | Waiting on the scanner hand-off (`report-kit/SCANNER-FIELDS.md`) |
 
@@ -120,7 +120,7 @@ Code: `lib/flows/` (functions, emails, copy), `api/lead.mjs`, `api/inngest.mjs`,
 - **Marketing** emails (lead follow-ups, Protect offer) carry a signed unsubscribe link and one-click unsubscribe headers, and are **not sent until the mailing address is set** (`PHYSICAL_ADDRESS` in Vercel, or `physical_address` in `report-kit/config.json`). Transactional emails (welcome, payment failed) send without it.
 - Copy lives in `lib/flows/messages.mjs`. The checks refuse banned phrases (fake deadlines, guarantees, removal promises), unescaped names and non-https links. Previews: `report-kit/out/flow-emails/` (not committed).
 
-**Vercel environment variables for the flows** (set unless noted): `RESEND_API_KEY` (sending-only key for mail.protectmybrand.com), `UNSUBSCRIBE_SECRET`, `EMAIL_FROM`, `SITE_URL` (`https://protect-my-brand-v2.vercel.app` until launch, then `https://www.protectmybrand.com`). `INNGEST_SIGNING_KEY` and `INNGEST_EVENT_KEY` are set (Production). Still needed: `ALERT_EMAIL` (who gets team alerts), `PHYSICAL_ADDRESS`, `BOOKING_URL`.
+**Vercel environment variables for the flows** (set unless noted): `RESEND_API_KEY` (sending-only key for mail.protectmybrand.com), `UNSUBSCRIBE_SECRET`, `EMAIL_FROM`, `SITE_URL` (`https://protect-my-brand-v2.vercel.app` until launch, then `https://www.protectmybrand.com`). `INNGEST_SIGNING_KEY` and `INNGEST_EVENT_KEY` are set (Production). `ALERT_EMAIL` and `PHYSICAL_ADDRESS` are set (30 Nov 2026; the address is also in `report-kit/config.json`). Still needed: `BOOKING_URL`.
 
 ## Data model (Supabase)
 

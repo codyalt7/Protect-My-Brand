@@ -189,12 +189,12 @@ await check('clarity: page-1 bottom line with next step, removal labels, reading
 });
 
 await check('emails: inlined styles, text version, address placeholder flagged, strict mode refuses', async () => {
-  const { files, warnings } = await renderReport(business);
+  const { files, warnings } = await renderReport(business, { config: { physical_address: '' } });
   assert(/<td[^>]+style="[^"]*padding/.test(files['email-report.html']), 'styles were not inlined');
   assert(files['email-report.txt'].includes('Report SAMPLE-B-2207'), 'text email footer missing');
   assert(warnings.some((w) => /physical_address/.test(w)), 'missing address not flagged');
   let threw = false;
-  try { await renderReport(business, { strict: true }); } catch { threw = true; }
+  try { await renderReport(business, { strict: true, config: { physical_address: '' } }); } catch { threw = true; }
   assert(threw, 'strict mode should refuse an email with no mailing address');
   const ok = await renderReport(business, { strict: false, config: { physical_address: '123 Example St, Miami, FL 33101' } });
   assert(!ok.files['email-report.html'].includes('mailing address required'), 'address not used');
