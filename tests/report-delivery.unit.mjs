@@ -1,0 +1,108 @@
+// Offline checks for report delivery: the signed hand-off, private links, the
+// scan-complete handler and the report flow. Run: npm run test:flows
+import { readFileSync } from 'node:fs';
+import { signHandoff, verifyHandoff, reportToken, readReportToken } from '../lib/flows/report.mjs';
+import { handleScanComplete } from '../lib/flows/scan-complete.mjs';
+import { reportDelivery } from '../lib/flows/functions.mjs';
+
+let failed = 0;
+const check = async (name, fn) => { try { await fn(); console.log(`  ok  ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${e.message}`); } };
+const assert = (c, m) => { if (!c) throw new Error(m); };
+
+const PLANS = JSON.parse(readFileSync(new URL('../dist/plans.json', import.meta.url), 'utf8'));
+const SAMPLE = JSON.parse(readFileSync(new URL('../report-kit/samples/business-build.json', import.meta.url), 'utf8'));
+const SECRET = 'handoff-test-secret';
+const ENV = { SCAN_HANDOFF_SECRET: SECRET, UNSUBSCRIBE_SECRET: 'link-secret', RESEND_API_KEY: 're_test', PHYSICAL_ADDRESS: '1000 Biscayne Boulevard, Miami, FL 33132', SITE_URL: 'https://site.test.pmb', WHOP_ENVIRONMENT: 'sandbox', BOOKING_URL: 'https://calendly.com/pmb-test' };
+
+function fakeDb() {
+  const t = { people: [], audits: [], reports: [], email_events: [] };
+  const files = new Map();
+  const by = (table, match) => t[table].find((r) => Object.entries(match).every(([k, v]) => r[k] === v));
+  return {
+    t, files,
+    async insertOnce(table, row) { const rec = { id: `${table}_${t[table].length + 1}`, ...row }; t[table].push(rec); return true; },
+    async upsert(table, row, key) { const hit = by(table, { [key]: row[key] }); if (hit) { Object.assign(hit, row); return hit; } const rec = { id: table === 'audits' ? '11111111-2222-4333-8444-555555555555' : `${table}_${t[table].length + 1}`, ...row }; t[table].push(rec); return rec; },
+    async update(table, match, patch) { const hit = by(table, match); if (hit) Object.assign(hit, patch); return hit ? [hit] : []; },
+    async selectOne(table, match) { return by(table, match) ?? null; },
+    async putObject(bucket, path, body) { files.set(`${bucket}/${path}`, body); return true; },
+    async getObject(bucket, path) { return files.get(`${bucket}/${path}`) ?? null; },
+  };
+}
+const json = (status, body) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
+function fakeFetch() {
+  const calls = [];
+  const fn = async (url, init = {}) => {
+    calls.push({ url, body: init.body ? JSON.parse(init.body) : null, init });
+    if (url.endsWith('/plans.json')) return json(200, PLANS);
+    if (url.startsWith('https://api.resend.com/emails')) return json(200, { id: `em_${calls.length}` });
+    return json(404, {});
+  };
+  fn.emails = () => calls.filter((c) => c.url.startsWith('https://api.resend.com/emails')).map((c) => c.body);
+  return fn;
+}
+const report = (over = {}) => ({ ...structuredClone(SAMPLE), recipient: { email: 'Owner@Harbor-Roofing.io', first_name: 'Dana' }, ...over });
+const signed = (obj, secret = SECRET, ts) => { const rawBody = JSON.stringify(obj); return { rawBody, headers: signHandoff(rawBody, secret, ts) }; };
+
+await check('hand-off signatures: valid passes; wrong secret, edited body or a stale timestamp fail', async () => {
+  const { rawBody, headers } = signed({ a: 1 });
+  assert(verifyHandoff(rawBody, headers, SECRET), 'valid signature refused');
+  assert(!verifyHandoff(rawBody, headers, 'other'), 'wrong secret accepted');
+  assert(!verifyHandoff(rawBody.replace('1', '2'), headers, SECRET), 'edited body accepted');
+  const old = signed({ a: 1 }, SECRET, Math.floor(Date.now() / 1000) - 600);
+  assert(!verifyHandoff(old.rawBody, old.headers, SECRET), 'stale timestamp accepted');
+  assert(!verifyHandoff(rawBody, headers, ''), 'no secret configured but accepted');
+});
+
+await check('private report links open only the audit they were made for', async () => {
+  const id = '11111111-2222-4333-8444-555555555555';
+  const t = reportToken(id, 's');
+  assert(readReportToken(t, 's') === id, 'round trip');
+  assert(readReportToken(t, 'x') === null && readReportToken(t.replace('1111', '9999'), 's') === null && readReportToken('../../etc', 's') === null, 'forged token accepted');
+});
+
+await check('scan-complete: a valid report is scored, saved privately and handed to the report flow', async () => {
+  const db = fakeDb(); const sent = []; const f = fakeFetch();
+  const r = await handleScanComplete({ ...signed(report()), env: ENV, db, send: async (...a) => sent.push(a), fetchImpl: f });
+  assert(r.status === 202 && r.body.plan === 'Repair Core' && r.body.rule === 'R7', JSON.stringify(r.body).slice(0, 300));
+  const a = db.t.audits[0];
+  assert(a.submission_id === 'SAMPLE-B-2207' && a.status === 'completed' && a.reputation_score === 44 && a.visibility_score === 31 && a.audit_type === 'business', JSON.stringify(a).slice(0, 300));
+  assert(db.t.people[0].email === 'owner@harbor-roofing.io' && db.t.people[0].first_name === 'Dana', 'person not saved');
+  for (const f2 of ['report.html', 'email.html', 'email.txt']) assert(db.files.has(`reports/audits/${a.id}/${f2}`), `${f2} not stored`);
+  const email = db.files.get(`reports/audits/${a.id}/email.html`).replace(/&#x2F;/g, '/').replace(/&#x3D;/g, '=').replace(/&amp;/g, '&');
+  assert(email.includes(`https://site.test.pmb/api/report?t=${a.id}.`), 'report link missing from the email');
+  assert(email.includes('https://sandbox.whop.com/checkout/plan_3Gf1ltmZsYWKe'), 'Repair Core checkout link missing from the email');
+  assert(email.includes('1000 Biscayne Boulevard'), 'mailing address missing');
+  const [name, data, , id] = sent[0];
+  assert(name === 'pmb/report.ready' && id === 'report-SAMPLE-B-2207' && data.plan_checkout_url.includes('plan_3Gf1ltmZsYWKe') && data.plan_price === '$2,500/mo', JSON.stringify(data).slice(0, 400));
+});
+
+await check('scan-complete: refuses unsigned or invalid reports, and never re-sends a delivered one', async () => {
+  const db = fakeDb();
+  const bad = signed(report()); bad.headers['x-pmb-signature'] = 'sha256=00';
+  assert((await handleScanComplete({ ...bad, env: ENV, db, send: async () => {}, fetchImpl: fakeFetch() })).status === 401, 'unsigned accepted');
+  const broken = report(); broken.findings[0].evidence = ['r99'];
+  const r = await handleScanComplete({ ...signed(broken), env: ENV, db, send: async () => {}, fetchImpl: fakeFetch() });
+  assert(r.status === 422 && r.body.errors.some((e) => /r99/.test(e)) && db.t.audits.length === 0, JSON.stringify(r.body));
+  const sent = [];
+  await handleScanComplete({ ...signed(report()), env: ENV, db, send: async (...x) => sent.push(x), fetchImpl: fakeFetch() });
+  db.t.reports[0].sent_at = '2026-11-30T00:00:00Z';
+  const again = await handleScanComplete({ ...signed(report()), env: ENV, db, send: async (...x) => sent.push(x), fetchImpl: fakeFetch() });
+  assert(again.status === 200 && again.body.duplicate && sent.length === 1, 'a delivered report was handed off twice');
+});
+
+await check('report flow: sends the report, stops audit follow-ups, then day 2 and day 5 with the plan checkout', async () => {
+  const db = fakeDb(); const sent = []; const f = fakeFetch();
+  await handleScanComplete({ ...signed(report()), env: ENV, db, send: async (...a) => sent.push(a), fetchImpl: f });
+  const events = [];
+  const step = { sleep: async () => {}, run: async (_i, fn) => fn(), sendEvent: async (_i, e) => events.push(e) };
+  const res = await reportDelivery({ event: { id: 'ev-r1', name: 'pmb/report.ready', data: sent[0][1] }, step }, { db, env: ENV, fetchImpl: f });
+  const e = f.emails();
+  assert(res.sent.sent && e.length === 3, `expected 3 emails, got ${e.length}`);
+  assert(e[0].subject === 'Your private audit for Harbor Point Roofing is ready' && e[0].to[0] === 'owner@harbor-roofing.io' && !e[0].headers, e[0].subject);
+  assert(db.t.reports[0].sent_at && events[0]?.name === 'pmb/report.sent', 'not marked sent or follow-ups not stopped');
+  assert(e[1].subject === 'Questions about your audit for Harbor Point Roofing?' && e[1].html.includes('https://calendly.com/pmb-test') && e[1].headers['List-Unsubscribe'], 'day 2 wrong');
+  assert(e[2].subject === 'The plan we recommend for Harbor Point Roofing' && e[2].html.includes('Start Repair Core') && e[2].html.includes('plan_3Gf1ltmZsYWKe'), 'day 5 wrong');
+});
+
+console.log(failed ? `\n${failed} report-delivery check(s) failed` : '\nAll report-delivery checks passed');
+process.exit(failed ? 1 : 0);

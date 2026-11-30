@@ -7,7 +7,7 @@
   "trailingSlash": false,
   "functions": {
     "api/*.mjs": {
-      "includeFiles": "{whop/*.json,report-kit/config.json}"
+      "includeFiles": "{whop/*.json,report-kit/config.json,report-kit/templates/**,report-kit/schema/**,public/fonts/inter-latin-var.woff2,public/brand/pmb-logo-horizontal.svg}"
     }
   },
   "redirects": [

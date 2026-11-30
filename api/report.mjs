@@ -1,0 +1,20 @@
+// Vercel function: GET /api/report?t=<token>. Shows a private report. The token
+// is signed for one audit, so the link can't be changed to open someone else's.
+
+import { readReportToken, linkSecret } from '../lib/flows/report.mjs';
+import { supabase } from '../lib/supabase-rest.mjs';
+
+const headers = { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' };
+
+export async function GET(request) {
+  const id = readReportToken(new URL(request.url).searchParams.get('t') || '', linkSecret(process.env));
+  if (!id) return new Response('<!doctype html><meta charset="utf-8"><title>Link not valid</title><p style="font-family:sans-serif">This report link isn\'t valid. Reply to your report email and we\'ll send a new one.</p>', { status: 404, headers });
+  try {
+    const html = await supabase().getObject('reports', `audits/${id}/report.html`);
+    if (!html) return new Response('<!doctype html><meta charset="utf-8"><title>Not found</title><p style="font-family:sans-serif">This report is no longer available. Reply to your report email and we\'ll help.</p>', { status: 404, headers });
+    return new Response(html, { status: 200, headers });
+  } catch (e) {
+    console.error('report', e);
+    return new Response('<!doctype html><meta charset="utf-8"><p style="font-family:sans-serif">Something went wrong. Please try again.</p>', { status: 500, headers });
+  }
+}
