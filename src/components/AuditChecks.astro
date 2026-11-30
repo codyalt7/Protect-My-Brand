@@ -1,0 +1,77 @@
+---
+// "What your free audit checks": sits under the free audit form in the hero, so the
+// left column says what the report covers while the sample report sits beside it.
+// kind "presence" (Build pages and presence landers) swaps reviews and legal for
+// profiles, listings and the Business Profile.
+interface Props { kind?: 'repair' | 'presence'; class?: string }
+const { kind = 'repair', class: className } = Astro.props;
+
+const ICONS: Record<string, string> = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  spark: '<path d="M12 3c.5 4.4 2.6 6.5 7 7-4.4.5-6.5 2.6-7 7-.5-4.4-2.6-6.5-7-7 4.4-.5 6.5-2.6 7-7z"/>',
+  star: '<path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/>',
+  news: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+  people: '<circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="8" r="2.4"/><path d="M15.5 13.6A4.5 4.5 0 0 1 21 18"/>',
+  route: '<path d="M5 19V9a4 4 0 0 1 4-4h6"/><path d="m12 2 3 3-3 3"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/><path d="M19 17.4V12"/>',
+  profile: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/>',
+  pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  build: '<path d="M4 20h16"/><path d="M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/>',
+};
+
+const ITEMS = kind === 'presence'
+  ? [
+      { icon: 'search', label: 'Google, page one', text: 'What shows up for your name, and what is yours.' },
+      { icon: 'spark', label: 'AI answers', text: 'How Google’s AI Overview and ChatGPT describe you.' },
+      { icon: 'profile', label: 'Profiles and listings', text: 'What exists, what is missing, what is out of date.' },
+      { icon: 'pin', label: 'Business Profile', text: 'Whether one shows, and whether you qualify.' },
+      { icon: 'people', label: 'Same-name results', text: 'Other people and companies, kept separate.' },
+      { icon: 'build', label: 'What to build first', text: 'The few pages and profiles that matter most.' },
+    ]
+  : [
+      { icon: 'search', label: 'Google, page one', text: 'The results people see first, with links.' },
+      { icon: 'spark', label: 'AI answers', text: 'What Google’s AI Overview and ChatGPT say about you.' },
+      { icon: 'star', label: 'Reviews and complaints', text: 'Star ratings, complaint sites and forums.' },
+      { icon: 'news', label: 'News and legal', text: 'Articles, court records and public notices.' },
+      { icon: 'people', label: 'Same-name results', text: 'Kept separate, so only what is yours counts.' },
+      { icon: 'route', label: 'What can be removed', text: 'What may qualify, and what can only be pushed down.' },
+    ];
+---
+<section class:list={['ac', className]} aria-labelledby="audit-checks-title">
+  <h2 class="ac-title" id="audit-checks-title">Your free audit checks</h2>
+  <ul class="ac-list">
+    {ITEMS.map((it) => (
+      <li>
+        <span class="ac-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS[it.icon]} /></span>
+        <span class="ac-txt"><b>{it.label}</b><span>{it.text}</span></span>
+      </li>
+    ))}
+  </ul>
+  <p class="ac-foot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+    <span>Private report to your email only, aimed at about 20 minutes. Every finding has a link and a date.</span>
+  </p>
+</section>
+
+<style>
+  .ac { margin-top: 36px; max-width: 560px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .ac-title { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--slate); }
+  .ac-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+  .ac-list li { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+  .ac-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--blue-soft); border: 1px solid var(--blue-line); color: var(--blue); }
+  .ac-ico svg { width: 18px; height: 18px; }
+  .ac-txt { display: flex; flex-direction: column; min-width: 0; }
+  .ac-txt b { font-size: 15px; font-weight: 620; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
+  .ac-txt span { margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--slate); }
+  .ac-foot { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--paper-2); border: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .ac-foot svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--ok); }
+
+  /* Phones: the sample report follows right below, so keep this short. */
+  @media (max-width: 560px) {
+    .ac { margin-top: 28px; padding-top: 22px; }
+    .ac-list { gap: 14px 16px; }
+    .ac-txt span { display: none; }
+    .ac-txt b { font-size: 14px; }
+    .ac-ico { width: 32px; height: 32px; }
+    .ac-foot { font-size: 13.5px; }
+  }
+</style>

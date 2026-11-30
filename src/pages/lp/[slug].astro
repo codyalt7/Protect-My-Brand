@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import QuickScan from '../../components/QuickScan.astro';
-import SamplePreview from '../../components/SamplePreview.astro';
+import ReportPreview from '../../components/ReportPreview.astro';
+import AuditChecks from '../../components/AuditChecks.astro';
 import Faq from '../../components/Faq.astro';
 import Icon from '../../components/Icon.astro';
 import { LANDERS, type Lander } from '../../data/landers';
@@ -39,14 +40,15 @@ const cancel = DECISIONS.cancelAnytime ? 'There is no long-term contract, and yo
 >
   <!-- Avatar: {lander.avatar} -->
   <section class="hero">
-    <div class="container hero-grid">
+    <div class="container hero-grid hero-grid--top">
       <div>
         <h1 class="lander-h1">{lander.h1}</h1>
         <p class="lede">{lander.sub}</p>
         {lander.note && <p class="mt-12 small muted">{lander.note}</p>}
         <QuickScan id={`scan-${lander.slug}`} variant={lander.variant} path={lander.path ?? ''} showEmail={false} />
+        <AuditChecks kind={lander.kind} />
       </div>
-      <div><SamplePreview kind={lander.kind} audience={lander.sample ?? lander.path} /></div>
+      <div><ReportPreview kind={lander.kind} start={(lander.sample ?? lander.path) === 'personal' || !(lander.sample ?? lander.path) ? 'personal' : 'business'} business={lander.sample === 'brand' ? 'brand' : 'business'} /></div>
     </div>
   </section>
 

@@ -3,12 +3,16 @@
 // report shows it: scores, the Google results page with its AI Overview, and an
 // AI answer with our check. Individual and Business samples, switched by a
 // two-option control at the top (radio inputs, no script needed).
-// The content mirrors the fictional report samples in report-kit/samples, so the
-// site and the PDF agree. Names are fictional and every source is example.com.
+//  - kind "repair": something harmful ranks. These mirror the fictional report
+//    samples in report-kit/samples, so the site and the PDF agree.
+//  - kind "presence": little or nothing about the subject shows up (Build pages and
+//    landers). `business="brand"` swaps the local business for an online brand,
+//    which can't have a Business Profile.
+// Names are fictional and every source is an example domain.
 import Logo from './Logo.astro';
 
-interface Props { start?: 'personal' | 'business'; id?: string }
-const { start = 'personal', id = 'rp' } = Astro.props;
+interface Props { kind?: 'repair' | 'presence'; start?: 'personal' | 'business'; business?: 'business' | 'brand'; id?: string }
+const { kind = 'repair', start = 'personal', business = 'business', id = 'rp' } = Astro.props;
 
 type Tone = '' | 'ok' | 'blue' | 'warn' | 'bad';
 type Result = {
@@ -18,7 +22,8 @@ type Result = {
 };
 type Sample = {
   key: 'personal' | 'business'; tab: string; subject: string; where: string;
-  scores: { name: string; value: number; band: string; tone: Tone }[];
+  /** value null: not scored (too few verified results; being absent is never scored as a risk). */
+  scores: { name: string; value: number | null; band: string; tone: Tone }[];
   query: string;
   aio: { text: string; sources: [string, string, string][]; tag: [string, Tone] };
   results: Result[];
@@ -26,8 +31,8 @@ type Sample = {
   bottom: string;
 };
 
-const SAMPLES: Sample[] = [
-  {
+const ALL: Record<string, Sample> = {
+  repairPersonal: {
     key: 'personal', tab: 'Individual', subject: 'Jordan Avery', where: 'Tampa, FL',
     scores: [
       { name: 'Reputation', value: 58, band: 'Mixed', tone: 'warn' },
@@ -52,7 +57,7 @@ const SAMPLES: Sample[] = [
     },
     bottom: '2 harmful results on page one. The court opinion can’t be removed, but it can be pushed below results you control.',
   },
-  {
+  repairBusiness: {
     key: 'business', tab: 'Business', subject: 'Harbor Point Roofing', where: 'Clearwater, FL',
     scores: [
       { name: 'Reputation', value: 49, band: 'Needs attention', tone: 'bad' },
@@ -77,7 +82,88 @@ const SAMPLES: Sample[] = [
     },
     bottom: '3 harmful results on page one, and the AI Overview repeats the complaint.',
   },
-];
+  // Thin presence: a designer whose name search is mostly other people.
+  presencePersonal: {
+    key: 'personal', tab: 'Individual', subject: 'Riley Morgan', where: 'Austin, TX',
+    scores: [
+      { name: 'Reputation', value: null, band: 'Not scored', tone: '' },
+      { name: 'Visibility', value: 26, band: 'Thin', tone: 'warn' },
+    ],
+    query: '"Riley Morgan"',
+    aio: {
+      text: 'Riley Morgan is a real estate agent with Morgan Home Group in Columbus, Ohio, helping families buy and sell homes since 2012.',
+      sources: [['M', '#188038', 'morganhomes.example.com'], ['R', '#e37400', 'realtors.example.org']],
+      tag: ['Not you', ''],
+    },
+    results: [
+      { pos: '#1', site: 'Morgan Home Group', letter: 'M', tint: '#188038', crumb: 'morganhomes.example.com › agents', title: 'Riley Morgan | Realtor in Columbus, OH', tag: ['Not you', ''], dim: true },
+      { pos: '#2', site: 'Social profile', letter: 'S', tint: '#1a73e8', crumb: 'social.example.com › rileymorgan.studio', title: 'Riley Morgan (@rileymorgan.studio)', snippet: 'Brand designer in Austin. Identity systems for small food and drink brands.', tag: ['Yours', 'blue'] },
+      { pos: '#3', site: 'State University Athletics', letter: 'S', tint: '#8430ce', crumb: 'athletics.example.edu › roster', title: 'Riley Morgan - Women’s Soccer', tag: ['Not you', ''], dim: true },
+    ],
+    ai: {
+      who: 'ChatGPT', ask: 'Who is Riley Morgan, the designer in Austin?',
+      answer: 'Riley Morgan is a real estate agent with Morgan Home Group in Columbus, Ohio. I couldn’t find details about a designer by that name in Austin.',
+      check: 'It mixes you up with someone else. There’s no page about you for it to cite.',
+      tag: ['Inaccurate', 'bad'],
+    },
+    bottom: 'Nothing harmful, but most of page one is about other people named Riley Morgan, and AI describes someone else.',
+  },
+  // Thin presence: a local business with no Business Profile and an old listing.
+  presenceBusiness: {
+    key: 'business', tab: 'Business', subject: 'Cedar & Pine Landscaping', where: 'Raleigh, NC',
+    scores: [
+      { name: 'Reputation', value: 100, band: 'Strong', tone: 'ok' },
+      { name: 'Visibility', value: 34, band: 'Thin', tone: 'warn' },
+    ],
+    query: '"Cedar & Pine Landscaping"',
+    aio: {
+      text: 'Cedar & Pine Landscaping is a landscaping company in Raleigh, North Carolina. A business directory lists it at 88 Mill St. Hours and reviews aren’t available.',
+      sources: [['D', '#e37400', 'directory.example.com'], ['C', '#12858d', 'cedarpine.example.com']],
+      tag: ['Outdated', 'warn'],
+    },
+    results: [
+      { pos: '#1', site: 'Cedar & Pine Landscaping', letter: 'C', tint: '#12858d', crumb: 'cedarpine.example.com', title: 'Cedar & Pine Landscaping | Raleigh lawn care and design', tag: ['Yours', 'blue'] },
+      { pos: '#2', site: 'Business directory', letter: 'D', tint: '#e37400', crumb: 'directory.example.com › nc › raleigh', title: 'Cedar & Pine Landscaping, 88 Mill St (listing)', snippet: 'Landscaper in Raleigh, NC. 88 Mill St. Hours not listed. No reviews yet.', tag: ['Neutral', ''] },
+      { pos: '#3', site: 'Cedar & Pine Furniture', letter: 'C', tint: '#8430ce', crumb: 'cedarpinefurniture.example.com', title: 'Cedar & Pine Furniture - Handmade tables, Portland, OR', tag: ['Not you', ''], dim: true },
+    ],
+    ai: {
+      who: 'ChatGPT', ask: 'Is Cedar & Pine Landscaping in Raleigh any good?',
+      answer: 'I couldn’t find reviews for Cedar & Pine Landscaping. A directory lists it at 88 Mill St in Raleigh, but I can’t confirm its hours or services.',
+      check: 'It cites your old address and finds no reviews. No Business Profile came up for it to read.',
+      tag: ['Outdated', 'warn'],
+    },
+    bottom: 'Nothing harmful, but no Google Business Profile came up and a directory still shows your old address.',
+  },
+  // Thin presence: an online brand (no storefront, so no Business Profile).
+  presenceBrand: {
+    key: 'business', tab: 'Business', subject: 'Fernway Studio', where: 'Online shop',
+    scores: [
+      { name: 'Reputation', value: null, band: 'Not scored', tone: '' },
+      { name: 'Visibility', value: 31, band: 'Thin', tone: 'warn' },
+    ],
+    query: '"Fernway Studio"',
+    aio: {
+      text: 'Fernway is a small town in Oregon’s Willamette Valley, known for its covered bridge, farm stands and wineries.',
+      sources: [['V', '#188038', 'visitfernway.example.org'], ['W', '#1a73e8', 'wiki.example.org']],
+      tag: ['Not you', ''],
+    },
+    results: [
+      { pos: '#1', site: 'Visit Fernway', letter: 'V', tint: '#188038', crumb: 'visitfernway.example.org', title: 'Fernway, Oregon - Things to do and places to stay', tag: ['Not you', ''], dim: true },
+      { pos: '#2', site: 'Fernway Studio', letter: 'F', tint: '#c5221f', crumb: 'fernwaystudio.example.com', title: 'Fernway Studio | Handmade ceramics', snippet: 'Small-batch ceramics, made in our studio and shipped across the US.', tag: ['Yours', 'blue'] },
+      { pos: '#3', site: 'Craft marketplace', letter: 'C', tint: '#e37400', crumb: 'market.example.com › shop › fernwaystudio', title: 'Fernway Studio - Mugs, bowls and vases', rating: { value: 4.9, count: 21 }, tag: ['Yours', 'blue'] },
+    ],
+    ai: {
+      who: 'ChatGPT', ask: 'Is Fernway Studio a legit ceramics shop?',
+      answer: 'I don’t have enough information to say. Fernway is a town in Oregon, and I couldn’t find details about a shop called Fernway Studio.',
+      check: 'It can’t find you. Nothing it can cite says who is behind the shop or how long it has run.',
+      tag: ['Missing', 'warn'],
+    },
+    bottom: 'Nothing harmful, but the AI Overview and the first result are about a town, and AI can’t say who you are.',
+  },
+};
+const SAMPLES: Sample[] = kind === 'presence'
+  ? [ALL.presencePersonal, business === 'brand' ? ALL.presenceBrand : ALL.presenceBusiness]
+  : [ALL.repairPersonal, ALL.repairBusiness];
 
 const stars = (v: number) => Array.from({ length: 5 }, (_, i) => (v >= i + 0.75 ? 'full' : v >= i + 0.25 ? 'half' : 'empty'));
 ---
@@ -112,8 +198,14 @@ const stars = (v: number) => Array.from({ length: 5 }, (_, i) => (v >= i + 0.75 
           {s.scores.map((sc) => (
             <div class="rp-score">
               <div class="rp-score-top"><span>{sc.name}</span><span class:list={['rp-band', `t-${sc.tone}`]}>{sc.band}</span></div>
-              <div class="rp-score-num"><b>{sc.value}</b>/100</div>
-              <div class="rp-meter" aria-hidden="true"><i class:list={[`t-${sc.tone}`]} style={`width:${sc.value}%`} /></div>
+              {sc.value === null ? (
+                <div class="rp-score-num rp-score-none">Too few verified results to score. Being absent is never scored as a risk.</div>
+              ) : (
+                <>
+                  <div class="rp-score-num"><b>{sc.value}</b>/100</div>
+                  <div class="rp-meter" aria-hidden="true"><i class:list={[`t-${sc.tone}`]} style={`width:${sc.value}%`} /></div>
+                </>
+              )}
             </div>
           ))}
         </div>
@@ -214,6 +306,7 @@ const stars = (v: number) => Array.from({ length: 5 }, (_, i) => (v >= i + 0.75 
   .rp-score-num { margin-top: 0; font-size: 12.5px; color: var(--slate); line-height: 1.15; }
   .rp-score-num b { font-size: 22px; font-weight: 680; color: var(--navy); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .rp-band { font-weight: 650; white-space: nowrap; }
+  .rp-score-none { margin-top: 3px; font-size: 12px; line-height: 1.35; }
   .rp-meter { margin-top: 6px; height: 5px; border-radius: 99px; background: var(--paper-3); overflow: hidden; }
   .rp-meter i { display: block; height: 100%; border-radius: inherit; }
 

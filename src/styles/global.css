@@ -277,29 +277,11 @@ ul, ol { margin: 0; padding: 0; }
 .hero-contact { margin-top: 20px; font-size: 14.5px; color: var(--slate); }
 .hero-contact a { color: var(--ink-2); }
 
-/* Sample report preview */
-.sample { margin: 0;
-  position: relative; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff;
-  box-shadow: 0 1px 0 rgba(7,17,29,.02), 0 30px 60px -36px rgba(7,17,29,.22);
-  overflow: hidden;
-}
-.sample-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--paper-2); }
-.sample-title { font-size: 14px; font-weight: 600; color: var(--ink); }
-.sample-sub { font-size: 13px; color: var(--slate); }
+/* Tags (labels and chips) */
 .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 580; line-height: 1.4; white-space: nowrap; border: 1px solid var(--line-2); background: #fff; color: var(--slate); }
 .tag--blue { border-color: var(--blue-line); background: var(--blue-soft); color: #0757c4; }
 .tag--ok { border-color: #c8e6d5; background: var(--ok-soft); color: var(--ok); }
 .tag--warn { border-color: #f0dcae; background: var(--warn-soft); color: var(--warn); }
-.sample-counts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--slate); }
-.sample-counts b { color: var(--navy); font-weight: 650; font-variant-numeric: tabular-nums; }
-.sample-list { list-style: none; }
-.sample-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 15px 20px; border-bottom: 1px solid var(--line); align-items: center; }
-.sample-row:last-child { border-bottom: 0; }
-.sample-row b { display: block; font-size: 14.5px; font-weight: 580; color: var(--ink); letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.sample-row span.meta { display: block; margin-top: 2px; font-size: 13px; color: var(--slate); }
-.sample-route { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
-.sample-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 14px 20px; border-top: 1px solid var(--line); background: var(--paper-2); font-size: 13px; color: var(--slate); }
-.sample-foot strong { color: var(--ink); font-weight: 600; }
 
 /* Cards */
 .card-grid { display: grid; gap: 14px; }

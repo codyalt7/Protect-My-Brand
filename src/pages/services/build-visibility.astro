@@ -5,9 +5,9 @@ import PriceSection from '../../components/PriceSection.astro';
 import Limits from '../../components/Limits.astro';
 import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import SamplePreview from '../../components/SamplePreview.astro';
-import Icon from '../../components/Icon.astro';
-import { SITE, DECISIONS, mailto } from '../../config/site';
+import ReportPreview from '../../components/ReportPreview.astro';
+import AuditChecks from '../../components/AuditChecks.astro';
+import QuickScan from '../../components/QuickScan.astro';
 import { faqSchema, serviceSchema, breadcrumbSchema, type QA } from '../../lib/schema';
 import { compareLive } from '../../data/compare';
 
@@ -46,17 +46,15 @@ const groups = [
   ]}
 >
   <section class="page-hero">
-    <div class="container hero-grid">
+    <div class="container hero-grid hero-grid--top">
       <div>
         <p class="eyebrow">Build</p>
         <h1>Be easy to find, and described accurately.</h1>
         <p class="lede">For people and businesses with little or no Google presence — even if nothing bad is ranking. We help you show up with accurate profiles and pages. We cannot promise a knowledge panel, a page-one position, or what an AI assistant will say.</p>
-        <div class="actions">
-          <a class="btn btn--primary" href="/free-scan?variant=presence" data-scan-trigger data-variant="presence">{SITE.cta} <Icon name="arrow" class="arrow" /></a>
-          <a class="text-link" href={mailto()}>Email us</a>
-        </div>
+        <QuickScan id="scanBuild" variant="presence" />
+        <AuditChecks kind="presence" />
       </div>
-      <div><SamplePreview kind="presence" /></div>
+      <div><ReportPreview kind="presence" start="business" /></div>
     </div>
   </section>
 

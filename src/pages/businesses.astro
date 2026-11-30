@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import QuickScan from '../components/QuickScan.astro';
 import ReportPreview from '../components/ReportPreview.astro';
+import AuditChecks from '../components/AuditChecks.astro';
 import Limits from '../components/Limits.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -37,6 +38,7 @@ const routes = [
         <h1 class="lander-h1">Be easy to find, and trusted when customers look.</h1>
         <p class="lede">For local companies, ecommerce stores, established brands and franchises. We help you get discovered, keep your profiles accurate, and earn customer trust across Google and AI search.</p>
         <QuickScan id="scanBusinesses" path="business" showPath={false} />
+        <AuditChecks />
       </div>
       <div><ReportPreview start="business" /></div>
     </div>

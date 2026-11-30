@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import QuickScan from '../components/QuickScan.astro';
 import ReportPreview from '../components/ReportPreview.astro';
+import AuditChecks from '../components/AuditChecks.astro';
 import Limits from '../components/Limits.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -36,6 +37,7 @@ const routes = [
         <h1 class="lander-h1">Your name should lead to the real you.</h1>
         <p class="lede">For founders, executives, professionals, creators and public figures. We help you build an accurate presence, repair what is wrong, and protect what you have built.</p>
         <QuickScan id="scanIndividuals" path="personal" showPath={false} />
+        <AuditChecks />
       </div>
       <div><ReportPreview start="personal" /></div>
     </div>
