@@ -12,7 +12,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
 const PLANS = JSON.parse(readFileSync(new URL('../dist/plans.json', import.meta.url), 'utf8'));
 const SAMPLE = JSON.parse(readFileSync(new URL('../report-kit/samples/business-build.json', import.meta.url), 'utf8'));
 const SECRET = 'handoff-test-secret';
-const ENV = { SCAN_HANDOFF_SECRET: SECRET, UNSUBSCRIBE_SECRET: 'link-secret', RESEND_API_KEY: 're_test', PHYSICAL_ADDRESS: '1000 Biscayne Boulevard, Miami, FL 33132', SITE_URL: 'https://site.test.pmb', WHOP_ENVIRONMENT: 'sandbox', BOOKING_URL: 'https://calendly.com/pmb-test' };
+const ENV = { SCAN_HANDOFF_SECRET: SECRET, UNSUBSCRIBE_SECRET: 'link-secret', RESEND_API_KEY: 're_test', PHYSICAL_ADDRESS: '1000 Biscayne Boulevard, Miami, FL 33132', SITE_URL: 'https://site.test.pmb', WHOP_ENVIRONMENT: 'sandbox', PAYMENT_PROVIDER: 'whop', BOOKING_URL: 'https://calendly.com/pmb-test' };
 
 function fakeDb() {
   const t = { people: [], audits: [], reports: [], email_events: [] };
@@ -102,6 +102,16 @@ await check('report flow: sends the report, stops audit follow-ups, then day 2 a
   assert(db.t.reports[0].sent_at && events[0]?.name === 'pmb/report.sent', 'not marked sent or follow-ups not stopped');
   assert(e[1].subject === 'Questions about your audit for Harbor Point Roofing?' && e[1].html.includes('https://calendly.com/pmb-test') && e[1].headers['List-Unsubscribe'], 'day 2 wrong');
   assert(e[2].subject === 'The plan we recommend for Harbor Point Roofing' && e[2].html.includes('Start Repair Core') && e[2].html.includes('plan_3Gf1ltmZsYWKe'), 'day 5 wrong');
+});
+
+await check('Commas (default): no Whop links anywhere; checkout links come from the plan list', async () => {
+  const env = { ...ENV, PAYMENT_PROVIDER: undefined };
+  const db = fakeDb(); const sent = []; const f = fakeFetch();
+  const r = await handleScanComplete({ ...signed(report()), env, db, send: async (...a) => sent.push(a), fetchImpl: f });
+  assert(r.status === 202 && r.body.plan === 'Repair Core', JSON.stringify(r.body).slice(0, 200));
+  const email = db.files.get(`reports/audits/${r.body.audit_id}/email.html`);
+  assert(!/whop\.com/.test(email), 'Whop link in a Commas report email');
+  assert(sent[0][1].plan_checkout_url === (PLANS.plans.find((p) => p.name === 'Repair Core').checkout_url ?? null), 'checkout link not taken from the plan list');
 });
 
 console.log(failed ? `\n${failed} report-delivery check(s) failed` : '\nAll report-delivery checks passed');

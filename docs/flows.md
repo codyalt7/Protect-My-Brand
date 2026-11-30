@@ -19,8 +19,14 @@ booking tool ──> /api/booking ──┘
 | Database and files | **Supabase** | Postgres with row-level security on every table; only the service role writes. Report PDFs go in a private bucket, shared through short-lived signed links. |
 | Flows (multi-step, retries, waits) | **Inngest** | Durable steps: "wait 2 days, then follow up unless they bought". Connects to Vercel through one `/api/inngest` route. |
 | Email | **Resend** | Report, confirmation, onboarding and follow-up email from `pmb@protectmybrand.com`. Its delivery and bounce events go to Supabase. Needs SPF, DKIM and DMARC records. |
-| Payments | **Whop** | Replaces Commas (29 Nov 2026). Existing Commas subscribers stay there until they end or agree to move. |
+| Payments | **Commas** | Back to Commas on 30 Nov 2026 (Cody). The Whop setup below (plans, webhook, `/api/whop-webhook`) is kept but switched off: `PAYMENT_PROVIDER` defaults to `commas`, so report and email checkout links come from `checkoutUrl` in `src/data/pricing.ts`. Set `PAYMENT_PROVIDER=whop` to use Whop again. |
 | Search | **Railway scanner** | Unchanged until Branden agrees the new results hand-off (phase 3). |
+
+## Commas (current, 30 Nov 2026)
+
+- **Checkout links:** one Commas checkout link per plan, created in Branden's Commas account (`commas.com/checkout/<id>`) to match `src/data/pricing.ts`. They go into each plan's `checkoutUrl`. The site shows "Start this plan" buttons only for plans with a link, and only once Cody switches them on.
+- **Payment notifications:** Commas publishes no developer webhooks that we could find. Its Zapier integration offers instant triggers (disputes, failed payments, manual transactions). Branden's backend records Commas payments by hand from the Commas dashboard (`tools/billing/lifecycle_event.js`).
+- **Purchase emails:** the welcome email, team alert and Protect offer need a purchase event. Options are a Zapier "Commas → webhook" step posting to a signed endpoint on this site (to build once the trigger's fields are known), or a manual "mark as purchased" step.
 
 ## Whop: what the official SDK confirms (`@whop/sdk` 2.8.1)
 

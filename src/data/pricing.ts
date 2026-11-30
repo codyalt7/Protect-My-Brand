@@ -10,8 +10,8 @@
  *
  * A plan is shown only when DECISIONS.showPrices is on, the plan is approved,
  * it is not future software, and setup, price, cadence, minimum term,
- * cancellation and scope are all stated. Checkout runs on Whop (it replaced
- * Commas, 29 Nov 2026) and is NOT changed by this file: each plan must exist in Whop with the same price and
+ * cancellation and scope are all stated. Checkout runs on Commas again (30 Nov 2026;
+ * the Whop setup is kept but switched off) and is NOT changed by this file: each plan must exist in Whop with the same price and
  * billing interval before its `checkoutUrl` is added. Existing $498 customers
  * keep their billing.
  */

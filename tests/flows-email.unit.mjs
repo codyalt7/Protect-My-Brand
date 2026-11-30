@@ -41,7 +41,7 @@ function fakeFetch({ session = { session_authorized: true } } = {}) {
   return fn;
 }
 const step = { sleep: async () => {}, run: async (_id, fn) => fn() };
-const ENV = { RESEND_API_KEY: 're_test', UNSUBSCRIBE_SECRET: 'unit-secret', PHYSICAL_ADDRESS: '1 Test Street, Miami, FL 33101', ALERT_EMAIL: 'team@pmb-test.io', SITE_URL: 'https://example.com', WHOP_ENVIRONMENT: 'sandbox' };
+const ENV = { RESEND_API_KEY: 're_test', UNSUBSCRIBE_SECRET: 'unit-secret', PHYSICAL_ADDRESS: '1 Test Street, Miami, FL 33101', ALERT_EMAIL: 'team@pmb-test.io', SITE_URL: 'https://example.com', WHOP_ENVIRONMENT: 'sandbox', PAYMENT_PROVIDER: 'whop' };
 const lead = { environment: 'production', email: 'Pat@PMB-test.io', subject: 'Pat Doe', audit_type: 'personal', submission_id: 'sub-1', scan_session_token: 'tok' };
 
 // ---------- Lead endpoint ----------
