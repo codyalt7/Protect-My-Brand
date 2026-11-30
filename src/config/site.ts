@@ -47,6 +47,9 @@ export const DECISIONS = {
    * service pages and /compare. Off hides every ProtectMyBrand price and stops
    * generating /pricing.
    */
+  // One switch for every buy button: the pricing page, /plans.json, reports and emails.
+  // Off until Cody says payments are live (30 Nov 2026), even when checkout links are set.
+  checkoutLive: false,
   showPrices: true, // Cody, 29 Nov 2026: intro $498 kept; ladder approved (see src/data/pricing.ts)
   /**
    * Crisis figures (from $10,000 per project). Only check:copy reads this:
