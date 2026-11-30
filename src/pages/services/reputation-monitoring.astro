@@ -6,6 +6,7 @@ import Limits from '../../components/Limits.astro';
 import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { faqSchema, serviceSchema, breadcrumbSchema, type QA } from '../../lib/schema';
+import { claimsOn, N, GUARANTEES } from '../../data/claims';
 
 const path = '/services/reputation-monitoring';
 const description = 'Catch a new result, then verify it before you react. Monitoring flags changes; a human still checks what belongs to you.';
@@ -74,7 +75,7 @@ const faqs: QA[] = [
 
   <section class="section" aria-label="Limits and price">
     <div class="container card-grid card-grid--2">
-      <Limits>
+      <Limits guarantee={['protect']}>
         <p>Monitoring is not exhaustive. Same-name matches are common. We do not treat an unverified mention as a fact.</p>
       </Limits>
       <PriceSection service="protect" fallback="Protect plans are quoted after your audit, once we know which names and terms to watch." />

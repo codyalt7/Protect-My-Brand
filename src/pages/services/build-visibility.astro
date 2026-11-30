@@ -10,6 +10,7 @@ import AuditChecks from '../../components/AuditChecks.astro';
 import QuickScan from '../../components/QuickScan.astro';
 import { faqSchema, serviceSchema, breadcrumbSchema, type QA } from '../../lib/schema';
 import { compareLive } from '../../data/compare';
+import { claimsOn, N, GUARANTEES } from '../../data/claims';
 
 const path = '/services/build-visibility';
 const description = 'If your name or business barely appears in search, we help you show up accurately. Free presence audit. No promise of a knowledge panel.';
@@ -17,7 +18,7 @@ const faqs: QA[] = [
   { q: 'Do I need this if nothing bad is ranking?', a: 'Yes, if your name search is thin, missing, or confusing. That is what Build is for.' },
   { q: 'Can you get me a knowledge panel?', a: 'No one can sell a knowledge panel. We can improve the accurate sources Google uses; Google decides.' },
   { q: 'Do I qualify for a Business Profile?', a: 'Only if the business meets Google’s current rules. We will check and tell you.' },
-  { q: 'How long does it take?', a: 'Setup work starts after your audit and a written plan. Search engines decide what appears and when. We will not give a date for a result to move.' },
+  { q: 'How long does it take?', a: claimsOn() ? `Setup starts after your audit and a written plan. The profiles and listings in your plan are live in ${N.buildDays} days, or your next month is free; days spent waiting on Google's verification don't count.` : 'Setup work starts after your audit and a written plan. Search engines decide what appears and when. We will not give a date for a result to move.' },
 ];
 
 const groups = [
@@ -50,7 +51,7 @@ const groups = [
       <div>
         <p class="eyebrow">Build</p>
         <h1>Be easy to find, and described accurately.</h1>
-        <p class="lede">For people and businesses with little or no Google presence — even if nothing bad is ranking. We help you show up with accurate profiles and pages. We cannot promise a knowledge panel, a page-one position, or what an AI assistant will say.</p>
+        <p class="lede">{claimsOn() ? `For people and businesses with little or no Google presence, even if nothing bad is ranking. We put accurate profiles and pages in front of the people searching you: live in ${N.buildDays} days, or your next month is free.` : 'For people and businesses with little or no Google presence — even if nothing bad is ranking. We help you show up with accurate profiles and pages. We cannot promise a knowledge panel, a page-one position, or what an AI assistant will say.'}</p>
         <QuickScan id="scanBuild" variant="presence" />
         <AuditChecks kind="presence" />
       </div>
@@ -91,7 +92,7 @@ const groups = [
 
   <section class="section" aria-label="Limits and price">
     <div class="container card-grid card-grid--2">
-      <Limits title="Limits and eligibility">
+      <Limits title="Limits and eligibility" guarantee={['build']}>
         <p>Google decides Business Profile verification and what appears in knowledge panels. Wikipedia and Wikidata have their own rules; paid Wikipedia work, if ever offered, must follow disclosure rules and is never guaranteed to be accepted. We will say no when a request does not qualify.</p>
       </Limits>
       <PriceSection service="build" fallback="Build plans are quoted after your presence audit. No long-term contract after setup. Your audit names the figure for your case before you pay." />

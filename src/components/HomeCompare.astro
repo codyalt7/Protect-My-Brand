@@ -6,6 +6,7 @@ import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { SITE, DECISIONS } from '../config/site';
 import { readyFocusRows, compareLive } from '../data/compare';
+import { claimsOn } from '../data/claims';
 
 const rows = readyFocusRows();
 ---
@@ -52,7 +53,7 @@ const rows = readyFocusRows();
 
   <div class="vs-foot">
     <p>Columns describe the typical focus of each kind of provider, not any specific firm; individual providers vary. {compareLive() && <a href="/compare">Compare named providers, with sources<Icon name="arrow" class="arrow" /></a>}</p>
-    <p><a href="/about#method">How we verify results</a> · <a href="/about#limits">What we cannot promise</a></p>
+    <p><a href="/about#method">How we verify results</a> · {claimsOn() ? <a href="/about#guarantee">Our written guarantee</a> : <a href="/about#limits">What we cannot promise</a>}</p>
   </div>
 
   <div class="hc-cta">

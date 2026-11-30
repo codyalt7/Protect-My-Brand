@@ -1,9 +1,18 @@
 ---
+// "What we cannot promise" today. When the claims go live (src/data/claims.ts),
+// pages that pass `guarantee` show the guarantees with their terms instead.
 import Icon from './Icon.astro';
-interface Props { title?: string; id?: string }
-const { title = 'What we cannot promise', id } = Astro.props;
+import Guarantee from './Guarantee.astro';
+import { claimsOn, type GuaranteeKind } from '../data/claims';
+interface Props { title?: string; id?: string; guarantee?: GuaranteeKind[] }
+const { title = 'What we cannot promise', id, guarantee } = Astro.props;
+const showGuarantee = !!guarantee?.length && claimsOn();
 ---
-<div class="limits" id={id}>
-  <h3><Icon name="info" />{title}</h3>
-  <slot />
-</div>
+{showGuarantee ? (
+  <Guarantee kinds={guarantee} id={id} />
+) : (
+  <div class="limits" id={id}>
+    <h3><Icon name="info" />{title}</h3>
+    <slot />
+  </div>
+)}

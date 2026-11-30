@@ -7,6 +7,7 @@
  * no-presence push. They follow the same rules and use only brief facts.
  */
 import type { QA } from '../lib/schema';
+import { claimsOn, N, GUARANTEES, PROOF } from './claims';
 
 export type Lander = {
   slug: string;
@@ -31,20 +32,36 @@ export type Lander = {
   related?: { label: string; href: string }[];
 };
 
-const REPAIR_WHY = [
+const REPAIR_WHY_BASE = [
   'Verified matches before any work starts.',
   'The correct route for each result: remove, correct, or push down.',
   'Proof of every move, with links.',
   'If there is nothing to fix, we will say so.',
 ];
-const PRESENCE_WHY = [
+const PRESENCE_WHY_BASE = [
   'A presence audit with links and dates, before you pay.',
   'Only what you qualify for. We will say no when a request does not qualify.',
   'Accurate profiles and pages you can check, with links.',
   'If there is nothing to fix, we will say so.',
 ];
-const REPAIR_LIMITS = 'The report is aimed at about 20 minutes. Repair work usually takes months. Search engines and publishers decide what stays and what moves. We do not promise a removal, a ranking, or a date.';
-const PRESENCE_LIMITS = 'The report is aimed at about 20 minutes. Presence work usually takes months. Google decides verification and what appears. We cannot promise a listing, a rank, a knowledge panel, or a date.';
+const REPAIR_WHY = claimsOn() ? [GUARANTEES.repair.promise, GUARANTEES.removal.promise, PROOF, ...REPAIR_WHY_BASE.slice(1, 3)] : REPAIR_WHY_BASE;
+const PRESENCE_WHY = claimsOn() ? [GUARANTEES.build.promise, PROOF, ...PRESENCE_WHY_BASE.slice(0, 3)] : PRESENCE_WHY_BASE;
+
+// Timeline box. With the claims on it states the guarantee; the lander renders the terms beside it.
+const REPAIR_LIMITS_BASE = 'The report is aimed at about 20 minutes. Repair work usually takes months. Search engines and publishers decide what stays and what moves. We do not promise a removal, a ranking, or a date.';
+const PRESENCE_LIMITS_BASE = 'The report is aimed at about 20 minutes. Presence work usually takes months. Google decides verification and what appears. We cannot promise a listing, a rank, a knowledge panel, or a date.';
+
+const REPAIR_LIMITS = claimsOn()
+  ? `Your report lands in about 20 minutes. ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days. Repair guarantee: off page one in ${N.repairDays} days, or your money back.`
+  : REPAIR_LIMITS_BASE;
+const PRESENCE_LIMITS = claimsOn()
+  ? `Your report lands in about 20 minutes. Build guarantee: the profiles and listings in your plan live in ${N.buildDays} days, or your next month is free.`
+  : PRESENCE_LIMITS_BASE;
+
+/** "Can you remove ...?" answers: today's careful line, or the guarantee when claims are on. */
+const removeA = (today: string) => claimsOn()
+  ? `Yes, when it qualifies under the site's own rules or the law, and we tell you which ones do before you pay. ${GUARANTEES.removal.promise} What can't be removed, we push off page one in ${N.repairDays} days, or your money back.${/patient information/.test(today) ? ' We never use patient information.' : ''}`
+  : today;
 
 const scanQA = (who: string): QA => ({
   q: 'What does the free audit include?',
@@ -52,7 +69,9 @@ const scanQA = (who: string): QA => ({
 });
 const timeQA = (work: string): QA => ({
   q: 'How long does it take?',
-  a: `The report is aimed at about 20 minutes. ${work} usually ${/ and /.test(work) ? 'take' : 'takes'} months. We will not give a date for a result to move.`,
+  a: claimsOn()
+    ? `Your report lands in about 20 minutes. ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days, and the work comes with a written guarantee and terms.`
+    : `The report is aimed at about 20 minutes. ${work} usually ${/ and /.test(work) ? 'take' : 'takes'} months. We will not give a date for a result to move.`,
 });
 
 export const LANDERS: Lander[] = [
@@ -60,7 +79,7 @@ export const LANDERS: Lander[] = [
     slug: 'repair',
     avatar: 'Negative results',
     metaTitle: 'See What Page One Says About You | Protect My Brand',
-    metaDescription: 'Check what ranks for your name, verify it is yours, then remove what qualifies and push down the rest. Free audit. No promised removal or date.',
+    metaDescription: claimsOn() ? 'Check what ranks for your name, verify it is yours, then remove what qualifies and push down the rest. Free audit. Written guarantee.' : 'Check what ranks for your name, verify it is yours, then remove what qualifies and push down the rest. Free audit. No promised removal or date.',
     h1: 'See what page one says about you.',
     sub: 'If a result is hurting you, we first check that it is actually yours. Then we remove what qualifies, and work to push down the rest.',
     kind: 'repair',
@@ -76,7 +95,7 @@ export const LANDERS: Lander[] = [
     why: REPAIR_WHY,
     limits: REPAIR_LIMITS,
     faqs: [
-      { q: 'Can you remove a negative Google result?', a: 'Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.' },
+      { q: 'Can you remove a negative Google result?', a: removeA('Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.') },
       scanQA('your name'),
       timeQA('Repair work'),
     ],
@@ -86,7 +105,7 @@ export const LANDERS: Lander[] = [
     path: 'personal',
     avatar: 'Founders and executives',
     metaTitle: 'Reputation for Founders and Executives | Protect My Brand',
-    metaDescription: 'Investors and hires search your name. We verify what ranks, then repair, protect, or build your presence. Free audit. No promised ranking or date.',
+    metaDescription: claimsOn() ? 'Investors and hires search your name. We verify what ranks, then repair, protect, or build your presence. Free audit. Written guarantee.' : 'Investors and hires search your name. We verify what ranks, then repair, protect, or build your presence. Free audit. No promised ranking or date.',
     h1: 'Investors and hires will search your name.',
     sub: 'Page one should match the work you do. We verify what is ranking, then repair, protect, or build the presence around your name.',
     kind: 'repair',
@@ -102,7 +121,7 @@ export const LANDERS: Lander[] = [
     why: REPAIR_WHY,
     limits: REPAIR_LIMITS,
     faqs: [
-      { q: 'Can you remove a negative result about me or my company?', a: 'Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.' },
+      { q: 'Can you remove a negative result about me or my company?', a: removeA('Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.') },
       scanQA('your name and company'),
       timeQA('Repair and presence work'),
     ],
@@ -128,7 +147,7 @@ export const LANDERS: Lander[] = [
     why: REPAIR_WHY,
     limits: REPAIR_LIMITS,
     faqs: [
-      { q: 'Can you remove a negative review or Google result?', a: 'Sometimes, when a platform or publisher policy allows it. If not, we help you respond and work to push it down with accurate pages. We do not promise a removal or a ranking.' },
+      { q: 'Can you remove a negative review or Google result?', a: removeA('Sometimes, when a platform or publisher policy allows it. If not, we help you respond and work to push it down with accurate pages. We do not promise a removal or a ranking.') },
       scanQA('your name and firm'),
       timeQA('Repair work'),
     ],
@@ -153,7 +172,7 @@ export const LANDERS: Lander[] = [
     why: REPAIR_WHY,
     limits: REPAIR_LIMITS,
     faqs: [
-      { q: 'Can you remove a negative review or Google result?', a: 'Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We never use patient information, and we do not promise a removal.' },
+      { q: 'Can you remove a negative review or Google result?', a: removeA('Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We never use patient information, and we do not promise a removal.') },
       scanQA('your name or practice'),
       timeQA('Repair and presence work'),
     ],
@@ -190,7 +209,7 @@ export const LANDERS: Lander[] = [
     path: 'personal',
     avatar: 'Creators and influencers: repair',
     metaTitle: 'Reputation Repair for Creators | Protect My Brand',
-    metaDescription: 'Callout threads and drama videos can sit above your real work. We verify what ranks, remove what qualifies, and push down the rest. No promised removal.',
+    metaDescription: claimsOn() ? 'Callout threads and drama videos can sit above your real work. We verify what ranks, remove what qualifies, and push down the rest. Written guarantee.' : 'Callout threads and drama videos can sit above your real work. We verify what ranks, remove what qualifies, and push down the rest. No promised removal.',
     h1: 'A bad week online should not define your name search.',
     sub: 'Callout threads, drama videos, and old posts can sit above your real work. We verify what ranks, remove what qualifies under platform rules, and push down the rest with accurate pages.',
     kind: 'repair',
@@ -206,7 +225,7 @@ export const LANDERS: Lander[] = [
     why: REPAIR_WHY,
     limits: REPAIR_LIMITS,
     faqs: [
-      { q: 'Can you remove a video or thread about me?', a: 'Sometimes, when a platform policy allows it. Criticism usually stays. Then we work to push it down with accurate pages. We do not promise a removal or a ranking.' },
+      { q: 'Can you remove a video or thread about me?', a: removeA('Sometimes, when a platform policy allows it. Criticism usually stays. Then we work to push it down with accurate pages. We do not promise a removal or a ranking.') },
       scanQA('your name and handles'),
       timeQA('Repair work'),
     ],
@@ -233,7 +252,7 @@ export const LANDERS: Lander[] = [
     why: REPAIR_WHY,
     limits: REPAIR_LIMITS,
     faqs: [
-      { q: 'Can you remove a copycat or complaint result?', a: 'Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.' },
+      { q: 'Can you remove a copycat or complaint result?', a: removeA('Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.') },
       scanQA('your brand'),
       timeQA('Repair work'),
     ],

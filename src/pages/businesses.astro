@@ -8,6 +8,7 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { faqSchema, breadcrumbSchema, type QA } from '../lib/schema';
+import { claimsOn, N, GUARANTEES } from '../data/claims';
 
 // Audience page (master brief §03–04). Enterprise and multi-location service
 // levels are not offered here until scope is confirmed (master brief §05).
@@ -25,7 +26,7 @@ const routes = [
 ---
 <Base
   title="For Businesses | Protect My Brand"
-  description="For local companies, ecommerce, established brands and franchises. A free audit of how customers find and judge your business. No promised ranking or date."
+  description={claimsOn() ? `A free audit of how customers find and judge your business. Profiles and listings live in ${N.buildDays} days, or your next month is free.` : "For local companies, ecommerce, established brands and franchises. A free audit of how customers find and judge your business. No promised ranking or date."}
   path="/businesses"
   pageType="audience"
   auditPath="business"
@@ -95,7 +96,7 @@ const routes = [
         <h2 class="h-sm">Reviews, the right way</h2>
         <p>The same invitation sent to every customer. No incentives, no fake reviews.</p>
       </div>
-      <Limits>
+      <Limits guarantee={['removal', 'repair', 'build', 'protect']}>
         <p>Google decides Business Profile verification and what ranks. We cannot promise a listing, a rank, a knowledge panel, or a date. If nothing needs work, we will say so.</p>
       </Limits>
     </div>

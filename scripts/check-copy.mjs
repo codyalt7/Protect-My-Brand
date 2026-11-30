@@ -4,6 +4,8 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
+// Drafts preview build (PMB_SHOW_DRAFTS=1): placeholders are expected there.
+const DRAFTS = process.env.PMB_SHOW_DRAFTS === '1';
 const TAGLINE = 'Protect My Brand: your name, fixed and built in Google and AI search.';
 const PROMISE = 'Free scan. No sales call required. If we do not find a real problem, we will tell you.';
 const FORBIDDEN = ['delve', 'transformative', 'tap into', 'harness', 'unlock', 'synergy', 'elevate', 'game-changer', 'game changer',
@@ -53,7 +55,11 @@ for (const file of files) {
   const text = visibleText(html);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
   const description = meta(html, 'name', 'description') || '';
-  const searchable = `${text} ${title} ${description} ${meta(html, 'property', 'og:title') || ''} ${meta(html, 'property', 'og:description') || ''}`.toLowerCase();
+  // The sample report preview (ReportPreview.astro, <figure class="rp">) shows fictional search
+  // results: rank labels like "#1" and business names aren't our marketing voice, so the word
+  // lists below skip it. Everything else (placeholders, prices, offers) still checks it.
+  const voiceText = visibleText(html.replace(/<figure class="rp"[\s\S]*?<\/figure>/g, ''));
+  const searchable = `${voiceText} ${title} ${description} ${meta(html, 'property', 'og:title') || ''} ${meta(html, 'property', 'og:description') || ''}`.toLowerCase();
   const noindex = /<meta name="robots" content="noindex/.test(html);
   const fail = (msg) => problems.push(`${rel}: ${msg}`);
 
@@ -81,10 +87,14 @@ for (const file of files) {
     if (text.includes(held)) fail(`unreleased offer or price visible: "${held}"`);
   }
   if (/guarantee/i.test(text)) {
-    // Allowed only in negations ("does not guarantee", "never guaranteed").
+    // A guarantee may only appear on a page that also shows its terms (Guarantee.astro or the
+    // lander's terms box mark them with data-guarantee-terms). Otherwise only negations pass.
+    const termsShown = /data-guarantee-terms/.test(html);
     const hits = text.match(/[^.]{0,80}guarantee[^.]{0,40}/gi) || [];
-    for (const hit of hits) if (!/\b(not|never|no|nobody|cannot)\b[^.]*guarantee/i.test(hit)) fail(`check guarantee wording: "${hit.trim()}"`);
+    if (!termsShown) for (const hit of hits) if (!/\b(not|never|no|nobody|cannot)\b[^.]*guarantee/i.test(hit)) fail(`guarantee without its terms on the page: "${hit.trim()}"`);
   }
+  // Placeholder numbers from src/data/claims.ts ([90], [XX]%) never ship on the live site.
+  if (!DRAFTS && /\[(?:X{1,4}|\d{1,3})\]/.test(text + ' ' + (meta(html, 'name', 'description') || ''))) fail('a claims placeholder like [90] or [XX] is visible: fill src/data/claims.ts before CLAIMS_LIVE');
 
   if (/get my free scan/i.test(text)) fail('old CTA "Get my free scan" still visible (master brief: Get My Free Audit)');
   if (!showCrisisSetup && rel === '/services/crisis-response' && /\$10,000|\$30,000/.test(text)) fail('Crisis setup price shown before approval');

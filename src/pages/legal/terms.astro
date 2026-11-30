@@ -1,6 +1,7 @@
 ---
 import Legal from '../../layouts/Legal.astro';
 import { SITE, LEGAL_UPDATED, DECISIONS } from '../../config/site';
+import { claimsOn, GUARANTEES } from '../../data/claims';
 // COUNSEL REVIEW REQUIRED before launch: billing/cancellation/refund clause,
 // governing law and venue, and the scan-of-minors question. See docs/launch-checklist.md.
 ---
@@ -19,8 +20,26 @@ import { SITE, LEGAL_UPDATED, DECISIONS } from '../../config/site';
   <p>Plans renew at the billing interval shown on our pricing page and at checkout until canceled: every 28 days for every recurring plan. {DECISIONS.cancelAnytime && <>You can cancel at any time by emailing <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. </>}Cancellation stops future renewals and takes effect at the end of the current billing period. One-time setup fees cover work that starts right away. Fees already paid are not refunded unless your written agreement says otherwise or the law requires it.</p>
   <p>If anything on this website differs from your written agreement or checkout disclosure, the written agreement or checkout disclosure controls. If you see a difference before you pay, email us and we will correct it.</p>
 
-  <h2>No guaranteed search outcome</h2>
-  <p>Search engines, publishers, platforms, reviewers, and third parties control their own content and ranking systems. Unless a written agreement expressly states otherwise, Protect My Brand does not guarantee removal, suppression, ranking position, publication acceptance, specific timing, or a particular financial or business outcome. This includes knowledge panels, Business Profile verification, and what any AI assistant says.</p>
+  {claimsOn() ? (
+    <>
+      {/* COUNSEL: review these guarantee terms before CLAIMS_LIVE goes true. */}
+      <div data-guarantee-terms>
+      <h2 id="guarantees">Our guarantees</h2>
+      <p>These guarantees apply to paid plans and to the results, searches, profiles and listings named in your written plan. Your written plan and checkout disclosure set out the details; if they differ from this page, they control.</p>
+      <ul>
+        {Object.values(GUARANTEES).map((g) => <li><b>{g.label}.</b> {g.promise} {g.terms}</li>)}
+      </ul>
+      <p>To claim under a guarantee, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. We confirm the result against the searches in your plan and pay out within [14] days.</p>
+      </div>
+      <h2>Outside the guarantees</h2>
+      <p>Search engines, publishers, platforms, reviewers, and third parties control their own content and ranking systems. Beyond the guarantees above and anything else your written agreement expressly states, Protect My Brand does not guarantee removal, suppression, ranking position, publication acceptance, specific timing, or a particular financial or business outcome. This includes knowledge panels, Business Profile verification, and what any AI assistant says.</p>
+    </>
+  ) : (
+    <>
+      <h2>No guaranteed search outcome</h2>
+      <p>Search engines, publishers, platforms, reviewers, and third parties control their own content and ranking systems. Unless a written agreement expressly states otherwise, Protect My Brand does not guarantee removal, suppression, ranking position, publication acceptance, specific timing, or a particular financial or business outcome. This includes knowledge panels, Business Profile verification, and what any AI assistant says.</p>
+    </>
+  )}
 
   <h2>Reviews and honesty</h2>
   <p>We do not write, buy, or post fake reviews or testimonials, and we do not ask anyone to. Review requests we help with go to real customers, without incentives.</p>

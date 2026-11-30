@@ -12,6 +12,7 @@ import { publicPlans } from '../data/pricing';
 import HomeCompare from '../components/HomeCompare.astro';
 import { readyFocusRows } from '../data/compare';
 import { DECISIONS } from '../config/site';
+import { claimsOn, N, GUARANTEES } from '../data/claims';
 
 // Comparison module sits inside section 4, after How it works (no seventh section).
 const showCompare = DECISIONS.homeCompare && readyFocusRows().length >= 3;
@@ -33,7 +34,9 @@ const costAnswer = introPlan && buildPlan
 const faqs: QA[] = [
   {
     q: 'Can you remove a negative Google result?',
-    a: 'Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.',
+    a: claimsOn()
+      ? `Yes, when it qualifies under the site's own rules or the law, and we tell you which ones do before you pay. ${GUARANTEES.removal.promise} What can't be removed, we push off page one: ${GUARANTEES.repair.promise.charAt(0).toLowerCase()}${GUARANTEES.repair.promise.slice(1)} Terms are on our Terms page.`
+      : 'Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.',
   },
   {
     q: 'What if nothing bad is there, I just do not show up?',
@@ -49,7 +52,9 @@ const faqs: QA[] = [
   },
   {
     q: 'How long does it take?',
-    a: 'The audit report is aimed at about 20 minutes. Repair and presence work usually take months. We will not give a date for a result to move.',
+    a: claimsOn()
+      ? `Your audit report lands in about 20 minutes. ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days, and Repair comes with a written guarantee: off page one in ${N.repairDays} days, or your money back.`
+      : 'The audit report is aimed at about 20 minutes. Repair and presence work usually take months. We will not give a date for a result to move.',
   },
 ];
 
@@ -59,7 +64,7 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
   title={SITE.tagline}
   ogTitle={SITE.tagline}
   ogDescription="See what people find when they search your name or business, on Google and in AI answers. Start with a free, private audit. No sales call."
-  description="Be found, be trusted, be protected. We build, repair and protect reputations across Google and AI search. Free audit. No promised removal, ranking, or date."
+  description={claimsOn() ? `Be found, be trusted, be protected. We remove what qualifies and push the rest off page one in ${N.repairDays} days, or your money back. Free audit.` : "Be found, be trusted, be protected. We build, repair and protect reputations across Google and AI search. Free audit. No promised removal, ranking, or date."}
   path="/"
   pageType="home"
   schema={[webSiteSchema(), faqSchema(faqs)]}
@@ -136,7 +141,7 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
   ) : (
     <section class="section" aria-label="Our method and limits">
       <div class="container">
-        <p class="proof-strip"><a href="/about#method">How we verify results</a>, and <a href="/about#limits">what we cannot promise</a>.</p>
+        <p class="proof-strip"><a href="/about#method">How we verify results</a>, and {claimsOn() ? <a href="/about#guarantee">our written guarantee</a> : <a href="/about#limits">what we cannot promise</a>}.</p>
       </div>
     </section>
   )}
@@ -148,6 +153,7 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
         <h2 id="questions">Common questions.</h2>
       </div>
       <Faq items={faqs} />
+      {claimsOn() && <p class="small muted mt-24" data-guarantee-terms><b>{GUARANTEES.repair.label}:</b> {GUARANTEES.repair.promise} Terms: {GUARANTEES.repair.terms} <b>{GUARANTEES.removal.label}:</b> {GUARANTEES.removal.promise} Terms: {GUARANTEES.removal.terms} <a href="/legal/terms#guarantees">Full terms</a>.</p>}
     </div>
   </section>
 

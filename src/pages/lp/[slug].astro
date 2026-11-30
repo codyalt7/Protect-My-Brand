@@ -10,6 +10,7 @@ import { SITE, DECISIONS, mailto } from '../../config/site';
 import { PRICE_FALLBACK, publicPlans } from '../../data/pricing';
 import { compareLive } from '../../data/compare';
 import { faqSchema } from '../../lib/schema';
+import { claimsOn, GUARANTEES } from '../../data/claims';
 
 export function getStaticPaths() {
   return LANDERS.map((lander) => ({ params: { slug: lander.slug }, props: { lander } }));
@@ -93,9 +94,10 @@ const cancel = DECISIONS.cancelAnytime ? 'There is no long-term contract, and yo
 
   <section class="section" aria-label="Timeline, price, and risk">
     <div class="container card-grid card-grid--3">
-      <div class="limits">
-        <h2 class="h-sm"><Icon name="info" />Honest timeline</h2>
+      <div class="limits" data-guarantee-terms={claimsOn() ? '' : undefined}>
+        <h2 class="h-sm"><Icon name="info" />{claimsOn() ? 'Guaranteed in writing' : 'Honest timeline'}</h2>
         <p>{lander.limits}</p>
+        {claimsOn() && <p class="small muted">Terms: {GUARANTEES[lander.kind === 'presence' ? 'build' : 'repair'].terms} {lander.kind === 'repair' && GUARANTEES.removal.terms} <a href="/legal/terms#guarantees">Full terms</a>.</p>}
       </div>
       <div class="price-box">
         <h2 class="h-sm">What it costs</h2>
@@ -111,7 +113,7 @@ const cancel = DECISIONS.cancelAnytime ? 'There is no long-term contract, and yo
   <section class="section" aria-label="What we check">
     <div class="container">
       <!-- [PLACEHOLDER: needs real asset from Branden] up to three real proof items. -->
-      <p class="proof-strip"><a href="/about#method">How we verify results</a>, and <a href="/about#limits">what we cannot promise</a>. Questions? <a href={mailto()}>{SITE.email}</a></p>
+      <p class="proof-strip"><a href="/about#method">How we verify results</a>, and {claimsOn() ? <a href="/about#guarantee">our written guarantee</a> : <a href="/about#limits">what we cannot promise</a>}. Questions? <a href={mailto()}>{SITE.email}</a></p>
     </div>
   </section>
 

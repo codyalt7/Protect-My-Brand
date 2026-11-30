@@ -4,12 +4,14 @@ import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, SERVICES, AUDIENCES } from '../config/site';
 import { breadcrumbSchema } from '../lib/schema';
+import { claimsOn } from '../data/claims';
+import Guarantee from '../components/Guarantee.astro';
 
 // No founder section or Person schema on the site (Cody, 29 Nov 2026).
 ---
 <Base
   title="About | Protect My Brand"
-  description="Protect My Brand is a Miami reputation firm. We verify what searchers see, then repair, protect, or build your presence. Free audit. No guaranteed outcomes."
+  description={claimsOn() ? "Protect My Brand is a Miami reputation firm. We verify what searchers see, then repair, protect, or build your presence, with written guarantees. Free audit." : "Protect My Brand is a Miami reputation firm. We verify what searchers see, then repair, protect, or build your presence. Free audit. No guaranteed outcomes."}
   path="/about"
   pageType="about"
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])]}
@@ -31,11 +33,19 @@ import { breadcrumbSchema } from '../lib/schema';
       </div>
     </div>
   </section>
+  {claimsOn() && (
+    <section class="section" aria-labelledby="guarantee">
+      <div class="container split">
+        <div><h2 id="guarantee">Our guarantee.</h2></div>
+        <Guarantee kinds={['removal', 'repair', 'build', 'protect', 'crisis']} title="In writing, with terms" never={false} />
+      </div>
+    </section>
+  )}
   <section class="section section--tint" aria-labelledby="limits">
     <div class="container split">
       <div><h2 id="limits">What we will not do.</h2></div>
       <ul class="dash-list">
-        <li>We do not promise removals, rankings, or dates.</li>
+        {claimsOn() ? <li>We don't make promises we can't keep in writing. The ones we make come with terms, and we pay out when we miss.</li> : <li>We do not promise removals, rankings, or dates.</li>}
         <li>We do not post fake reviews.</li>
         <li>We do not invent testimonials or numbers.</li>
         <li>We do not sell work we cannot explain in writing.</li>

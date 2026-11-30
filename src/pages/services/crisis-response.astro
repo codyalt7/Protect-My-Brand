@@ -5,6 +5,7 @@ import Limits from '../../components/Limits.astro';
 import Icon from '../../components/Icon.astro';
 import { serviceSchema, breadcrumbSchema } from '../../lib/schema';
 import { SITE, DECISIONS, mailto, bookCallHref } from '../../config/site';
+import { claimsOn, N, GUARANTEES } from '../../data/claims';
 
 const path = '/services/crisis-response';
 const description = 'If a new story or post is spreading, talk to a person. We help you assess the result and choose a path. We do not promise a takedown.';
@@ -61,7 +62,7 @@ const description = 'If a new story or post is spreading, talk to a person. We h
 
   <section class="section" aria-label="Limits and price">
     <div class="container card-grid card-grid--2">
-      <Limits>
+      <Limits guarantee={['crisis', 'removal']}>
         <p>We cannot stop every story. We cannot promise a takedown or a timeline. Legal strategy stays with attorneys.</p>
       </Limits>
       <PriceSection service="crisis" />

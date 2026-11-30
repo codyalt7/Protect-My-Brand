@@ -8,6 +8,7 @@ import CtaBand from '../../components/CtaBand.astro';
 import { faqSchema, serviceSchema, breadcrumbSchema, type QA } from '../../lib/schema';
 import { DECISIONS } from '../../config/site';
 import { compareLive } from '../../data/compare';
+import { claimsOn, N, GUARANTEES } from '../../data/claims';
 
 const path = '/services/reputation-repair';
 const description = 'A repair plan starts with what searchers actually see. We remove what qualifies and work to push down the rest. Free audit. No promise of a ranking or a date.';
@@ -60,7 +61,7 @@ const faqs: QA[] = [
 
   <section class="section" aria-label="Limits and price">
     <div class="container card-grid card-grid--2">
-      <Limits id="limits">
+      <Limits id="limits" guarantee={['removal', 'repair']}>
         <p>We do not promise that a particular link will disappear, that a ranking will arrive by a deadline, or that a result will be invisible to everyone. We do not post fake reviews. We will not claim a result can be deleted before we check the source and the applicable route.</p>
       </Limits>
       <PriceSection service="repair" />

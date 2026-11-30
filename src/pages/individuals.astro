@@ -8,6 +8,7 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { faqSchema, breadcrumbSchema, type QA } from '../lib/schema';
+import { claimsOn, N, GUARANTEES } from '../data/claims';
 
 // Audience page (master brief §03–04). Only confirmed capabilities; no implied clients.
 const faqs: QA[] = [
@@ -24,7 +25,7 @@ const routes = [
 ---
 <Base
   title="For Individuals | Protect My Brand"
-  description="For founders, executives, professionals, creators and public figures. A free audit of what people find when they search your name. No promised removal or date."
+  description={claimsOn() ? `Founders, executives, creators and public figures: a free audit of what people find when they search your name. Off page one in ${N.repairDays} days or your money back.` : "For founders, executives, professionals, creators and public figures. A free audit of what people find when they search your name. No promised removal or date."}
   path="/individuals"
   pageType="audience"
   auditPath="personal"
@@ -89,7 +90,7 @@ const routes = [
 
   <section class="section" aria-label="Limits">
     <div class="container reading">
-      <Limits>
+      <Limits guarantee={['removal', 'repair', 'build', 'protect']}>
         <p>We do not promise removals, rankings, a knowledge panel, what an AI assistant will say, or a date. Search engines, platforms, and publishers decide what stays and what moves. If nothing needs work, we will say so.</p>
       </Limits>
     </div>

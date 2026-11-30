@@ -1,0 +1,36 @@
+---
+// Guarantees with their terms beside them (src/data/claims.ts). The terms are part
+// of the claim: scripts/check-copy.mjs only allows "guarantee" on a page that renders
+// this block (data-guarantee-terms).
+import Icon from './Icon.astro';
+import { GUARANTEES, NEVER, type GuaranteeKind } from '../data/claims';
+
+interface Props { kinds?: GuaranteeKind[]; title?: string; id?: string; never?: boolean }
+const { kinds = ['removal', 'repair', 'build', 'protect'], title = 'Our guarantee', id, never = true } = Astro.props;
+const items = kinds.map((k) => GUARANTEES[k]);
+---
+<div class="guarantee" id={id} data-guarantee-terms>
+  <h3><Icon name="checkCircle" />{title}</h3>
+  <ul class="g-list">
+    {items.map((g) => (
+      <li>
+        <b>{g.label}:</b> {g.promise}
+        <span class="g-terms">Terms: {g.terms}</span>
+      </li>
+    ))}
+  </ul>
+  {never && <ul class="g-never">{NEVER.map((n) => <li>{n}</li>)}</ul>}
+  <p class="g-foot">Full terms are in your written plan and our <a href="/legal/terms#guarantees">Terms</a>.</p>
+</div>
+
+<style>
+  .guarantee { align-self: start; border: 1px solid #c8e6d5; border-radius: var(--radius); background: var(--ok-soft); padding: 20px 22px; }
+  .guarantee h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 18px; color: var(--navy); }
+  .guarantee h3 :global(svg) { width: 20px; height: 20px; color: var(--ok); flex: none; }
+  .g-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+  .g-list li { font-size: 15.5px; line-height: 1.5; color: var(--ink); }
+  .g-list b { color: var(--navy); }
+  .g-terms { display: block; margin-top: 3px; font-size: 13.5px; color: var(--slate); }
+  .g-never { margin: 16px 0 0; padding: 14px 0 0 18px; border-top: 1px solid #c8e6d5; font-size: 14px; color: var(--ink-2); display: grid; gap: 6px; }
+  .g-foot { margin: 12px 0 0; font-size: 13.5px; color: var(--slate); }
+</style>
