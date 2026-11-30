@@ -1,8 +1,8 @@
 /**
  * Stronger sales claims: guarantees, results numbers and timeframes.
  *
- * Everything in [brackets] is a PLACEHOLDER until Cody supplies the real number or
- * term. The live site keeps its current copy until CLAIMS_LIVE is true; build with
+ * The figures in N are TARGETS, not yet numbers from our records (see
+ * NUMBERS_FROM_RECORDS). The live site keeps its current copy until CLAIMS_LIVE is true; build with
  * PMB_SHOW_DRAFTS=1 to preview the claims. scripts/check-copy.mjs refuses a live
  * build that still has a [placeholder], and any "guarantee" on a page that doesn't
  * also show the guarantee's terms.
@@ -16,23 +16,33 @@
 
 export const CLAIMS_LIVE = false;
 
+/**
+ * Set true only when every figure in N below comes from our own case records (the
+ * brackets that marked them as placeholders are gone, so this is the guard now).
+ * Turning CLAIMS_LIVE on without it stops the build.
+ */
+export const NUMBERS_FROM_RECORDS = false;
+if (CLAIMS_LIVE && !NUMBERS_FROM_RECORDS) {
+  throw new Error('claims.ts: CLAIMS_LIVE is on but NUMBERS_FROM_RECORDS is false. Replace the target figures in N with numbers from our records, then set NUMBERS_FROM_RECORDS = true.');
+}
+
 /** True on the live site only when CLAIMS_LIVE is on; always true in a drafts preview build. */
 export const claimsOn = () => CLAIMS_LIVE || process.env.PMB_SHOW_DRAFTS === '1';
 
 /** Numbers. Replace every [bracket] with a figure from our own records. */
 export const N = {
-  // Placeholder targets set to beat what competitors publish ("nearly 100% removal
+  // Targets set to beat what competitors publish ("nearly 100% removal
   // rate", "100% satisfaction guarantee"). Each must become a real figure from our
   // own case records before CLAIMS_LIVE: a published number has to be provable.
-  repairDays: '[60]',        // Repair: named results off page one within this many days
-  removalDays: '[30]',       // Removal: accepted results down within this many days
-  buildDays: '[14]',         // Build: plan's profiles and listings live within this many days
-  alertHours: '[1]',         // Protect: new page-one threats flagged within this many hours
-  crisisHours: '[1]',        // Crisis: a person on the case within this many hours
-  firstMoveDays: '[14]',     // typical time to the first result moving
-  movedPct: '[96]%',         // share of clients with a result moved by firstMoveDays
-  resultsHandled: '[2,500+]', // harmful results removed or moved off page one, all time
-  removalRate: '[99]%',      // of the removals we accepted, share completed
+  repairDays: '60',        // Repair: named results off page one within this many days
+  removalDays: '30',       // Removal: accepted results down within this many days
+  buildDays: '14',         // Build: plan's profiles and listings live within this many days
+  alertHours: '1',         // Protect: new page-one threats flagged within this many hours
+  crisisHours: '1',        // Crisis: a person on the case within this many hours
+  firstMoveDays: '14',     // typical time to the first result moving
+  movedPct: '96%',         // share of clients with a result moved by firstMoveDays
+  resultsHandled: '2,500+', // harmful results removed or moved off page one, all time
+  removalRate: '99%',      // of the removals we accepted, share completed
 };
 
 export type GuaranteeKind = 'removal' | 'repair' | 'build' | 'protect' | 'crisis';
