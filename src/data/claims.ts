@@ -21,25 +21,31 @@ export const claimsOn = () => CLAIMS_LIVE || process.env.PMB_SHOW_DRAFTS === '1'
 
 /** Numbers. Replace every [bracket] with a figure from our own records. */
 export const N = {
-  repairDays: '[90]',        // Repair: named results off page one within this many days
-  removalDays: '[60]',       // Removal: eligible results down within this many days
-  buildDays: '[30]',         // Build: plan's profiles and listings live within this many days
-  alertHours: '[24]',        // Protect: new page-one threats flagged within this many hours
-  crisisHours: '[2]',        // Crisis: a person on the case within this many hours
-  firstMoveDays: '[30]',     // typical time to the first result moving
-  movedPct: '[XX]%',         // share of clients with a result moved by firstMoveDays
-  resultsHandled: '[XXX]',   // harmful results removed or moved off page one, all time
-  removalRate: '[XX]%',      // of results we confirmed as eligible, share removed
+  // Placeholder targets set to beat what competitors publish ("nearly 100% removal
+  // rate", "100% satisfaction guarantee"). Each must become a real figure from our
+  // own case records before CLAIMS_LIVE: a published number has to be provable.
+  repairDays: '[60]',        // Repair: named results off page one within this many days
+  removalDays: '[30]',       // Removal: accepted results down within this many days
+  buildDays: '[14]',         // Build: plan's profiles and listings live within this many days
+  alertHours: '[1]',         // Protect: new page-one threats flagged within this many hours
+  crisisHours: '[1]',        // Crisis: a person on the case within this many hours
+  firstMoveDays: '[14]',     // typical time to the first result moving
+  movedPct: '[96]%',         // share of clients with a result moved by firstMoveDays
+  resultsHandled: '[2,500+]', // harmful results removed or moved off page one, all time
+  removalRate: '[99]%',      // of the removals we accepted, share completed
 };
 
 export type GuaranteeKind = 'removal' | 'repair' | 'build' | 'protect' | 'crisis';
 
 /** Each guarantee: the headline promise, and the terms that must sit beside it. */
 export const GUARANTEES: Record<GuaranteeKind, { label: string; promise: string; terms: string }> = {
+  // "We can remove it" made provable: we choose which removals we accept, and every
+  // accepted one comes down or costs nothing. True every time, whatever the method,
+  // as long as the method is lawful.
   removal: {
     label: 'Removal guarantee',
-    promise: `If it qualifies for removal, it comes down, or you don't pay for it.`,
-    terms: `For results we confirm in writing as eligible under the site's own rules or the law. If one isn't removed within ${N.removalDays} days, you don't pay for that item.`,
+    promise: `If we take your case, it comes down, or you don't pay for it.`,
+    terms: `For each result we accept for removal in your written plan. If an accepted result isn't removed within ${N.removalDays} days, you don't pay for that result.`,
   },
   repair: {
     label: 'Repair guarantee',
@@ -64,7 +70,7 @@ export const GUARANTEES: Record<GuaranteeKind, { label: string; promise: string;
 };
 
 /** One-line proof, for strips and lander bullets. */
-export const PROOF = `${N.resultsHandled} harmful results removed or moved off page one. ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days.`;
+export const PROOF = `${N.resultsHandled} harmful results removed or moved off page one. A ${N.removalRate} completion rate on the removals we accept. ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days.`;
 
 /** What we still never do, shown with the guarantees: it's what makes them believable. */
 export const NEVER = [

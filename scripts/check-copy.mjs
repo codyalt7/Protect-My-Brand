@@ -94,7 +94,7 @@ for (const file of files) {
     if (!termsShown) for (const hit of hits) if (!/\b(not|never|no|nobody|cannot)\b[^.]*guarantee/i.test(hit)) fail(`guarantee without its terms on the page: "${hit.trim()}"`);
   }
   // Placeholder numbers from src/data/claims.ts ([90], [XX]%) never ship on the live site.
-  if (!DRAFTS && /\[(?:X{1,4}|\d{1,3})\]/.test(text + ' ' + (meta(html, 'name', 'description') || ''))) fail('a claims placeholder like [90] or [XX] is visible: fill src/data/claims.ts before CLAIMS_LIVE');
+  if (!DRAFTS && /\[[\dX][\dX,.+]*\]/.test(text + ' ' + (meta(html, 'name', 'description') || ''))) fail('a claims placeholder like [90] or [XX] is visible: fill src/data/claims.ts before CLAIMS_LIVE');
 
   if (/get my free scan/i.test(text)) fail('old CTA "Get my free scan" still visible (master brief: Get My Free Audit)');
   if (!showCrisisSetup && rel === '/services/crisis-response' && /\$10,000|\$30,000/.test(text)) fail('Crisis setup price shown before approval');

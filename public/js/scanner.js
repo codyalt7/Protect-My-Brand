@@ -193,7 +193,15 @@
     if (focus !== false) {
       var first = form.querySelector('.scan-part[data-part="' + number + '"] input, .scan-part[data-part="' + number + '"] select');
       if (number === 1 && form.elements.subject.value.trim()) first = form.elements.email;
-      if (first) setTimeout(function () { try { first.focus({ preventScroll: number === 2 ? false : true }); } catch (_) {} }, 60);
+      // Delayed so the step is visible first. Never take focus from a field the visitor
+      // has already moved to: on a slow device the delay can outlast their first click,
+      // and what they type would land in the wrong box.
+      if (first) setTimeout(function () {
+        var part = form.querySelector('.scan-part[data-part="' + number + '"]');
+        var active = document.activeElement;
+        if (active && active !== first && part && part.contains(active)) return;
+        try { first.focus({ preventScroll: number === 2 ? false : true }); } catch (_) {}
+      }, 60);
     }
   }
 

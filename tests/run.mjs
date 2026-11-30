@@ -121,6 +121,7 @@ async function fillAndSubmit(page, { name, email = 'test@example.com', skipConse
 
 const results = [];
 async function test(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // ONLY=<part of a test name> runs just that test
   const browser = await chromium.launch();
   try { await fn(browser); results.push([name, true]); console.log(`  ok  ${name}`); }
   catch (error) { results.push([name, false]); console.log(`FAIL  ${name}\n      ${error.message.split('\n').join('\n      ')}`); }
@@ -147,7 +148,7 @@ await test('Home hero → dialog → accepted scan: same payload, conversions fi
   assert(JSON.stringify(Object.keys(body)) === JSON.stringify(expectedKeys), 'payload keys changed: ' + Object.keys(body).join(','));
   assert(log.intake[0].origin === PROD_API && log.intake[0].path === '/public/free-scan', 'wrong intake endpoint');
   assert(body.display_name === 'Alex Rivera' && body.business_name === null && body.intake_version === 2 && body.age === null, 'fixed fields wrong');
-  assert(body.age_range === '35-44' && body.city === 'Miami' && body.state === 'FL' && body.email === 'test@example.com', 'form fields wrong');
+  assert(body.age_range === '35-44' && body.city === 'Miami' && body.state === 'FL' && body.email === 'test@example.com', 'form fields wrong: ' + JSON.stringify({ age: body.age_range, city: body.city, state: body.state, email: body.email }));
   assert(body.social_profile === '@testhandle' && body.primary_concern === '' && body.website_domain === '' && body.handles.length === 0, 'optional fields wrong');
   assert(JSON.stringify(body.concerns) === JSON.stringify(['bad_reviews', 'arrest_court', 'old_news', 'explicit_content', 'negative_articles']), 'concerns list changed');
   assert(body.specific_issue === 'Other names: Tester\nWebsite or business: example.com', 'notes not built like the live client: ' + JSON.stringify(body.specific_issue));
@@ -372,7 +373,7 @@ await test('sendIdentityFields (off by default): when on, handles, businesses an
   await page.click('#deliveryForm [type="submit"]');
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
   const body = log.intake[0].body;
-  assert(JSON.stringify(body.handles) === JSON.stringify(['jordan.avery', 'brightwellstudio']), 'handles: ' + JSON.stringify(body.handles));
+  assert(JSON.stringify(body.handles) === JSON.stringify(['jordan.avery', 'brightwellstudio']), 'handles: ' + JSON.stringify(body.handles) + ' body: ' + JSON.stringify({ social: body.social_profile, notes: body.specific_issue, keys: Object.keys(body).length }));
   assert(JSON.stringify(body.businesses) === JSON.stringify(['Brightwell Studio']) && body.website_domain === '', 'businesses/website: ' + JSON.stringify([body.businesses, body.website_domain]));
 });
 

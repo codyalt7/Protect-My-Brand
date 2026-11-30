@@ -3,6 +3,7 @@
 // left column says what the report covers while the sample report sits beside it.
 // kind "presence" (Build pages and presence landers) swaps reviews and legal for
 // profiles, listings and the Business Profile.
+import { claimsOn, PROOF } from '../data/claims';
 interface Props { kind?: 'repair' | 'presence'; class?: string }
 const { kind = 'repair', class: className } = Astro.props;
 
@@ -50,6 +51,7 @@ const ITEMS = kind === 'presence'
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
     <span>Private report to your email only, aimed at about 20 minutes. Every finding has a link and a date.</span>
   </p>
+  {claimsOn() && <p class="ac-proof">{PROOF}</p>}
 </div>
 
 <style>
@@ -63,6 +65,7 @@ const ITEMS = kind === 'presence'
   .ac-txt b { font-size: 15px; font-weight: 620; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
   .ac-txt span { margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--slate); }
   .ac-foot { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--paper-2); border: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .ac-proof { margin: 12px 0 0; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--ok); }
   .ac-foot svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--ok); }
 
   /* Phones: the sample report follows right below, so keep this short. */
