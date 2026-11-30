@@ -1,5 +1,5 @@
 ---
-title: "How to Remove Your Personal Information From Google"
+title: "How to remove your personal information from Google"
 description: "How to use Google's Results about you tool, what qualifies for removal, how to opt out of people-search sites, and what removal from Google won't do."
 audience: personal
 published: 2026-11-30

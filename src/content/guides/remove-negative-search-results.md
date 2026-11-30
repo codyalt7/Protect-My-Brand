@@ -1,5 +1,5 @@
 ---
-title: "How to Remove Negative Search Results From Google"
+title: "How to remove negative search results from Google"
 description: "What Google will remove under its policies, what it usually won't, how to ask a publisher, and what to do when a harmful result can't come down."
 audience: both
 published: 2026-11-30
