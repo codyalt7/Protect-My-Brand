@@ -105,6 +105,35 @@ POST https://www.protectmybrand.com/api/scan-check            (add ?render=1 to 
   - `401` for a wrong signature.
 - **The secret:** an owner copies `SCAN_CHECK_SECRET` from Vercel (project `protect-my-brand-v2`, Settings → Environment Variables) and shares it privately. Store it on the scanner side as `PMB_REPORT_HANDOFF_SECRET` in staging only, with `PMB_REPORT_HANDOFF_URL` set to this URL.
 
+## "Which one is you?" (common names)
+
+When a quick first pass finds several people with the subject's name, and nothing the person gave us (city, workplace, profile, website) settles it, pause the scan and ask them before running the full search.
+
+**1. Ask:** `POST https://www.protectmybrand.com/api/identity-check`, signed exactly like the report hand-off.
+- The body:
+```json
+{
+  "report_id": "<the site's submission_id>",
+  "recipient": { "email": "...", "first_name": "Riley" },
+  "subject": { "name": "Riley Morgan", "location": "Austin, TX" },
+  "candidates": [
+    { "id": "a", "title": "Riley Morgan | Realtor in Columbus, OH", "url": "https://...", "publisher": "Morgan Home Group", "snippet": "...", "location": "Columbus, OH" },
+    { "id": "b", "title": "Riley Morgan (@rileymorgan.studio)", "url": "https://...", "snippet": "Brand designer in Austin." }
+  ],
+  "question": "optional: your own one-line question"
+}
+```
+- Send 2 to 8 candidates, each a different person. Use identifying pages: profiles, employer or business pages, team pages. **Never send harmful results** (court records, complaints, arrests) about anyone; the person sees these cards.
+- Responses: `202 { ok, status: "pending" }`, or `200 { duplicate: true, status, answer? }` if you already asked. `422 { errors[] }` lists what to fix.
+- What happens next: the site saves the question and emails the person a private link, "Which Riley Morgan are you?". The page shows each candidate like a Google result with "This is me" / "Not me", a "None of these are me" box, and a free-text detail. A reminder goes after 2 days. If there's still no answer after 5, the team gets an alert.
+- Signed with `SCAN_CHECK_SECRET`, it's a dry run: nothing is saved or sent. Add `?render=1` to get the page back.
+
+**2. Get the answer.** Either way works:
+- poll `POST /api/identity-status` with `{ "report_id": "..." }`, signed the same way. It answers `{ status: "pending" | "answered", answer?: { mine[], not_mine[], none, detail } }`;
+- or give Cody a callback URL. The site then POSTs `{ report_id, status, answer, answered_at }` to it, signed with `SCAN_HANDOFF_SECRET`, as soon as the person answers (set as `SCANNER_IDENTITY_CALLBACK_URL`).
+
+**3. Continue.** Run the full scan anchored on the candidates marked `mine` (their URLs and details count as confirmed), and treat `not_mine` as `not_you`. If `none` is true, the team is alerted; search again using `detail`.
+
 ## Testing without emailing anyone
 
 Use the test receiver above for development. On the live endpoint, a test report sends a real email. For tests, set `recipient.email` to your own inbox, or to an address at `example.com` (or any `.test` domain): those are accepted, saved and scored, but no email is sent. Use a `report_id` starting with `TEST-` and tell us, so we can remove the test rows.
