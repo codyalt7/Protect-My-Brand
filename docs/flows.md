@@ -100,23 +100,25 @@ docs.whop.com is blocked by this environment's network, so these facts come from
 - Latest staging deploy, 28 Nov 2026: "free-scan: queue the scan on submit again". `POST /public/free-scan` now starts the scan at once and sends no confirmation email; links already sent still confirm. Our form handles both: it shows "check your email" only when the response says `confirmation_required`.
 - The code is in `condy-capital/pmb-backend`, which this repo's GitHub access can't read yet. Mapping its output to `report-kit/SCANNER-FIELDS.md` needs read access to that repo (the Claude GitHub app on the `condy-capital` org, or the repo shared with Cody).
 
-## Flows (Inngest)
+## Flows (built 30 Nov 2026)
 
-1. **Purchase.** Trigger: `payment.succeeded` or `membership.activated`.
-   - Save the customer and order, linked to the audit through the checkout metadata.
-   - Send the welcome and onboarding email.
-   - Alert Branden with the report link.
-   - Stop the audit follow-ups.
-   - Day 3: if the plan offers Protect and the customer didn't add it, send the Protect add-on email with a one-click checkout link.
-2. **Audit follow-up.** Trigger: report sent.
-   - Day 2: "Questions? Book a call with Branden."
-   - Day 5: the recommended plan, with its checkout.
-   - It stops on a purchase, a booking or an unsubscribe. These are marketing emails, so each has an unsubscribe link.
-3. **Booking.** Trigger: a booking-tool webhook. Stop the follow-ups and send Branden the report and the recommended plan before the call.
-4. **Billing problems.** Triggers: `payment.failed`, `invoice.past_due`, `membership.cancel_at_period_end_changed`, `refund.created`, `dispute.created`. Send a recovery or retention email, alert Branden, and update the record.
-5. **Report delivery (phase 3, needs Branden).**
-   - Trigger: the scanner posts its results (in the report-kit format) to `/api/scan-complete` instead of emailing.
-   - Then: validate, score and pick the plan; render the PDF; store it; create Whop checkout links for the plan options; send the report email; start flow 2.
+Code: `lib/flows/` (functions, emails, copy), `api/lead.mjs`, `api/inngest.mjs`, `api/unsubscribe.mjs`. Offline checks: `npm run test:flows`.
+
+| # | Flow | Trigger | What happens | Status |
+|---|---|---|---|---|
+| 1 | **Audit requested** | The form posts a copy of each accepted scan request to `/api/lead`. Stored only after the scanner confirms the scan session (`GET /public/free-scan/session`), so forged posts are refused | Saves the person and an `audits` row, then `pmb/lead.created` → emails on day 1 ("what to look at first"), day 3 (personal: what can be removed and what can't; business: what customers see) and day 7 (last note). Stops on a purchase, a booking, an unsubscribe, or our own report email (`pmb/report.sent`) | Built. Needs Inngest keys and the mailing address |
+| 2 | **Purchase** | `pmb/purchase.completed` from the Whop webhook (new purchases only; renewals are skipped) | Alert to the team, welcome email (what happens next, kickoff call), then on day 3 the Protect Managed offer with its Whop checkout link, if the plan offers Protect and they don't already have it | Built. Needs Inngest keys; the offer also needs the mailing address |
+| 3 | **Payment failed** | `pmb/payment.failed` | Email with Whop's card-update link (`recovery_url`), plus an alert | Built. Needs Inngest keys |
+| 4 | **Refund, dispute, cancellation** | `pmb/payment.refunded`, `pmb/payment.disputed`, `pmb/membership.canceling` | Alert to the team with plan, customer and amount | Built. Needs Inngest keys and `ALERT_EMAIL` |
+| 5 | **Booking** | A booking-tool webhook | Stops follow-ups (`pmb/booking.created`), sends Branden the audit before the call | Waiting on Branden's booking tool |
+| 6 | **Report delivery** | The scanner posts finished results to `/api/scan-complete` | Validate, score, pick the plan, render, store, create checkout links, send the report email, start the report follow-ups | Waiting on the scanner hand-off (`report-kit/SCANNER-FIELDS.md`) |
+
+**Email rules**
+- Sent through Resend from `Protect My Brand <pmb@mail.protectmybrand.com>`, replies to `pmb@protectmybrand.com`. `mail.protectmybrand.com` was verified on 30 Nov 2026 (DNS on Vercel). The root domain's Resend records belong to the scanner's own account and are left alone.
+- **Marketing** emails (lead follow-ups, Protect offer) carry a signed unsubscribe link and one-click unsubscribe headers, and are **not sent until the mailing address is set** (`PHYSICAL_ADDRESS` in Vercel, or `physical_address` in `report-kit/config.json`). Transactional emails (welcome, payment failed) send without it.
+- Copy lives in `lib/flows/messages.mjs`. The checks refuse banned phrases (fake deadlines, guarantees, removal promises), unescaped names and non-https links. Previews: `report-kit/out/flow-emails/` (not committed).
+
+**Vercel environment variables for the flows** (set unless noted): `RESEND_API_KEY` (sending-only key for mail.protectmybrand.com), `UNSUBSCRIBE_SECRET`, `EMAIL_FROM`, `SITE_URL` (`https://protect-my-brand-v2.vercel.app` until launch, then `https://www.protectmybrand.com`). Still needed: `INNGEST_SIGNING_KEY` and `INNGEST_EVENT_KEY` (the Inngest Vercel integration sets both), `ALERT_EMAIL` (who gets team alerts), `PHYSICAL_ADDRESS`, `BOOKING_URL`.
 
 ## Data model (Supabase)
 
