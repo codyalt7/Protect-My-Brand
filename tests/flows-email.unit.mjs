@@ -41,8 +41,8 @@ function fakeFetch({ session = { session_authorized: true } } = {}) {
   return fn;
 }
 const step = { sleep: async () => {}, run: async (_id, fn) => fn() };
-const ENV = { RESEND_API_KEY: 're_test', UNSUBSCRIBE_SECRET: 'unit-secret', PHYSICAL_ADDRESS: '1 Test Street, Miami, FL 33101', ALERT_EMAIL: 'team@example.com', SITE_URL: 'https://example.com', WHOP_ENVIRONMENT: 'sandbox' };
-const lead = { environment: 'production', email: 'Pat@Example.com', subject: 'Pat Doe', audit_type: 'personal', submission_id: 'sub-1', scan_session_token: 'tok' };
+const ENV = { RESEND_API_KEY: 're_test', UNSUBSCRIBE_SECRET: 'unit-secret', PHYSICAL_ADDRESS: '1 Test Street, Miami, FL 33101', ALERT_EMAIL: 'team@pmb-test.io', SITE_URL: 'https://example.com', WHOP_ENVIRONMENT: 'sandbox' };
+const lead = { environment: 'production', email: 'Pat@PMB-test.io', subject: 'Pat Doe', audit_type: 'personal', submission_id: 'sub-1', scan_session_token: 'tok' };
 
 // ---------- Lead endpoint ----------
 
@@ -51,13 +51,13 @@ await check('lead: stored and handed to the flows only after the scanner confirm
   const r = await handleLead({ body: lead, db, send: async (...a) => sent.push(a), fetchImpl: f });
   assert(r.status === 202 && r.body.stored, JSON.stringify(r));
   assert(f.calls[0].url === 'https://fabulous-comfort-production-e923.up.railway.app/public/free-scan/session' && f.calls[0].init.headers.authorization === 'Bearer tok', 'session check wrong');
-  assert(db.t.people[0].email === 'pat@example.com' && db.t.people[0].first_name === 'Pat', JSON.stringify(db.t.people));
+  assert(db.t.people[0].email === 'pat@pmb-test.io' && db.t.people[0].first_name === 'Pat', JSON.stringify(db.t.people));
   assert(db.t.audits[0].submission_id === 'sub-1' && db.t.audits[0].audit_type === 'personal' && db.t.audits[0].status === 'requested', JSON.stringify(db.t.audits));
   assert(sent.length === 1 && sent[0][0] === 'pmb/lead.created' && sent[0][3] === 'lead-sub-1' && sent[0][1].first === 'Pat', JSON.stringify(sent));
 });
 
 await check('lead: refused when the scanner does not confirm the session, or the email differs', async () => {
-  for (const session of [null, { session_authorized: false }, { session_authorized: true, scan: { email: 'other@example.com' } }]) {
+  for (const session of [null, { session_authorized: false }, { session_authorized: true, scan: { email: 'other@pmb-test.io' } }]) {
     const db = fakeDb(); const sent = [];
     const r = await handleLead({ body: lead, db, send: async (...a) => sent.push(a), fetchImpl: fakeFetch({ session }) });
     assert(r.status === 401 && db.t.people.length === 0 && sent.length === 0, `stored a forged lead: ${JSON.stringify(session)}`);
@@ -106,24 +106,33 @@ await check('email text is escaped: names cannot inject markup', async () => {
 await check('marketing email needs a mailing address and respects unsubscribe; receipts-type email does not', async () => {
   const s = settings(ENV); const msg = M.leadDay1({ first: 'Pat', subject: 'Pat Doe' }, s);
   let f = fakeFetch();
-  let r = await sendEmail({ env: { ...ENV, PHYSICAL_ADDRESS: '' }, db: fakeDb(), to: 'pat@example.com', msg, kind: 'lead_d1', marketing: true, fetchImpl: f });
+  let r = await sendEmail({ env: { ...ENV, PHYSICAL_ADDRESS: '' }, db: fakeDb(), to: 'pat@pmb-test.io', msg, kind: 'lead_d1', marketing: true, fetchImpl: f });
   assert(r.skipped === 'no-mailing-address' && f.emails().length === 0, JSON.stringify(r));
-  r = await sendEmail({ env: ENV, db: fakeDb({ people: [{ id: 'p1', email: 'pat@example.com', unsubscribed_at: '2026-11-30T00:00:00Z' }] }), to: 'pat@example.com', msg, kind: 'lead_d1', marketing: true, fetchImpl: f });
+  r = await sendEmail({ env: ENV, db: fakeDb({ people: [{ id: 'p1', email: 'pat@pmb-test.io', unsubscribed_at: '2026-11-30T00:00:00Z' }] }), to: 'pat@pmb-test.io', msg, kind: 'lead_d1', marketing: true, fetchImpl: f });
   assert(r.skipped === 'unsubscribed' && f.emails().length === 0, JSON.stringify(r));
   const db = fakeDb();
-  r = await sendEmail({ env: ENV, db, to: 'Pat@example.com', msg, kind: 'lead_d1', marketing: true, fetchImpl: f, idempotencyKey: 'k1' });
+  r = await sendEmail({ env: ENV, db, to: 'Pat@pmb-test.io', msg, kind: 'lead_d1', marketing: true, fetchImpl: f, idempotencyKey: 'k1' });
   const e = f.emails()[0];
-  assert(r.sent && e.to[0] === 'pat@example.com' && e.from === 'Protect My Brand <pmb@mail.protectmybrand.com>' && e.reply_to === 'pmb@protectmybrand.com', JSON.stringify(e));
+  assert(r.sent && e.to[0] === 'pat@pmb-test.io' && e.from === 'Protect My Brand <pmb@mail.protectmybrand.com>' && e.reply_to === 'pmb@protectmybrand.com', JSON.stringify(e));
   assert(e.headers['List-Unsubscribe'].includes('/api/unsubscribe?t=') && e.headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click', 'no one-click unsubscribe');
   assert(f.calls.at(-1).init.headers['Idempotency-Key'] === 'k1' && db.t.email_events[0].kind === 'lead_d1', 'not logged or not idempotent');
   f = fakeFetch();
-  r = await sendEmail({ env: { ...ENV, PHYSICAL_ADDRESS: '' }, db: fakeDb(), to: 'pat@example.com', msg: M.welcome({ plan: 'Repair Core' }, s), kind: 'onboarding', fetchImpl: f });
+  r = await sendEmail({ env: { ...ENV, PHYSICAL_ADDRESS: '' }, db: fakeDb(), to: 'pat@pmb-test.io', msg: M.welcome({ plan: 'Repair Core' }, s), kind: 'onboarding', fetchImpl: f });
   assert(r.sent && !f.emails()[0].headers, 'transactional email blocked or carried unsubscribe headers');
 });
 
+await check('test addresses (example.com, .example, .test) are never sent to', async () => {
+  const s = settings(ENV);
+  for (const to of ['marcus@shinetime.example', 'a@example.com', 'b@sub.example.org', 'c@x.test']) {
+    const f = fakeFetch();
+    const r = await sendEmail({ env: ENV, db: fakeDb(), to, msg: M.welcome({ plan: 'Repair Core' }, s), kind: 'onboarding', fetchImpl: f });
+    assert(r.skipped === 'test-address' && f.emails().length === 0, `${to}: ${JSON.stringify(r)}`);
+  }
+});
+
 await check('unsubscribe links are signed and cannot be forged', async () => {
-  const t = unsubscribeToken('Pat@Example.com', 's1');
-  assert(readUnsubscribeToken(t, 's1') === 'pat@example.com', 'round trip');
+  const t = unsubscribeToken('Pat@PMB-test.io', 's1');
+  assert(readUnsubscribeToken(t, 's1') === 'pat@pmb-test.io', 'round trip');
   assert(readUnsubscribeToken(t, 's2') === null && readUnsubscribeToken(t.replace(/^[^.]+/, Buffer.from('eve@example.com').toString('base64url')), 's1') === null, 'forgery accepted');
 });
 
@@ -131,7 +140,7 @@ await check('unsubscribe links are signed and cannot be forged', async () => {
 
 await check('lead follow-up: day 1, 3 and 7 emails, each with unsubscribe, business copy for businesses', async () => {
   const f = fakeFetch(); const db = fakeDb();
-  const r = await leadFollowUp({ event: { id: 'ev1', data: { email: 'pat@example.com', first: '', subject: 'Acme Roofing', auditType: 'business', person_id: 'p1', submission_id: 'sub-1' } }, step }, { db, env: ENV, fetchImpl: f });
+  const r = await leadFollowUp({ event: { id: 'ev1', data: { email: 'pat@pmb-test.io', first: '', subject: 'Acme Roofing', auditType: 'business', person_id: 'p1', submission_id: 'sub-1' } }, step }, { db, env: ENV, fetchImpl: f });
   const e = f.emails();
   assert(r.d1.sent && r.d3.sent && r.d7.sent && e.length === 3, JSON.stringify(r));
   assert(e[1].subject === 'What customers see before they call you' && e.every((x) => x.headers?.['List-Unsubscribe']), e.map((x) => x.subject).join(' | '));
@@ -139,10 +148,10 @@ await check('lead follow-up: day 1, 3 and 7 emails, each with unsubscribe, busin
 
 await check('purchase: alert, welcome, then the Protect offer when the plan offers it', async () => {
   assert(PLANS, 'run npm run build first (dist/plans.json)');
-  const f = fakeFetch(); const db = fakeDb({ people: [{ id: 'p1', email: 'pat@example.com', first_name: 'Pat' }], orders: [{ id: 'o1', amount_cents: 250000 }] });
-  const r = await purchaseOnboarding({ event: { id: 'ev2', name: 'pmb/purchase.completed', data: { email: 'pat@example.com', person_id: 'p1', order_id: 'o1', plan_name: 'Repair Core', billing_reason: 'subscription_create', whop_payment_id: 'pay_1' } }, step }, { db, env: ENV, fetchImpl: f });
+  const f = fakeFetch(); const db = fakeDb({ people: [{ id: 'p1', email: 'pat@pmb-test.io', first_name: 'Pat' }], orders: [{ id: 'o1', amount_cents: 250000 }] });
+  const r = await purchaseOnboarding({ event: { id: 'ev2', name: 'pmb/purchase.completed', data: { email: 'pat@pmb-test.io', person_id: 'p1', order_id: 'o1', plan_name: 'Repair Core', billing_reason: 'subscription_create', whop_payment_id: 'pay_1' } }, step }, { db, env: ENV, fetchImpl: f });
   const e = f.emails();
-  assert(e.length === 3 && e[0].to[0] === 'team@example.com' && /Repair Core \$2,500\.00/.test(e[0].subject), e.map((x) => x.subject).join(' | '));
+  assert(e.length === 3 && e[0].to[0] === 'team@pmb-test.io' && /Repair Core \$2,500\.00/.test(e[0].subject), e.map((x) => x.subject).join(' | '));
   assert(e[1].subject.startsWith("You're in: Repair Core") && !e[1].headers, 'welcome wrong');
   assert(e[2].subject === 'Keep watch once the work is done' && /sandbox\.whop\.com\/checkout\/plan_vHH8ZzfbPaIlY/.test(e[2].html) && e[2].headers['List-Unsubscribe'], 'protect offer wrong');
   assert(r.protectOffer.sent, JSON.stringify(r));
@@ -150,29 +159,29 @@ await check('purchase: alert, welcome, then the Protect offer when the plan offe
 
 await check('purchase: renewals send nothing; customers who already have Protect get no offer', async () => {
   let f = fakeFetch();
-  const r1 = await purchaseOnboarding({ event: { id: 'ev3', data: { email: 'pat@example.com', plan_name: 'Repair Core', billing_reason: 'subscription_cycle' } }, step }, { db: fakeDb(), env: ENV, fetchImpl: f });
+  const r1 = await purchaseOnboarding({ event: { id: 'ev3', data: { email: 'pat@pmb-test.io', plan_name: 'Repair Core', billing_reason: 'subscription_cycle' } }, step }, { db: fakeDb(), env: ENV, fetchImpl: f });
   assert(r1.renewal && f.emails().length === 0, 'renewal sent email');
   f = fakeFetch();
-  const db = fakeDb({ people: [{ id: 'p1', email: 'pat@example.com' }], memberships: [{ id: 'm1', person_id: 'p1', plan_name: 'Protect Managed', status: 'active' }] });
-  const r2 = await purchaseOnboarding({ event: { id: 'ev4', data: { email: 'pat@example.com', person_id: 'p1', plan_name: 'Build Pro', billing_reason: 'subscription_create' } }, step }, { db, env: ENV, fetchImpl: f });
+  const db = fakeDb({ people: [{ id: 'p1', email: 'pat@pmb-test.io' }], memberships: [{ id: 'm1', person_id: 'p1', plan_name: 'Protect Managed', status: 'active' }] });
+  const r2 = await purchaseOnboarding({ event: { id: 'ev4', data: { email: 'pat@pmb-test.io', person_id: 'p1', plan_name: 'Build Pro', billing_reason: 'subscription_create' } }, step }, { db, env: ENV, fetchImpl: f });
   assert(r2.protectOffer === 'already has Protect' && f.emails().length === 2, JSON.stringify(r2));
   f = fakeFetch();
-  const r3 = await purchaseOnboarding({ event: { id: 'ev5', data: { email: 'pat@example.com', plan_name: 'Protect Plus', billing_reason: 'subscription_create' } }, step }, { db: fakeDb(), env: ENV, fetchImpl: f });
+  const r3 = await purchaseOnboarding({ event: { id: 'ev5', data: { email: 'pat@pmb-test.io', plan_name: 'Protect Plus', billing_reason: 'subscription_create' } }, step }, { db: fakeDb(), env: ENV, fetchImpl: f });
   assert(r3.protectOffer === 'not offered', 'Protect buyer offered Protect');
 });
 
 await check('payment failed: card-update email with Whop recovery link, plus an alert', async () => {
   const f = fakeFetch();
-  await paymentFailed({ event: { id: 'ev6', data: { email: 'pat@example.com', plan_name: 'Protect Managed', recovery_url: 'https://whop.com/recover/abc', whop_payment_id: 'pay_2' } }, step }, { db: fakeDb(), env: ENV, fetchImpl: f });
+  await paymentFailed({ event: { id: 'ev6', data: { email: 'pat@pmb-test.io', plan_name: 'Protect Managed', recovery_url: 'https://whop.com/recover/abc', whop_payment_id: 'pay_2' } }, step }, { db: fakeDb(), env: ENV, fetchImpl: f });
   const e = f.emails();
   assert(e.length === 2 && e[0].html.includes('https://whop.com/recover/abc') && e[1].subject === '[PMB] Payment failed: Protect Managed', e.map((x) => x.subject).join(' | '));
 });
 
 await check('refund, dispute and cancellation: alert with the order details; no alert address means no send', async () => {
-  const db = fakeDb({ orders: [{ whop_payment_id: 'pay_3', plan_name: 'Repair Plus', amount_cents: 375000, person_id: 'p1' }], people: [{ id: 'p1', email: 'pat@example.com' }] });
+  const db = fakeDb({ orders: [{ whop_payment_id: 'pay_3', plan_name: 'Repair Plus', amount_cents: 375000, person_id: 'p1' }], people: [{ id: 'p1', email: 'pat@pmb-test.io' }] });
   let f = fakeFetch();
   await billingAlert({ event: { id: 'ev7', name: 'pmb/payment.refunded', data: { whop_payment_id: 'pay_3' } }, step }, { db, env: ENV, fetchImpl: f });
-  assert(/Refund issued: Repair Plus/.test(f.emails()[0].subject) && /pat@example\.com/.test(f.emails()[0].text), JSON.stringify(f.emails()[0]));
+  assert(/Refund issued: Repair Plus/.test(f.emails()[0].subject) && /pat@pmb-test\.io/.test(f.emails()[0].text), JSON.stringify(f.emails()[0]));
   f = fakeFetch();
   const r = await billingAlert({ event: { id: 'ev8', name: 'pmb/payment.disputed', data: { whop_payment_id: 'pay_3' } }, step }, { db, env: { ...ENV, ALERT_EMAIL: '' }, fetchImpl: f });
   assert(r.skipped === 'no-alert-address' && f.emails().length === 0, JSON.stringify(r));
