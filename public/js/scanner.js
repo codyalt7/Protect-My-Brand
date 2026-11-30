@@ -98,6 +98,72 @@
     if (hint && path) hint.textContent = hint.getAttribute('data-hint-' + path) || hint.textContent;
     var group = form.querySelector('.path-choice');
     if (group && path) group.classList.remove('is-invalid');
+    var label = document.getElementById('scanWebsiteLabel');
+    var site = form.elements.website_or_business;
+    var key = path === 'business' ? 'business' : 'personal';
+    if (label) label.textContent = label.getAttribute('data-label-' + key) || label.textContent;
+    if (site) site.placeholder = site.getAttribute('data-placeholder-' + key) || site.placeholder;
+    updateCommonName(false);
+  }
+
+  // ---------- Common names ----------
+  // Same-name people are the main way a scan goes wrong. When the last name is one of
+  // the most common US surnames (Census 2010 top list, plus common Asian and South
+  // Asian surnames), open "Help us find the right you" and ask once for one detail.
+  // Personal audits only. Nothing here is sent anywhere: the details themselves go in
+  // the existing fields.
+  var COMMON_SURNAMES = ('smith johnson williams brown jones garcia miller davis rodriguez martinez hernandez lopez gonzalez ' +
+    'wilson anderson thomas taylor moore jackson martin lee perez thompson white harris sanchez clark ramirez lewis robinson ' +
+    'walker young allen king wright scott torres nguyen hill flores green adams nelson baker hall rivera campbell mitchell ' +
+    'carter roberts gomez phillips evans turner diaz parker cruz edwards collins reyes stewart morris morales murphy cook ' +
+    'rogers gutierrez ortiz morgan cooper peterson bailey reed kelly howard ramos kim cox ward richardson watson brooks ' +
+    'chavez wood james bennett gray mendoza ruiz hughes price alvarez castillo sanders patel myers long ross foster jimenez ' +
+    'powell jenkins perry russell sullivan bell coleman butler henderson barnes gonzales fisher vasquez simmons romero ' +
+    'jordan patterson alexander hamilton graham reynolds griffin wallace moreno west cole hayes bryant herrera gibson ellis ' +
+    'tran medina aguilar stevens murray ford castro marshall owens harrison fernandez mcdonald woods washington kennedy ' +
+    'wells vargas henry chen freeman webb tucker guzman burns crawford olson simpson porter hunter gordon mendez silva shaw ' +
+    'snyder mason dixon munoz hunt hicks holmes palmer wagner black robertson boyd rose stone salazar fox warren mills meyer ' +
+    'rice schmidt garza daniels ferguson nichols stephens soto weaver ryan gardner payne grant dunn kelley spencer hawkins ' +
+    'arnold pierce vazquez hansen peters santos hart bradley knight elliott cunningham duncan armstrong hudson carroll lane ' +
+    'riley andrews alvarado ray delgado berry perkins hoffman johnston matthews pena richards contreras willis carpenter ' +
+    'lawrence sandoval wang li zhang liu yang huang zhao wu zhou xu sun ma zhu hu guo he lin luo gao singh kumar khan ali ' +
+    'ahmed shah park choi jung kang cho yoon le pham hoang huynh phan vu vo dang bui do ngo duong ly').split(' ');
+  var commonNudged = false;
+
+  function commonSurname(name) {
+    var parts = String(name || '').toLowerCase().replace(/[^a-z\s'-]/g, ' ').split(/\s+/).filter(Boolean)
+      .filter(function (w) { return !/^(jr|sr|ii|iii|iv|md|phd|esq)$/.test(w); });
+    if (parts.length < 2) return false;
+    return COMMON_SURNAMES.indexOf(parts[parts.length - 1]) !== -1;
+  }
+
+  function hasIdentityDetail() {
+    return ['social_profile', 'website_or_business', 'other_names', 'past_cities'].some(function (n) {
+      return form.elements[n] && String(form.elements[n].value || '').trim();
+    });
+  }
+
+  // urgent: the visitor tried to submit without a detail (asked once only).
+  function updateCommonName(urgent) {
+    var note = document.getElementById('scanCommonName');
+    if (!note) return false;
+    var subject = form.elements.subject ? form.elements.subject.value.trim() : '';
+    var common = !!COMMON_SURNAMES && currentPath() !== 'business' && commonSurname(subject);
+    note.hidden = !common;
+    if (!common) return false;
+    var first = subject.split(/\s+/)[0];
+    note.classList.toggle('is-urgent', !!urgent);
+    note.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = subject;
+    note.appendChild(document.createTextNode(urgent ? 'One detail first: ' : ''));
+    note.appendChild(b);
+    note.appendChild(document.createTextNode(urgent
+      ? ' is a common name. Add where you work, a profile or a past city so we check the right ' + first + '. Or submit again to continue without it.'
+      : ' is a common name. Add where you work or a profile link below, so we check the right ' + first + ' and not someone else.'));
+    var help = document.getElementById('scanMatchHelp');
+    if (help) help.open = true;
+    return true;
   }
 
   form.querySelectorAll('input[name="audit_path"]').forEach(function (radio) {
@@ -238,6 +304,7 @@
     state.specificIssue = matchNotes(data);
     state.searchConsent = data.get('search_consent') === 'on';
     state.website = '';
+    state.websiteOrBusiness = String(data.get('website_or_business') || '').trim();
     state.variant = variant;
     state.auditPath = currentPath();
   }
@@ -264,6 +331,8 @@
     state.subject = form.elements.subject.value.trim();
     track('scan_step_1', { scan_variant: variant, audit_path: currentPath() });
     showPart(2);
+    commonNudged = false;
+    updateCommonName(false);
   });
 
   root.querySelector('[data-back]').addEventListener('click', function () {
@@ -294,6 +363,14 @@
     if (part1.length) { showPart(1, false); return showAlert(part1); }
     var problems = check(['city', 'region', 'age_range', 'search_consent']);
     if (problems.length) return showAlert(problems);
+    if (!commonNudged && !hasIdentityDetail() && updateCommonName(true)) {
+      commonNudged = true;
+      track('scan_common_name_prompt', { scan_variant: variant });
+      var note = document.getElementById('scanCommonName');
+      if (note) note.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (form.elements.website_or_business) form.elements.website_or_business.focus({ preventScroll: true });
+      return;
+    }
     // A quick visitor can click before the security check has finished. Wait for it
     // (up to 10 s) and carry on, instead of making them click a second time.
     if (config.intakeUrl && !state.captchaToken && turnstileWidgetId !== null) {
@@ -367,6 +444,27 @@
     window.location.assign('/thank-you');
   }
 
+  // Usernames from the social field ("@name", or a profile link), a workplace or
+  // business name, and a website domain, shaped the way the scanner's API checks them.
+  function identityFields(scan) {
+    var handles = [];
+    String(scan.socialProfile || '').split(/[\s,]+/).forEach(function (token) {
+      var t = token.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+      var seg = t.indexOf('/') !== -1 ? t.split('/').pop() : t;
+      seg = seg.replace(/^@/, '');
+      if ((token.indexOf('@') === 0 || t.indexOf('/') !== -1) && /^[a-zA-Z0-9_.-]{2,60}$/.test(seg) && !/^(in|company|profile|user|channel|c)$/i.test(seg)) {
+        if (handles.indexOf(seg) === -1) handles.push(seg);
+      }
+    });
+    var raw = String(scan.websiteOrBusiness || '').trim();
+    var looksLikeSite = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(raw);
+    return {
+      handles: handles.slice(0, 2),
+      businesses: raw && !looksLikeSite ? [raw.slice(0, 120)] : [],
+      website_domain: looksLikeSite ? raw.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/.*$/, '').toLowerCase().slice(0, 253) : ''
+    };
+  }
+
   // ---------- API ----------
   async function submitIntake(scan) {
     if (!config.intakeUrl) return { queued: false, previewOnly: true };
@@ -390,6 +488,16 @@
       captcha_token: scan.captchaToken || null,
       search_consent: scan.searchConsent === true
     };
+    // Needs Branden: also put the matching details into the structured fields the
+    // scanner's own searches use. The API already accepts and validates all three:
+    // each handle and business becomes a "Name" "detail" search, and website_domain
+    // marks the person's own site. Off until Branden confirms (payload unchanged).
+    if (config.sendIdentityFields) {
+      var ids = identityFields(scan);
+      payload.handles = ids.handles;
+      payload.businesses = ids.businesses;
+      if (ids.website_domain) payload.website_domain = ids.website_domain;
+    }
     // Needs Branden: only send attribution once the API accepts the field.
     if (config.sendAttribution && typeof window.PMB_ATTRIBUTION === 'function') {
       try { payload.attribution = window.PMB_ATTRIBUTION(); } catch (_) {}

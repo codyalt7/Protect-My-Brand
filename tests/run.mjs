@@ -110,7 +110,8 @@ async function fillAndSubmit(page, { name, email = 'test@example.com', skipConse
   await page.fill('#scanRegion', 'FL');
   await page.selectOption('#scanAge', '35-44');
   await page.fill('#scanSocial', '@testhandle');
-  await page.click('.match-help summary');
+  // Common names open this section on their own; make sure it is open either way.
+  await page.evaluate(() => { const d = document.querySelector('.match-help'); if (d) d.open = true; });
   await page.fill('#scanOtherNames', 'Tester');
   await page.fill('#scanWebsite', 'example.com');
   if (!skipConsent) await page.check('input[name="search_consent"]');
@@ -290,6 +291,89 @@ await test('Personal/business selector is off until backend approval; payload un
   await fillAndSubmit(page, { name: 'Jordan Lee' });
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
   assert(!/Audit path:/.test(log.intake[0].body.specific_issue), 'Audit path line sent without approval');
+});
+
+await test('Common names: matching help opens, asks once for a detail, then submits the same payload', async (browser) => {
+  const { page, log } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/free-scan');
+  await choosePathIfNeeded(page, 'personal');
+  await page.fill('#scanSubject', 'Maria Garcia');
+  await page.fill('#scanEmail', 'test@example.com');
+  await page.click('[data-next]');
+  await page.waitForSelector('#scanCity', { state: 'visible' });
+  assert(await page.isVisible('#scanCommonName') && /common name/.test(await page.textContent('#scanCommonName')), 'common-name notice not shown');
+  assert(await page.evaluate(() => document.getElementById('scanMatchHelp').open), 'matching help did not open');
+  await page.fill('#scanCity', 'Miami');
+  await page.fill('#scanRegion', 'FL');
+  await page.selectOption('#scanAge', '35-44');
+  await page.check('input[name="search_consent"]');
+  await page.waitForTimeout(80);
+  await page.click('#deliveryForm [type="submit"]');
+  await page.waitForTimeout(300);
+  assert(log.intake.length === 0, 'submitted without asking for a detail');
+  assert(await page.evaluate(() => document.getElementById('scanCommonName').classList.contains('is-urgent')), 'no prompt on first submit');
+  assert(await page.evaluate(() => document.activeElement && document.activeElement.id === 'scanWebsite'), 'workplace field not focused');
+  await page.click('#deliveryForm [type="submit"]');
+  await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
+  assert(log.intake.length === 1, `expected 1 intake call, got ${log.intake.length}`);
+  const body = log.intake[0].body;
+  assert(!('businesses' in body) && body.handles.length === 0 && body.website_domain === '' && body.specific_issue === '', 'payload changed: ' + JSON.stringify(body).slice(0, 200));
+});
+
+await test('Common names: a workplace answer goes in the existing notes line; uncommon and business names are not prompted', async (browser) => {
+  const { page, log } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/free-scan');
+  await choosePathIfNeeded(page, 'personal');
+  await page.fill('#scanSubject', 'Jordan Avery');
+  await page.fill('#scanEmail', 'test@example.com');
+  await page.click('[data-next]');
+  await page.waitForSelector('#scanCity', { state: 'visible' });
+  assert(!(await page.isVisible('#scanCommonName')), 'notice shown for an uncommon name');
+  await page.click('[data-back]');
+  await page.fill('#scanSubject', 'David Smith');
+  await page.click('[data-next]');
+  await page.waitForSelector('#scanCity', { state: 'visible' });
+  await page.fill('#scanCity', 'Miami');
+  await page.fill('#scanRegion', 'FL');
+  await page.selectOption('#scanAge', '35-44');
+  await page.fill('#scanWebsite', 'Brightwell Studio');
+  await page.check('input[name="search_consent"]');
+  await page.waitForTimeout(80);
+  await page.click('#deliveryForm [type="submit"]');
+  await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
+  assert(log.intake.length === 1 && log.intake[0].body.specific_issue === 'Website or business: Brightwell Studio', 'workplace not in notes: ' + JSON.stringify(log.intake[0].body.specific_issue));
+  const biz = await setup(browser, { intake: accepted });
+  await biz.page.goto(PROD + '/free-scan?path=business');
+  await biz.page.fill('#scanSubject', 'Smith Roofing');
+  await biz.page.fill('#scanEmail', 'test@example.com');
+  await biz.page.click('[data-next]');
+  await biz.page.waitForSelector('#scanCity', { state: 'visible' });
+  assert(!(await biz.page.isVisible('#scanCommonName')), 'business audit got the common-name notice');
+  assert(/Business website/.test(await biz.page.textContent('#scanWebsiteLabel')), 'business label not set');
+});
+
+await test('sendIdentityFields (off by default): when on, handles, businesses and website_domain are filled', async (browser) => {
+  const { page, log } = await setup(browser, { intake: accepted });
+  await page.goto(PROD + '/free-scan');
+  await page.evaluate(() => { window.PMB_CONFIG.sendIdentityFields = true; });
+  await choosePathIfNeeded(page, 'personal');
+  await page.fill('#scanSubject', 'Jordan Avery');
+  await page.fill('#scanEmail', 'test@example.com');
+  await page.click('[data-next]');
+  await page.waitForSelector('#scanCity', { state: 'visible' });
+  await page.fill('#scanCity', 'Tampa');
+  await page.fill('#scanRegion', 'FL');
+  await page.selectOption('#scanAge', '35-44');
+  await page.fill('#scanSocial', 'https://www.instagram.com/jordan.avery/ and @brightwellstudio');
+  await page.evaluate(() => { document.querySelector('.match-help').open = true; });
+  await page.fill('#scanWebsite', 'Brightwell Studio');
+  await page.check('input[name="search_consent"]');
+  await page.waitForTimeout(80);
+  await page.click('#deliveryForm [type="submit"]');
+  await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
+  const body = log.intake[0].body;
+  assert(JSON.stringify(body.handles) === JSON.stringify(['jordan.avery', 'brightwellstudio']), 'handles: ' + JSON.stringify(body.handles));
+  assert(JSON.stringify(body.businesses) === JSON.stringify(['Brightwell Studio']) && body.website_domain === '', 'businesses/website: ' + JSON.stringify([body.businesses, body.website_domain]));
 });
 
 await test('/businesses sets business context for hints only (no API change)', async (browser) => {

@@ -101,14 +101,26 @@ const showHead = mode === 'dialog';
             data-hint-personal="No birth date needed. This helps separate people with the same name."
             data-hint-business="Required for now: the age range of the person requesting this audit.">No birth date needed. This helps separate people with the same name.</span>
         </div>
+        {/* Shown by scanner.js when the name is common: same-name people are the main way a scan goes wrong. */}
+        <p class="common-name" id="scanCommonName" role="status" hidden></p>
         <div class="field">
           <label for="scanSocial">Social profile or username <span class="optional">(optional)</span></label>
           <input id="scanSocial" name="social_profile" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="@username or link" aria-describedby="scanSocialHint" />
           <span class="hint" id="scanSocialHint">Add the platform if you know it, for example Instagram @yourname.</span>
         </div>
-        <details class="match-help">
+        <details class="match-help" id="scanMatchHelp">
           <summary><span>Help us find the right you <span class="optional">(optional)</span></span></summary>
           <div class="inner">
+            <p class="match-intro">Most names are shared by more than one person. Any one of these lets us check the right one.</p>
+            {/* Same field and notes line as before ("Website or business: ..."); only the label asks for more. */}
+            <div class="field">
+              <label for="scanWebsite" id="scanWebsiteLabel"
+                data-label-personal="Where you work, your business or your website"
+                data-label-business="Business website">Where you work, your business or your website</label>
+              <input id="scanWebsite" name="website_or_business" maxlength="200" autocapitalize="none" spellcheck="false"
+                data-placeholder-personal="e.g. Brightwell Studio or yoursite.com" data-placeholder-business="yourbusiness.com"
+                placeholder="e.g. Brightwell Studio or yoursite.com" />
+            </div>
             <div class="field">
               <label for="scanOtherNames">Other names or nicknames</label>
               <input id="scanOtherNames" name="other_names" maxlength="200" autocomplete="off" placeholder="Nicknames, maiden name, brand names" />
@@ -116,10 +128,6 @@ const showHead = mode === 'dialog';
             <div class="field">
               <label for="scanPastCities">Past cities</label>
               <input id="scanPastCities" name="past_cities" maxlength="200" autocomplete="off" placeholder="Earlier cities" />
-            </div>
-            <div class="field">
-              <label for="scanWebsite">Website or business domain</label>
-              <input id="scanWebsite" name="website_or_business" maxlength="200" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yoursite.com" />
             </div>
           </div>
         </details>
