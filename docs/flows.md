@@ -83,8 +83,10 @@ docs.whop.com is blocked by this environment's network, so these facts come from
 **Vercel (set up 30 Nov 2026).** Everything is in the **Condy Capital** team (Cody is an Owner).
 - **Live site:** project `pmb-v2-staging` serves `www.protectmybrand.com`. It deploys Branden's `condy-capital/pmb-frontend` from `main`. DNS for protectmybrand.com is on Vercel DNS. We don't change this project.
 - **New site:** project `protect-my-brand-v2`, connected to this repo. Its production branch is this branch, the repo's only one. Every push deploys to `https://protect-my-brand-v2.vercel.app`, which is public but marked noindex, as all `*.vercel.app` hosts are. The scan form stays in preview-only mode there.
-- Environment variables set: `SUPABASE_URL`, `WHOP_ENVIRONMENT=sandbox`. Still to add: `SUPABASE_SECRET_KEY` (pasted by Cody in Vercel; we never see it). `WHOP_WEBHOOK_SECRET` is set.
+- Environment variables set: `SUPABASE_URL`, `WHOP_ENVIRONMENT=sandbox`. `SUPABASE_SECRET_KEY` (pasted by Cody in Vercel; we never see it) and `WHOP_WEBHOOK_SECRET` are set too.
 - Whop sandbox webhook `hook_wfHuTfGukM4DV` posts to `https://protect-my-brand-v2.vercel.app/api/whop-webhook` (created 30 Nov 2026 with `npm run whop:webhook -- --url <url>`, which also saves `WHOP_WEBHOOK_SECRET` in Vercel without printing it). For live Whop, run it again with `--production` and `WHOP_CONFIRM_PRODUCTION=yes`.
+- **End-to-end check, 30 Nov 2026:** Whop's signed test events (`payment.succeeded`, `membership.activated`, `refund.created`) reached the live endpoint, passed the signature check, and were saved in Supabase: an order, a membership, then the order marked refunded. The test rows were deleted afterwards.
+- `SUPABASE_SECRET_KEY` is set for Production only. That is enough while this branch is the project's production branch; add Preview too if preview branches need the database.
 - Deployment-specific preview links are behind Vercel login. Our checks use a "Protection Bypass for Automation" secret; the main `protect-my-brand-v2.vercel.app` address doesn't need it.
 
 **Register the webhook in Whop** once a preview URL exists: `https://<preview>/api/whop-webhook` for `payment.succeeded`, `payment.failed`, `refund.created`, `dispute.created`, `membership.activated` and `membership.updated`.
