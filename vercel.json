@@ -178,7 +178,7 @@
       "has": [
         {
           "type": "host",
-          "value": "pmb-v2-staging.vercel.app"
+          "value": "(?<sub>.+)\\.vercel\\.app"
         }
       ],
       "headers": [

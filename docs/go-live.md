@@ -8,7 +8,7 @@ The site needs no environment variables or keys. All of its config is in the rep
 
 | # | Step | Where |
 |---|---|---|
-| 1 | Connect `codyalt7/Protect-My-Brand` to the existing protectmybrand.com project (Settings → Git). The Vercel GitHub app needs access to the repo | Vercel |
+| 1 | Done 30 Nov: Vercel project `protect-my-brand-v2` (Condy Capital team) builds this repo at `protect-my-brand-v2.vercel.app`. The live domain sits on Branden's project `pmb-v2-staging`. At launch, either move `protectmybrand.com` and `www` to the new project, or connect this repo to the old one; moving keeps Branden's project untouched as a fallback | Vercel |
 | 2 | Build settings: Framework **Astro**, Build command `npm run build`, Output directory `dist`, Node.js **22.x** | Vercel → Settings → Build & Deployment |
 | 3 | Vercel builds a **preview** of branch `claude/clever-pascal-3rdojz`. Review it on a phone and a desktop. On preview links the audit form shows a "preview only" message and tags stay off; that is by design | Vercel → Deployments |
 | 4 | On that deployment, choose **Promote to Production**. protectmybrand.com switches to the new site. The old site stays one click away under Instant Rollback | Vercel |

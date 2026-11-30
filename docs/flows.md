@@ -80,7 +80,11 @@ docs.whop.com is blocked by this environment's network, so these facts come from
 
 `vercel.json` ships `whop/*.json` with the function (`includeFiles`), so it can name the plan from the Whop plan ID.
 
-**Vercel access (checked 29 Nov 2026).** The Vercel token we have is a Contributor's: it sees only Branden's `protectmybrand` project (his Next.js rework, linked to `CondyB/website-rework-2025`) and cannot create projects. The project serving protectmybrand.com is in a team or account it cannot see. We need either a Member role in that team, or access to the team that serves protectmybrand.com.
+**Vercel (set up 30 Nov 2026).** Everything is in the **Condy Capital** team (Cody is an Owner).
+- **Live site:** project `pmb-v2-staging` serves `www.protectmybrand.com`. It deploys Branden's `condy-capital/pmb-frontend` from `main`. DNS for protectmybrand.com is on Vercel DNS. We don't change this project.
+- **New site:** project `protect-my-brand-v2`, connected to this repo. Its production branch is this branch, the repo's only one. Every push deploys to `https://protect-my-brand-v2.vercel.app`, which is public but marked noindex, as all `*.vercel.app` hosts are. The scan form stays in preview-only mode there.
+- Environment variables set: `SUPABASE_URL`, `WHOP_ENVIRONMENT=sandbox`. Still to add: `SUPABASE_SECRET_KEY` (pasted by Cody in Vercel; we never see it) and `WHOP_WEBHOOK_SECRET` (set when the webhook is created).
+- Whop reaches the webhook through Vercel's "Protection Bypass for Automation" secret in the webhook URL.
 
 **Register the webhook in Whop** once a preview URL exists: `https://<preview>/api/whop-webhook` for `payment.succeeded`, `payment.failed`, `refund.created`, `dispute.created`, `membership.activated` and `membership.updated`.
 
