@@ -18,7 +18,7 @@ type Tone = '' | 'ok' | 'blue' | 'warn' | 'bad';
 type Result = {
   pos: string; site: string; letter: string; tint: string; crumb: string; title: string;
   date?: string; snippet?: string; rating?: { value: number; count: number };
-  tag: [string, Tone]; flag?: boolean; dim?: boolean;
+  tag: [string, Tone]; flag?: boolean; dim?: boolean; lookalike?: boolean;
 };
 type Sample = {
   key: 'personal' | 'business'; tab: string; subject: string; where: string;
@@ -98,7 +98,7 @@ const ALL: Record<string, Sample> = {
     results: [
       { pos: '#1', site: 'Morgan Home Group', letter: 'M', tint: '#188038', crumb: 'morganhomes.example.com › agents', title: 'Riley Morgan | Realtor in Columbus, OH', tag: ['Not you', ''], dim: true },
       { pos: '#2', site: 'Social profile', letter: 'S', tint: '#1a73e8', crumb: 'social.example.com › rileymorgan.studio', title: 'Riley Morgan (@rileymorgan.studio)', snippet: 'Brand designer in Austin. Identity systems for small food and drink brands.', tag: ['Yours', 'blue'] },
-      { pos: '#3', site: 'State University Athletics', letter: 'S', tint: '#8430ce', crumb: 'athletics.example.edu › roster', title: 'Riley Morgan - Women’s Soccer', tag: ['Not you', ''], dim: true },
+      { pos: '#3', site: 'Complaint board', letter: 'C', tint: '#c5221f', crumb: 'complaints.example.org › oh', title: 'Riley Morgan Realty kept our deposit and stopped answering', date: 'Jun 11, 2025', snippet: 'Filed by a buyer in Columbus, Ohio. The agent never returned the earnest money.', tag: ['Not you · negative', 'warn'], lookalike: true },
     ],
     ai: {
       who: 'ChatGPT', ask: 'Who is Riley Morgan, the designer in Austin?',
@@ -106,7 +106,7 @@ const ALL: Record<string, Sample> = {
       check: 'It mixes you up with someone else. There’s no page about you for it to cite.',
       tag: ['Inaccurate', 'bad'],
     },
-    bottom: 'Nothing harmful, but most of page one is about other people named Riley Morgan, and AI describes someone else.',
+    bottom: 'Nothing harmful about you, but a complaint about a different Riley Morgan is on page one for your name. People can mistake it for you.',
   },
   // Thin presence: a local business with no Business Profile and an old listing.
   presenceBusiness: {
@@ -232,7 +232,7 @@ const stars = (v: number) => Array.from({ length: 5 }, (_, i) => (v >= i + 0.75 
               </div>
             </li>
             {s.results.map((r) => (
-              <li class:list={['rp-item', r.flag && 'is-flag', r.dim && 'is-dim']}>
+              <li class:list={['rp-item', r.flag && 'is-flag', r.dim && 'is-dim', r.lookalike && 'is-lookalike']}>
                 <span class="rp-pos">{r.pos}</span>
                 <div class="rp-body">
                   <div class="rp-site"><i style={`background:${r.tint}`}>{r.letter}</i><span><b>{r.site}</b><small>{r.crumb}</small></span></div>
@@ -323,6 +323,7 @@ const stars = (v: number) => Array.from({ length: 5 }, (_, i) => (v >= i + 0.75 
   .rp-item--ai { border-top: 0; }
   .rp-item.is-flag { border-left-color: var(--error); background: linear-gradient(90deg, rgba(180, 35, 24, .05), transparent 70%); }
   .rp-item.is-dim .rp-body { opacity: .55; }
+  .rp-item.is-lookalike { border-left-color: #d99a12; background: linear-gradient(90deg, rgba(217, 154, 18, .07), transparent 70%); }
   .rp-pos { padding: 3px 0 0 3px; font-family: var(--font); font-size: 12px; font-weight: 700; color: var(--slate); font-variant-numeric: tabular-nums; }
   .rp-body { min-width: 0; }
   .rp-site { display: flex; align-items: center; gap: 7px; min-width: 0; padding-right: 86px; }

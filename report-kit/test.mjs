@@ -115,7 +115,7 @@ await check('plan offers: defaults, apply-only upgrade, reply fallback, referenc
   assert(hosts.errors.some((e) => /checkout_hosts/.test(e)), 'checkout host allowlist not enforced');
 });
 
-await check('plan rules v1.0: each rule picks the right plan', () => {
+await check('plan rules v1.1: each rule picks the right plan', () => {
   const pick = (mut) => { const r = clone(business); mut(r); return recommendPlan(r); };
   const neg = (r, ids) => { for (const x of r.results) if (x.match === 'confirmed' && x.classification === 'negative' && !ids.includes(x.id)) x.classification = 'neutral'; r.findings = r.findings.filter((f) => f.evidence.every((id) => ids.includes(id))); r.plan.routes = [{ route: 'repair', reason: 'x' }]; };
   // Samples
@@ -143,16 +143,17 @@ await check('plan rules v1.0: each rule picks the right plan', () => {
   rec = pick((r) => { neg(r, ['r7']); r.results.find((x) => x.id === 'r7').position = 14; r.findings = []; });
   assert(rec.rule === 'R8a' && rec.setup === 'none', 'R8a: ' + JSON.stringify(rec));
   // R9 build: clean and thin
-  rec = pick((r) => { neg(r, []); r.findings = []; });
+  const noLookalikes = (r) => { for (const x of r.results) if (x.match === 'not_you') delete x.classification; };
+  rec = pick((r) => { neg(r, []); r.findings = []; noLookalikes(r); });
   assert(rec.rule === 'R9' && rec.plan === 'Build Starter', 'R9: ' + JSON.stringify(rec));
   // R10 protect optional: clean and strong
-  rec = pick((r) => { neg(r, []); r.findings = []; for (const x of r.results) if (x.match === 'confirmed') x.owned = true; for (const pr of r.presence) pr.status = 'found'; r.business_profile.status = 'found'; });
+  rec = pick((r) => { neg(r, []); r.findings = []; noLookalikes(r); for (const x of r.results) if (x.match === 'confirmed') x.owned = true; for (const pr of r.presence) pr.status = 'found'; r.business_profile.status = 'found'; });
   assert(rec.rule === 'R10' && rec.plan === 'Protect Managed' && rec.optional, 'R10: ' + JSON.stringify(rec));
 });
 
 await check('report shows why the plan was chosen; strategist override needs a reason', async () => {
   const { files } = await renderReport(business);
-  assert(files['report.html'].includes('Why we recommend Repair Core:') && files['report.html'].includes('Chosen by PMB plan rules v1.0'), 'reason or rules note missing');
+  assert(files['report.html'].includes('Why we recommend Repair Core:') && files['report.html'].includes('Chosen by PMB plan rules v1.1'), 'reason or rules note missing');
   assert(files['email-report.txt'].includes('Why we chose this:'), 'reason missing in text email');
   const r = clone(business); r.engagement = { plan_name: 'Repair Plus' };
   const w = await renderReport(r);
@@ -234,6 +235,22 @@ await check('confirmation email: requires https link, renders html and text', ()
   let threw = false;
   try { renderConfirm({ ...load('confirm.json'), confirm_url: 'http://insecure.example.com' }); } catch { threw = true; }
   assert(threw, 'an http confirm link should be refused');
+});
+
+await check('look-alikes (rules v1.1 R9a): someone else\'s bad press on page one is shown as not yours, and Build is recommended', async () => {
+  const r = clone(personal);
+  for (const x of r.results) if (x.match === 'confirmed' && x.classification === 'negative') x.classification = 'neutral';
+  r.findings = []; r.plan.routes = [{ route: 'build', reason: 'Same-name press.' }];
+  r.results.find((x) => x.id === 'r10').classification = 'negative';
+  const rec = recommendPlan(r);
+  assert(rec.rule === 'R9a' && rec.plan === 'Build Pro' && /different person with your name/.test(rec.reason) && /mistake it for you/.test(rec.reason), JSON.stringify(rec));
+  const html = (await renderReport(r)).files['report.html'];
+  assert(html.includes('Nothing harmful about you, but bad press about a different person with your name shows up when people search your name.'), 'bottom line missing');
+  assert(html.includes('Not you, but people can mistake it for you.') && html.includes('Complaint: J. Avery Contracting'), 'look-alike list missing');
+  assert(!/we will remove|can be removed for you/i.test(html), 'promised removal of someone else\'s page');
+  assert(computeScore(r).reputation.value === 100, 'a look-alike was counted against the person');
+  const lower = clone(r); lower.results.find((x) => x.id === 'r10').position = 7;
+  assert(recommendPlan(lower).plan === 'Build Starter', 'one look-alike below the top three should be Build Starter');
 });
 
 await check('readiness: both samples carry everything the report shows; a scan without AI answers is flagged', () => {

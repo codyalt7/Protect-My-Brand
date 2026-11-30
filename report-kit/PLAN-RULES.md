@@ -18,6 +18,8 @@ Every audit report recommends one plan, chosen the same way every time from the 
 
 ## The rules, in order (the first match wins)
 
+Version 1.1 (30 Nov 2026) adds R9a. Everything else is unchanged from 1.0.
+
 | Rule | When | Plan |
 |---|---|---|
 | R1 | Fewer than 3 results confirmed, and at least as many unresolved | **No plan yet.** Confirm identity on a call with Branden first |
@@ -29,6 +31,7 @@ Every audit report recommends one plan, chosen the same way every time from the 
 | R7 | 2+ negative pages on page one, or any serious finding, or a negative in the top three | **Repair Core** |
 | R8a | Negatives exist, but none on page one | **Repair Intro**, no setup fee |
 | R8b | One negative page on page one, below the top three, not serious | **Repair Intro**, with the page-one setup (from $2,500) |
+| R9a | Nothing negative about them, but bad press about a **different person or business with the same name** is on page one for their name (rules v1.1) | **Build Pro** when it's 2+ pages or one is in the top three; otherwise **Build Starter**. The report says plainly it isn't about them and can't be removed by them; their own pages can outrank it |
 | R9 | Nothing negative, and Visibility under 40, or under 70 with presence gaps | **Build Starter** |
 | R10 | Nothing negative, and a strong presence | **Protect Managed**, labelled optional. The report says no work is needed |
 

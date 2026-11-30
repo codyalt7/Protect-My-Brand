@@ -48,7 +48,7 @@ The kit computes every count and score from this list, so it must include every 
 | **`captured_at`** | **Yes** | **When the scanner saw it** (date and time) |
 | **`category`** | **Yes** | `news`, `official`, `profiles_social`, `reviews_complaints`, `legal`, `forums`, `explicit`, `ai` or `other` |
 | **`match`** | **Yes** | `confirmed` (theirs), `not_you`, or `unresolved` |
-| **`classification`** | **Yes, when confirmed** | `positive`, `neutral` or `negative`. Today's "CAUTION" has to map to one of these |
+| **`classification`** | **Yes, when confirmed** | `positive`, `neutral` or `negative`. Today's "CAUTION" has to map to one of these. **Also send it for `not_you` results on page one** (how the page reads): bad press about a same-name person on the subject's page one is shown as a look-alike risk, never as theirs, and drives the Build recommendation (plan rules v1.1, R9a) |
 | `owned` | Recommended | `true` for their own site or profile (today's "YOURS") |
 | `snippet_only` | When it applies | `true` if the page couldn't be opened and only the search snippet was read |
 

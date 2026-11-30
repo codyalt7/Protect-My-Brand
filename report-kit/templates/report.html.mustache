@@ -137,6 +137,11 @@ tr { break-inside: avoid; }
 .serp-item:first-child { border-top: 0; }
 .serp-item.is-flag { border-left-color: var(--error); background: linear-gradient(90deg, rgba(180,35,24,.045), transparent 60%); }
 .serp-item.is-dim .serp-body { opacity: .55; }
+.serp-item.is-lookalike { border-left-color: #d99a12; background: linear-gradient(90deg, rgba(217,154,18,.06), transparent 60%); }
+.tag-lookalike { background: #fdf5e4; color: #8a5a00; border-color: #f0dcae; }
+.lookalike { margin-top: 10px; padding: 10px 12px; border: 1px solid #f0dcae; border-left: 3px solid #d99a12; border-radius: 10px; background: #fffaf0; }
+.lookalike p { margin: 0; font-size: 11px; color: var(--ink); }
+.lookalike ul { margin: 6px 0 0 16px; font-size: 10.5px; color: var(--slate); }
 .serp-rank { font-family: var(--font, inherit); font-size: 9.5px; font-weight: 700; color: var(--slate); padding-top: 4px; font-variant-numeric: tabular-nums; }
 .serp-body { min-width: 0; }
 .serp-site { display: flex; align-items: center; gap: 7px; }
@@ -350,7 +355,7 @@ tr { break-inside: avoid; }
     <div class="serp-tabs"><b>All</b><span>News</span><span>Images</span><span>Videos</span></div>
     <ol class="serp-list">
       {{#snapshot.rows}}
-      <li class="serp-item{{#dim}} is-dim{{/dim}}{{#flag}} is-flag{{/flag}}">
+      <li class="serp-item{{#dim}} is-dim{{/dim}}{{#flag}} is-flag{{/flag}}{{#lookalike}} is-lookalike{{/lookalike}}">
         <span class="serp-rank">{{pos_label}}</span>
         {{#is_ai}}
         <div class="serp-body aio">
@@ -400,6 +405,10 @@ tr { break-inside: avoid; }
     <h3>Identity check</h3>
     <p class="none">{{identity.confirmed}} results confirmed as yours. Same-name results are listed here and never counted against you.</p>
     {{#identity.has_not_you}}<ul>{{#identity.not_you}}<li><b>Not you:</b> {{label}}</li>{{/identity.not_you}}</ul>{{/identity.has_not_you}}
+    {{#identity.lookalikes.length}}<div class="lookalike avoid">
+      <p><b>Not you, but people can mistake it for you.</b> These pages are about someone else with your name, and they show up on page one when people search you. They aren't counted against you, and they can't be removed on your behalf. Pages and profiles that are clearly yours can rank above them.</p>
+      <ul>{{#identity.lookalikes}}<li>{{#url}}<a href="{{url}}">{{title}}</a>{{/url}}{{^url}}{{title}}{{/url}} · {{where}}</li>{{/identity.lookalikes}}</ul>
+    </div>{{/identity.lookalikes.length}}
     {{#identity.has_unresolved}}<ul>{{#identity.unresolved}}<li><b>Unresolved:</b> {{label}}</li>{{/identity.unresolved}}</ul>{{/identity.has_unresolved}}
   </div>
 </section>
@@ -431,7 +440,8 @@ tr { break-inside: avoid; }
   </article>
   {{/findings}}
   {{^findings}}
-  <div class="card"><h3>No findings that need action.</h3><p class="none">No negative results identified within the searches performed. The coverage table below shows exactly what was checked.</p></div>
+  {{^identity.lookalikes.length}}<div class="card"><h3>No findings that need action.</h3><p class="none">No negative results identified within the searches performed. The coverage table below shows exactly what was checked.</p></div>{{/identity.lookalikes.length}}
+  {{#identity.lookalikes.length}}<div class="card"><h3>Nothing negative about you.</h3><p class="none">No negative results about you were identified within the searches performed. The problem on your page one is someone else's: see "Not you, but people can mistake it for you" above. The coverage table below shows exactly what was checked.</p></div>{{/identity.lookalikes.length}}
   {{/findings}}
 </section>
 

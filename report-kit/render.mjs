@@ -210,7 +210,9 @@ const sourceChip = (url) => ({ url, label: host(url), ...siteIcon(host(url)) });
 const assistantKind = (name = '') => (/google|gemini/i.test(name) ? 'google' : /chatgpt|openai/i.test(name) ? 'chatgpt' : /perplexity/i.test(name) ? 'perplexity' : /copilot|bing/i.test(name) ? 'copilot' : 'other');
 
 function tagFor(res) {
-  if (res.match === 'not_you') return { tag_label: 'Not you', tag_class: 'tag-notyou' };
+  if (res.match === 'not_you') return res.classification === 'negative'
+    ? { tag_label: 'Not you · negative', tag_class: 'tag-lookalike' }
+    : { tag_label: 'Not you', tag_class: 'tag-notyou' };
   if (res.match === 'unresolved') return { tag_label: 'Unresolved', tag_class: 'tag-unresolved' };
   if (res.owned) return { tag_label: 'Yours', tag_class: 'tag-yours' };
   return { tag_label: res.classification[0].toUpperCase() + res.classification.slice(1), tag_class: `tag-${res.classification}` };
@@ -251,6 +253,7 @@ export function computeCounts(results) {
 function bottomLineView(r, cfg, engagement, advisor) {
   const s = signals(r);
   const nm = r.subject.audit_type === 'business' ? 'your business name' : 'your name';
+  const other = r.subject.audit_type === 'business' ? 'a different business with your name' : 'a different person with your name';
   const may = r.findings.filter((f) => f.removal === 'may_qualify' || f.removal === 'can_update').length;
   const not = r.findings.filter((f) => f.removal === 'not_removable').length;
   let tone; let headline; let text;
@@ -272,7 +275,15 @@ function bottomLineView(r, cfg, engagement, advisor) {
       s.high ? `${s.high} of them ${s.high === 1 ? 'is' : 'are'} serious.` : '',
       removal,
       'Until something outranks them, this is what people read before they contact you.',
+      s.lookalikes ? `Page one also shows bad press about ${other}, which people can mistake for you.` : '',
     ].filter(Boolean).join(' ');
+  } else if (s.lookalikes) {
+    // Someone else's bad press on their page one: true, specific, and not theirs.
+    tone = 'warn';
+    headline = s.lookalikes === 1
+      ? `Nothing harmful about you, but bad press about ${other} shows up when people search ${nm}.`
+      : `Nothing harmful about you, but ${s.lookalikes} negative pages about ${other} show up when people search ${nm}.`;
+    text = `${s.lookalikes === 1 ? 'It isn’t' : 'They aren’t'} about you, and you can’t have ${s.lookalikes === 1 ? 'it' : 'them'} removed. But people who don’t know you can’t tell you apart. Pages and profiles that are clearly yours can rank above ${s.lookalikes === 1 ? 'it' : 'them'}, so people find you first.`;
   } else if (s.visibility < 70) {
     tone = 'warn';
     headline = r.subject.audit_type === 'business' ? 'Nothing harmful was found, but people find very little about your business.' : 'Nothing harmful was found, but people find very little about you.';
@@ -453,7 +464,8 @@ export function buildReportView(r, opts = {}) {
       rating_value: res.rating ? res.rating.value.toFixed(1) : '',
       rating_count: res.rating?.count != null ? `${res.rating.count} reviews` : '',
       rating_stars: res.rating ? stars(res.rating.value) : [],
-      dim: res.match === 'not_you',
+      dim: res.match === 'not_you' && res.classification !== 'negative',
+      lookalike: res.match === 'not_you' && res.classification === 'negative',
       flag: res.match === 'confirmed' && res.classification === 'negative',
       ...tagFor(res),
       // An AI Overview carries our check of what it says, the same label as in the AI section.
@@ -504,6 +516,9 @@ export function buildReportView(r, opts = {}) {
     first_working: r.working?.[0] ?? null,
     identity: {
       confirmed: c.confirmed,
+      lookalikes: r.results.filter((x) => x.match === 'not_you' && x.classification === 'negative' && (x.result_type === 'ai_overview' || (x.position != null && x.position <= 10)))
+        .filter((x, i, all) => all.findIndex((y) => (y.url ?? y.id) === (x.url ?? x.id)) === i)
+        .map((x) => ({ title: x.title, url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [x.position ? `#${x.position}` : '', `for “${String(x.query).replace(/^"(.*)"$/, '$1')}”`].filter(Boolean).join(' ') })),
       has_not_you: !!r.identity?.not_you?.length,
       not_you: r.identity?.not_you ?? [],
       has_unresolved: !!r.identity?.unresolved?.length,
@@ -609,7 +624,7 @@ function addressCheck(cfg, strict) {
 }
 
 /**
- * Plan selection (rules v1.0, recommend.mjs). Without engagement.plan_name the
+ * Plan selection (rules v1.1, recommend.mjs). Without engagement.plan_name the
  * rules pick the plan; with one, it is a strategist's choice and must carry an
  * override_reason when it differs from the rules. Returns the report with the
  * effective engagement, the rules' recommendation, and notes for people.

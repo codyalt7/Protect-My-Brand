@@ -95,7 +95,8 @@
       "snippet": "Wet slips, dry storage and a fuel dock on the Harbor Point waterfront. Open daily, 7am to 6pm.",
       "captured_at": "2026-11-28T16:14:00Z",
       "category": "other",
-      "match": "not_you"
+      "match": "not_you",
+      "classification": "neutral"
     },
     {
       "id": "r5",
@@ -232,7 +233,8 @@
       "snippet": "Complaint filed against Harbor Point Roofing & Gutters of Harbor Point, Michigan, over a gutter installation.",
       "captured_at": "2026-11-28T16:24:00Z",
       "category": "reviews_complaints",
-      "match": "not_you"
+      "match": "not_you",
+      "classification": "negative"
     },
     {
       "id": "r14",

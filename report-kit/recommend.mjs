@@ -1,11 +1,11 @@
-// PMB plan selection rules v1.0. Full rules and rationale: report-kit/PLAN-RULES.md.
+// PMB plan selection rules v1.1 (v1.1 adds R9a: same-name bad press on page one). Full rules and rationale: report-kit/PLAN-RULES.md.
 // Picks the plan we recommend from the report's own evidence, the same way for
 // every audit, and says why in plain words. A strategist can override the pick
 // with a written reason (engagement.plan_name + engagement.override_reason).
 
 import { computeScore } from './score.mjs';
 
-export const RULES_VERSION = '1.0';
+export const RULES_VERSION = '1.1';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const pageOne = (x) => x.result_type === 'ai_overview' || (x.position != null && x.position <= 10);
@@ -23,6 +23,11 @@ export function signals(r) {
   const crisis = r.findings.filter((f) => f.route === 'crisis');
   const unresolved = r.results.filter((x) => x.match === 'unresolved').length;
   const missing = (r.presence ?? []).filter((p) => ['missing', 'inconsistent', 'outdated', 'incomplete'].includes(p.status)).length;
+  // Look-alikes: bad press about someone else with the same name, on page one for a
+  // search of this person's name. Never counted as theirs; a reason to outrank it.
+  const lookalikeRows = r.results.filter((x) => x.match === 'not_you' && x.classification === 'negative' && pageOne(x));
+  const lookalikes = new Set(lookalikeRows.map((x) => x.url ?? x.id)).size;
+  const lookalikeTop3 = lookalikeRows.some((x) => x.result_type === 'ai_overview' || (x.position != null && x.position <= 3));
   const score = computeScore(r);
   return {
     confirmed: confirmed.length, negatives: negatives.length, negPages, offPageOnly, top3, high, crisis: crisis.length,
@@ -30,6 +35,7 @@ export function signals(r) {
     visibility: score.visibility.value, reputation: score.reputation.value,
     negFindingIds: r.findings.filter((f) => f.route === 'repair' && f.severity !== 'info').map((f) => f.id),
     privateCase: !!r.plan.private_candidate, ownerBusiness: !!r.plan.owner_business_candidate,
+    lookalikes, lookalikeTop3,
   };
 }
 
@@ -69,6 +75,15 @@ export function recommendPlan(r) {
     }
     if (s.offPageOnly) return { rule: 'R8a', plan: 'Repair Intro', setup: 'none', reason: 'The negative results we found are past page one. Repair Intro keeps them there and builds positive results, with no setup fee.', finding_ids: s.negFindingIds };
     return { rule: 'R8b', plan: 'Repair Intro', setup: 'page-one', reason: 'One negative result is on page one, below the top three. Repair Intro handles a light case like this; the page-one setup fee applies.', finding_ids: s.negFindingIds };
+  }
+  // R9a. Nothing harmful about them, but someone else's bad press shows up for their
+  // name. It can't be removed by them (it isn't about them); pages that are clearly
+  // theirs can outrank it.
+  if (s.lookalikes) {
+    const other = r.subject.audit_type === 'business' ? 'a different business with your name' : 'a different person with your name';
+    const where = s.lookalikeTop3 ? ' One is in the top three.' : '';
+    const pro = s.lookalikes >= 2 || s.lookalikeTop3;
+    return { rule: 'R9a', plan: pro ? 'Build Pro' : 'Build Starter', reason: `Nothing harmful about you was found, but ${plural(s.lookalikes, 'negative page', 'negative pages')} about ${other} ${s.lookalikes === 1 ? 'is' : 'are'} on page one when people search ${nm}.${where} People can mistake it for you. ${pro ? 'Build Pro' : 'Build Starter'} builds pages and profiles that are clearly yours, so they show up first.` };
   }
   // R9. Clean but thin: build what is missing.
   if (s.visibility < 40 || (s.visibility < 70 && s.missing > 0)) {

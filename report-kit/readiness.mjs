@@ -78,6 +78,10 @@ export function checkReadiness(r) {
   const queries = r.search?.queries ?? [];
   const empty = queries.filter((q) => !results.some((x) => x.query === q));
   add('should', 'serp.every_query', 'Every search run has its results in results[]', empty.length === 0, empty.length ? `nothing for ${empty.map((q) => JSON.stringify(q)).join(', ')}` : '');
+  const sameName = results.filter((x) => x.match === 'not_you' && (x.result_type === 'ai_overview' || (typeof x.position === 'number' && x.position <= 10)));
+  const unread = sameName.filter((x) => !x.classification);
+  add('should', 'serp.lookalikes', 'Same-name results on page one say how they read (classification), so bad press about a look-alike is shown',
+    unread.length === 0, unread.length ? `no classification on ${unread.map((x) => x.id).join(', ')}` : '');
   const s = r.search ?? {};
   const ctx = ['geo', 'device', 'locale', 'started_at'].filter((k) => !s[k]);
   add('should', 'search.context', 'Search context: city, device, language and start time', ctx.length === 0, ctx.length ? `missing search.${ctx.join(', search.')}` : '');
