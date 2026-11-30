@@ -25,6 +25,7 @@ booking tool ──> /api/booking ──┘
 ## Commas (current, 30 Nov 2026)
 
 - **Checkout links:** one Commas checkout link per plan, created in Branden's Commas account (`commas.com/checkout/<id>`) to match `src/data/pricing.ts`. They go into each plan's `checkoutUrl`. The site shows "Start this plan" buttons only for plans with a link, and only once Cody switches them on.
+- **Links in place (30 Nov 2026), hidden until `DECISIONS.checkoutLive` is on:** Repair Intro `5D1pXXC67aa10Vll` (with page-one setup: `Rz5qw0iFBrvNBNaW`), Repair Core `Kp5j8tAZUk8B379Z`, Repair Plus `k3OkvBiqERMBDTmi`, Repair Intensive `q3MqkILj1e1HYyceW`, Build Starter `k3OkKPoXZQqo2`, Build Pro `ZLmx88cglRCPY`, Build Authority `Mr5qR41Hg3hgzK` (all `https://commas.com/checkout/<id>`). Protect Managed, Plus and Executive have no links yet, so the Protect offer email and report add-on stay off for now.
 - **Payment notifications:** Commas publishes no developer webhooks that we could find. Its Zapier integration offers instant triggers (disputes, failed payments, manual transactions). Branden's backend records Commas payments by hand from the Commas dashboard (`tools/billing/lifecycle_event.js`).
 - **Purchase emails:** the welcome email, team alert and Protect offer need a purchase event. Options are a Zapier "Commas → webhook" step posting to a signed endpoint on this site (to build once the trigger's fields are known), or a manual "mark as purchased" step.
 
