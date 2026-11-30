@@ -7,7 +7,10 @@
   var host = window.location.hostname.toLowerCase();
   var stagingHost = [
     'protect-my-brand-private-scan.yuhyuhyee.chatgpt.site',
-    'pmb-v2-staging.vercel.app'
+    'pmb-v2-staging.vercel.app',
+    // The new site's Vercel project (30 Nov 2026). Scans here go to the staging
+    // scanner; Turnstile works once Branden allows this hostname in Cloudflare.
+    'protect-my-brand-v2.vercel.app'
   ].indexOf(host) !== -1;
   var productionHost = [
     'protectmybrand.com',
