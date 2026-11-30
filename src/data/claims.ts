@@ -25,7 +25,9 @@ export const CLAIMS_LIVE = true;
  * firstMoveDays) state what we have already done, so they show only when they come
  * from our own case records. Until then the copy that uses them is left out.
  */
-export const STATS_FROM_RECORDS = false;
+// Cody, 30 Nov 2026: records show at least these figures (confirmed with his partner).
+// Keep the case records that back them; update the figures as the data grows.
+export const STATS_FROM_RECORDS = true;
 
 /** Guarantees: on the live site when CLAIMS_LIVE; always in a drafts preview build. */
 export const claimsOn = () => CLAIMS_LIVE || process.env.PMB_SHOW_DRAFTS === '1';
