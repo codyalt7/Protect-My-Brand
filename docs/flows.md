@@ -29,10 +29,10 @@ booking tool ──> /api/booking ──┘
   | Plan | Link ID | Commas setup | Matches pricing? |
 |---|---|---|---|
   | Repair Intro | `Mr5qR41Hg3hgzK` | $498 every 28 days | Yes |
-  | Page-one setup | `JoIZI…` | $2,500 every 28 days, no initial fee | No: should be $498 every 28 days with a $2,500 initial fee |
-  | Repair Core | new link to come (`j3LRW…`) | $2,500 every 28 days | Yes |
-  | Repair Plus | new link to come (`DgPNB…`) | $3,750 every 28 days | Yes |
-  | Repair Intensive | new link to come (`ZLp4E…`) | $5,625 every 28 days | Yes |
+  | Page-one setup | `JolZlqeueBhkM` (held back) | $2,500 every 28 days, no initial fee | No: should be $498 every 28 days with a $2,500 initial fee |
+  | Repair Core | `j3LRW5g8DztYiU1m` | $2,500 every 28 days | Yes |
+  | Repair Plus | `DgPNBHYKf6IoMa` | $3,750 every 28 days | Yes |
+  | Repair Intensive | `ZLp4Eh92kObwLv` | $5,625 every 28 days | Yes |
   | Build Starter | `Kp5j8tAZUk8B379Z` | $497 every 28 days + $1,500 setup | Yes |
   | Build Pro | `Rz5qw0iFBrvNBNaW` | $997 every 28 days + $3,500 setup | Yes |
   | Build Authority | `5D1pXXC67aa10Vll` | $1,997 every 28 days + $7,500 setup | Yes |
