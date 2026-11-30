@@ -30,13 +30,35 @@ x-pmb-signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<raw body>">
 - `subject.name`, `subject.audit_type`, and the rest of the schema.
 - Leave `engagement` empty unless a strategist chose the plan. The site ignores any checkout links the scanner sends and fills in its own.
 
+## Before sending: the readiness check
+
+Valid isn't the same as complete. `render.mjs --strict` checks the format; this checks that nothing the report shows is missing:
+
+```
+node report-kit/readiness.mjs audit.json
+```
+
+It lists each item with ✓ or ✗ and exits 1 if any **must** item fails:
+- AI answers were checked;
+- the AI Overview on page one has its text and sources;
+- at least one AI assistant (ChatGPT, Perplexity, Gemini or Copilot) was asked;
+- every AI answer has an assessment and a note;
+- page-one results have snippets and positions;
+- the audit type is set;
+- presence is filled in;
+- business audits have the Business Profile.
+
+**Should** items cover the rest: ChatGPT by name, citations, star ratings, news dates, search context, removal notes and what's working.
+
+The endpoint runs the same check on every report: the response carries `readiness` (`ready`, `missing[]`), and the team gets an email when a must item is missing. Once the scanner is complete, setting `REQUIRE_SCANNER_READY=1` in Vercel makes the endpoint refuse incomplete reports with `422` instead of delivering them.
+
 ## Responses
 
 | Status | Meaning | Scanner should |
 |---|---|---|
-| `202` | Accepted. Body: `{ ok, audit_id, plan, rule, warnings[] }`. The report email goes out within a minute | Mark delivered |
+| `202` | Accepted. Body: `{ ok, audit_id, plan, rule, warnings[], readiness }`. The report email goes out within a minute | Mark delivered; fix anything in `readiness.missing` for the next scan |
 | `200` with `duplicate: true` | This `report_id` was already delivered; nothing was sent again | Mark delivered |
-| `422` | The report didn't pass the checks. Body: `{ errors[] }`, the same messages `render.mjs --strict` prints | Fix and resend; nothing was saved |
+| `422` | The report didn't pass the checks. Body: `{ errors[] }`, the same messages `render.mjs --strict` prints (or the readiness gaps, when `REQUIRE_SCANNER_READY=1`) | Fix and resend; nothing was saved |
 | `401` | Bad or stale signature | Check the secret and the clock |
 | `400` | Missing `report_id`, `subject.name` or `recipient.email`, or the JSON doesn't parse | Fix and resend |
 | `5xx` | Temporary failure | Retry with backoff; it's safe to resend |

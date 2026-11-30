@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { validateReport, renderReport, renderConfirm, computeCounts, loadPlans } from './render.mjs';
 import { computeScore } from './score.mjs';
 import { recommendPlan } from './recommend.mjs';
+import { checkReadiness } from './readiness.mjs';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`./samples/${f}`, import.meta.url), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -233,6 +234,13 @@ await check('confirmation email: requires https link, renders html and text', ()
   let threw = false;
   try { renderConfirm({ ...load('confirm.json'), confirm_url: 'http://insecure.example.com' }); } catch { threw = true; }
   assert(threw, 'an http confirm link should be refused');
+});
+
+await check('readiness: both samples carry everything the report shows; a scan without AI answers is flagged', () => {
+  for (const r of [personal, business]) { const c = checkReadiness(r); assert(c.ready && c.should.passed === c.should.total, `${r.report_id}: ${JSON.stringify(c.missing)}`); }
+  const thin = clone(business); delete thin.ai_answers;
+  const c = checkReadiness(thin);
+  assert(!c.ready && c.missing.some((m) => m.key === 'ai.assistants') && c.missing.some((m) => m.key === 'ai.overview_text'), JSON.stringify(c.missing));
 });
 
 console.log(failed ? `\n${failed} report-kit check(s) failed` : '\nAll report-kit checks passed');

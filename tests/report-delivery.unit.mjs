@@ -90,6 +90,23 @@ await check('scan-complete: refuses unsigned or invalid reports, and never re-se
   assert(again.status === 200 && again.body.duplicate && sent.length === 1, 'a delivered report was handed off twice');
 });
 
+await check('scan-complete: says what the scanner left out, alerts the team, and can refuse when required', async () => {
+  const thin = report(); delete thin.ai_answers; thin.coverage.find((c) => c.category === 'ai').status = 'not_checked';
+  for (const x of thin.results) delete x.snippet;
+  const alerts = [];
+  const r = await handleScanComplete({ ...signed(thin), env: ENV, db: fakeDb(), send: async () => {}, fetchImpl: fakeFetch(), alert: async (a) => alerts.push(a) });
+  const keys = r.body.readiness?.missing.map((m) => m.key) ?? [];
+  assert(r.status === 202 && r.body.readiness.ready === false, JSON.stringify(r.body).slice(0, 300));
+  for (const k of ['ai.checked', 'ai.overview_text', 'ai.assistants', 'ai.assessed', 'serp.snippets']) assert(keys.includes(k), `readiness missed ${k}: ${keys}`);
+  const text = alerts[0]?.lines.join('\n') ?? '';
+  assert(alerts.length === 1 && /SAMPLE-B-2207/.test(alerts[0].subject) && text.includes('AI assistant') && !/Harbor Point/.test(text + alerts[0].subject), `team alert wrong: ${text}`);
+  const full = await handleScanComplete({ ...signed(report({ report_id: 'SAMPLE-B-2208' })), env: ENV, db: fakeDb(), send: async () => {}, fetchImpl: fakeFetch(), alert: async (a) => alerts.push(a) });
+  assert(full.status === 202 && full.body.readiness.ready === true && alerts.length === 1, 'a complete report raised an alert');
+  const db2 = fakeDb();
+  const strict = await handleScanComplete({ ...signed(thin), env: { ...ENV, REQUIRE_SCANNER_READY: '1' }, db: db2, send: async () => {}, fetchImpl: fakeFetch(), alert: async () => {} });
+  assert(strict.status === 422 && strict.body.errors.some((e) => /AI assistant/.test(e)) && db2.t.audits.length === 0, JSON.stringify(strict.body).slice(0, 300));
+});
+
 await check('report flow: sends the report, stops audit follow-ups, then day 2 and day 5 with the plan checkout', async () => {
   const db = fakeDb(); const sent = []; const f = fakeFetch();
   await handleScanComplete({ ...signed(report()), env: ENV, db, send: async (...a) => sent.push(a), fetchImpl: f });

@@ -5,6 +5,7 @@
 - **Format:** [`schema/audit-report.schema.json`](schema/audit-report.schema.json) documents every field.
 - **Examples:** [`samples/personal-repair.json`](samples/personal-repair.json) and [`samples/business-build.json`](samples/business-build.json) are complete examples.
 - **Check a file:** `node report-kit/render.mjs report audit.json --pdf --strict` lists anything missing or wrong.
+- **Check it's complete:** `node report-kit/readiness.mjs audit.json` checks every item the report shows, AI answers first. All **must** items should be ✓.
 
 This list compares the current report (from a consented test, 28 Nov 2026) with the new format.
 
