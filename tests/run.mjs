@@ -531,7 +531,7 @@ await test('Production: Google tag, Tag Manager and ChatGPT pixel load on every 
     await page.waitForTimeout(150);
     assert(log.tagLoads.some((u) => u.includes('gtag/js?id=AW-16453829164')), `Google tag missing on ${path}`);
     assert(log.tagLoads.some((u) => u.includes('oaiq.min.js')), `ChatGPT pixel missing on ${path}`);
-    assert(log.tagLoads.some((u) => u.includes('gtm.js?id=GTM-KS5CKFV5')), `Tag Manager missing on ${path}`);
+    assert(log.tagLoads.some((u) => u.includes('gtm.js?id=GTM-5M8495GH')), `Tag Manager missing on ${path}`);
   }
   // GTM starts after the consent defaults, so its tags follow the visitor's choice.
   const order = await page.evaluate(() => window.dataLayer.map((x) => (x && x.event) || (x && x[0] === 'consent' ? 'consent-' + x[1] : '')).filter(Boolean));
