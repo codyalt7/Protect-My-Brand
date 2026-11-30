@@ -1,0 +1,293 @@
+---
+// A clearly labeled SAMPLE of the private audit report, drawn the way the real
+// report shows it: scores, the Google results page with its AI Overview, and an
+// AI answer with our check. Individual and Business samples, switched by a
+// two-option control at the top (radio inputs, no script needed).
+// The content mirrors the fictional report samples in report-kit/samples, so the
+// site and the PDF agree. Names are fictional and every source is example.com.
+import Logo from './Logo.astro';
+
+interface Props { start?: 'personal' | 'business'; id?: string }
+const { start = 'personal', id = 'rp' } = Astro.props;
+
+type Tone = '' | 'ok' | 'blue' | 'warn' | 'bad';
+type Result = {
+  pos: string; site: string; letter: string; tint: string; crumb: string; title: string;
+  date?: string; snippet?: string; rating?: { value: number; count: number };
+  tag: [string, Tone]; flag?: boolean; dim?: boolean;
+};
+type Sample = {
+  key: 'personal' | 'business'; tab: string; subject: string; where: string;
+  scores: { name: string; value: number; band: string; tone: Tone }[];
+  query: string;
+  aio: { text: string; sources: [string, string, string][]; tag: [string, Tone] };
+  results: Result[];
+  ai: { who: string; ask: string; answer: string; check: string; tag: [string, Tone] };
+  bottom: string;
+};
+
+const SAMPLES: Sample[] = [
+  {
+    key: 'personal', tab: 'Individual', subject: 'Jordan Avery', where: 'Tampa, FL',
+    scores: [
+      { name: 'Reputation', value: 58, band: 'Mixed', tone: 'warn' },
+      { name: 'Visibility', value: 63, band: 'Partial', tone: 'blue' },
+    ],
+    query: '"Jordan Avery"',
+    aio: {
+      text: 'Jordan Avery is a Tampa-based founder of Brightwell Studio, a design and fabrication studio. Public court records show a 2025 legal dispute with a building supplier.',
+      sources: [['B', '#e37400', 'brightwell.example.com'], ['C', '#8430ce', 'courts.example.org']],
+      tag: ['Mixed', 'warn'],
+    },
+    results: [
+      { pos: '#1', site: 'Social profile', letter: 'S', tint: '#188038', crumb: 'social.example.com › jordanavery', title: 'Jordan Avery (@jordanavery)', tag: ['Yours', 'blue'] },
+      { pos: '#2', site: 'Court opinion archive', letter: 'C', tint: '#1a73e8', crumb: 'courts.example.org › opinions › 2025', title: 'Avery v. Gulfline Supply Co. (Fla. Dist. Ct. App. 2025)', date: 'Apr 14, 2025', snippet: 'Jordan Avery, d/b/a Brightwell Studio, appeals a final judgment entered for Gulfline Supply Co. in a contract dispute.', tag: ['Negative', 'bad'], flag: true },
+      { pos: '#4', site: 'Portland food news', letter: 'P', tint: '#8430ce', crumb: 'news.example.net › food', title: 'Chef Jordan Avery opens a second Portland kitchen', tag: ['Not you', ''], dim: true },
+    ],
+    ai: {
+      who: 'ChatGPT', ask: 'Is Jordan Avery of Brightwell Studio in Tampa trustworthy?',
+      answer: 'Brightwell Studio has generally positive reviews. However, Avery was involved in a lawsuit with a supplier in 2025, so you may want to review the court records before hiring.',
+      check: 'It names the lawsuit but leaves out that the appeal was decided in your favor.',
+      tag: ['Mixed', 'warn'],
+    },
+    bottom: '2 harmful results on page one. The court opinion can’t be removed, but it can be pushed below results you control.',
+  },
+  {
+    key: 'business', tab: 'Business', subject: 'Harbor Point Roofing', where: 'Clearwater, FL',
+    scores: [
+      { name: 'Reputation', value: 49, band: 'Needs attention', tone: 'bad' },
+      { name: 'Visibility', value: 30, band: 'Thin', tone: 'warn' },
+    ],
+    query: '"Harbor Point Roofing"',
+    aio: {
+      text: 'Harbor Point Roofing is a roofing contractor in Clearwater, Florida. Online reviews are mixed: one review site shows 2.6 stars, and a complaint describes a roof left unfinished after a deposit.',
+      sources: [['H', '#1a73e8', 'harborpoint.example.com'], ['C', '#1a73e8', 'complaints.example.org']],
+      tag: ['Mixed', 'warn'],
+    },
+    results: [
+      { pos: '#1', site: 'Harbor Point Roofing', letter: 'H', tint: '#12858d', crumb: 'harborpoint.example.com', title: 'Harbor Point Roofing | Clearwater roof repair', tag: ['Yours', 'blue'] },
+      { pos: '#2', site: 'Complaint board', letter: 'C', tint: '#c5221f', crumb: 'complaints.example.org › fl', title: 'Harbor Point Roofing left our roof half-finished after the deposit', date: 'Sep 18, 2025', snippet: 'The crew tore off half the shingles, tarped it and never came back. Calls go to voicemail.', tag: ['Negative', 'bad'], flag: true },
+      { pos: '#3', site: 'Review site', letter: 'R', tint: '#8430ce', crumb: 'reviews.example.com › biz', title: 'Harbor Point Roofing - Clearwater, FL - Reviews', rating: { value: 2.6, count: 14 }, tag: ['Negative', 'bad'], flag: true },
+    ],
+    ai: {
+      who: 'ChatGPT', ask: 'Is Harbor Point Roofing in Clearwater reputable?',
+      answer: 'I couldn’t find much verified information about Harbor Point Roofing. Some reviews mention unfinished work after a deposit, so check its license and ask for references.',
+      check: 'It leans on one complaint post. No Business Profile came up for it to cite.',
+      tag: ['Unsupported', 'bad'],
+    },
+    bottom: '3 harmful results on page one, and the AI Overview repeats the complaint.',
+  },
+];
+
+const stars = (v: number) => Array.from({ length: 5 }, (_, i) => (v >= i + 0.75 ? 'full' : v >= i + 0.25 ? 'half' : 'empty'));
+---
+<figure class="rp" aria-label="Sample audit report. Illustrative preview with fictional names, not a real report.">
+  {SAMPLES.map((s) => (
+    <input class:list={['rp-in', `rp-in--${s.key}`]} type="radio" name={`${id}-view`} id={`${id}-${s.key}`} checked={s.key === start} />
+  ))}
+  <div class="rp-switch">
+    <span class="rp-switch-label" id={`${id}-legend`}>Sample report for</span>
+    <span class="rp-tabs">
+      {SAMPLES.map((s) => (
+        <label class:list={['rp-tab', `rp-tab--${s.key}`]} for={`${id}-${s.key}`}>{s.tab}</label>
+      ))}
+    </span>
+  </div>
+
+  <div class="rp-panels">
+    {SAMPLES.map((s) => (
+      <div class:list={['rp-panel', `rp-panel--${s.key}`]}>
+        <header class="rp-head">
+          <div class="rp-brand">
+            <Logo variant="mark" class="rp-mark" />
+            <div>
+              <div class="rp-title">Private audit report</div>
+              <div class="rp-sub"><b>{s.subject}</b> · {s.where}</div>
+            </div>
+          </div>
+          <span class="rp-sample">Sample</span>
+        </header>
+
+        <div class="rp-scores">
+          {s.scores.map((sc) => (
+            <div class="rp-score">
+              <div class="rp-score-top"><span>{sc.name}</span><span class:list={['rp-band', `t-${sc.tone}`]}>{sc.band}</span></div>
+              <div class="rp-score-num"><b>{sc.value}</b>/100</div>
+              <div class="rp-meter" aria-hidden="true"><i class:list={[`t-${sc.tone}`]} style={`width:${sc.value}%`} /></div>
+            </div>
+          ))}
+        </div>
+
+        <div class="rp-section-label"><span>What people see when they search you</span><span>Google, page one</span></div>
+        <div class="rp-serp">
+          <div class="rp-bar">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="m14 14 4 4" /></svg>
+            <span>{s.query}</span>
+          </div>
+          <ol class="rp-results">
+            <li class="rp-item rp-item--ai">
+              <span class="rp-pos">AI</span>
+              <div class="rp-aio">
+                <div class="rp-aio-head">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#6b5cf6" d="M12 2c.6 4.9 3.1 7.4 8 8-4.9.6-7.4 3.1-8 8-.6-4.9-3.1-7.4-8-8 4.9-.6 7.4-3.1 8-8z" /></svg>
+                  AI Overview
+                  <span class:list={['rp-tag', `t-${s.aio.tag[1]}`]}>{s.aio.tag[0]}</span>
+                </div>
+                <p class="rp-aio-text">{s.aio.text}</p>
+                <div class="rp-chips">
+                  {s.aio.sources.map(([l, t, d]) => <span class="rp-chip"><i style={`background:${t}`}>{l}</i>{d}</span>)}
+                </div>
+              </div>
+            </li>
+            {s.results.map((r) => (
+              <li class:list={['rp-item', r.flag && 'is-flag', r.dim && 'is-dim']}>
+                <span class="rp-pos">{r.pos}</span>
+                <div class="rp-body">
+                  <div class="rp-site"><i style={`background:${r.tint}`}>{r.letter}</i><span><b>{r.site}</b><small>{r.crumb}</small></span></div>
+                  <span class="rp-ttl">{r.title}</span>
+                  {r.rating && (
+                    <span class="rp-rating">
+                      <span class="rp-stars" aria-hidden="true">{stars(r.rating.value).map((f) => <i class={f}>★</i>)}</span>
+                      Rating: {r.rating.value.toFixed(1)} · {r.rating.count} reviews
+                    </span>
+                  )}
+                  {r.snippet && <p class="rp-snip">{r.date && <span>{r.date} — </span>}{r.snippet}</p>}
+                </div>
+                <span class:list={['rp-tag', `t-${r.tag[1]}`]}>{r.tag[0]}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="rp-section-label"><span>What AI says about you</span></div>
+        <div class="rp-ai">
+          <div class="rp-ai-top">
+            <span class="rp-who"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z" /></svg></i>{s.ai.who}</span>
+            <span class:list={['rp-tag', `t-${s.ai.tag[1]}`]}>{s.ai.tag[0]}</span>
+          </div>
+          <div class="rp-ask">{s.ai.ask}</div>
+          <p class="rp-answer"><span>{s.ai.answer}</span></p>
+          <p class="rp-check"><b>Our check:</b> {s.ai.check}</p>
+        </div>
+
+        <figcaption class="rp-foot">
+          <p><b>Bottom line:</b> {s.bottom}</p>
+          <p class="rp-note">Sample report. Fictional names and example sources.</p>
+        </figcaption>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .rp { position: relative; margin: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; box-shadow: 0 1px 2px rgba(7, 27, 49, .04), 0 18px 48px -24px rgba(7, 27, 49, .22); overflow: hidden; }
+
+  /* The two-option switch. Radios stay in the tab order; the labels are the buttons. */
+  .rp-in { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  .rp-switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 10px 18px; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  .rp-switch-label { font-size: 12.5px; color: var(--slate); }
+  .rp-tabs { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--paper-3); border: 1px solid var(--line); }
+  .rp-tab { cursor: pointer; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--slate); line-height: 1.2; transition: background .15s var(--ease), color .15s var(--ease); user-select: none; }
+  .rp-tab:hover { color: var(--ink); }
+  .rp-in--personal:checked ~ .rp-switch .rp-tab--personal,
+  .rp-in--business:checked ~ .rp-switch .rp-tab--business { background: #fff; color: var(--navy); box-shadow: 0 1px 2px rgba(7, 27, 49, .12), 0 0 0 1px var(--line); }
+  .rp-in--personal:focus-visible ~ .rp-switch .rp-tab--personal,
+  .rp-in--business:focus-visible ~ .rp-switch .rp-tab--business { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  /* Both samples share one grid cell, so switching never makes the page jump. */
+  .rp-panels { display: grid; }
+  .rp-panel { grid-area: 1 / 1; visibility: hidden; display: flex; flex-direction: column; }
+  .rp-in--personal:checked ~ .rp-panels .rp-panel--personal,
+  .rp-in--business:checked ~ .rp-panels .rp-panel--business { visibility: visible; }
+
+  .rp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 12px; }
+  .rp-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .rp-brand :global(.rp-mark) { width: 26px; height: auto; flex: none; }
+  .rp-title { font-size: 14px; font-weight: 650; color: var(--navy); letter-spacing: -0.01em; }
+  .rp-sub { font-size: 12.5px; color: var(--slate); }
+  .rp-sub b { color: var(--ink); font-weight: 600; }
+  .rp-sample { flex: none; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 12px; font-weight: 600; color: var(--slate); }
+
+  .rp-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 18px 12px; }
+  .rp-score { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 9px; }
+  .rp-score-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--slate); }
+  .rp-score-num { margin-top: 0; font-size: 12.5px; color: var(--slate); line-height: 1.15; }
+  .rp-score-num b { font-size: 22px; font-weight: 680; color: var(--navy); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .rp-band { font-weight: 650; white-space: nowrap; }
+  .rp-meter { margin-top: 6px; height: 5px; border-radius: 99px; background: var(--paper-3); overflow: hidden; }
+  .rp-meter i { display: block; height: 100%; border-radius: inherit; }
+
+  .rp-section-label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 2px 18px 6px; font-size: 12.5px; font-weight: 650; color: var(--navy); }
+  .rp-section-label span + span { font-weight: 400; color: var(--slate); font-size: 12px; }
+
+  /* The results page: a search page inside our frame. */
+  .rp-serp, .rp-ai { font-family: Arial, Helvetica, sans-serif; }
+  .rp-serp { margin: 0 18px 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 4px; }
+  .rp-bar { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid #dfe1e5; border-radius: 999px; box-shadow: 0 1px 4px rgba(32, 33, 36, .18); font-size: 13px; color: #202124; }
+  .rp-bar svg { width: 14px; height: 14px; color: #5f6368; flex: none; }
+  .rp-results { list-style: none; margin: 6px 0 0; padding: 0; }
+  .rp-item { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 4px 8px 2px; border-top: 1px solid #ecedef; border-left: 3px solid transparent; }
+  .rp-item--ai { border-top: 0; }
+  .rp-item.is-flag { border-left-color: var(--error); background: linear-gradient(90deg, rgba(180, 35, 24, .05), transparent 70%); }
+  .rp-item.is-dim .rp-body { opacity: .55; }
+  .rp-pos { padding: 3px 0 0 3px; font-family: var(--font); font-size: 12px; font-weight: 700; color: var(--slate); font-variant-numeric: tabular-nums; }
+  .rp-body { min-width: 0; }
+  .rp-site { display: flex; align-items: center; gap: 7px; min-width: 0; padding-right: 86px; }
+  .rp-item > .rp-tag { position: absolute; top: 8px; right: 4px; }
+  .rp-site i, .rp-chip i { flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; font-style: normal; font-weight: 700; }
+  .rp-site i { width: 20px; height: 20px; font-size: 12px; box-shadow: 0 0 0 2px #f1f3f4; }
+  .rp-site span { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .rp-site b { font-weight: 400; font-size: 12.5px; color: #202124; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp-site small { font-size: 12px; color: #4d5156; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp-ttl { display: block; margin-top: 3px; font-size: 15px; line-height: 1.3; color: #1a0dab; }
+  .rp-rating { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 12px; color: #70757a; }
+  .rp-stars { letter-spacing: -1px; font-size: 12.5px; }
+  .rp-stars i { font-style: normal; }
+  .rp-stars .full { color: #fbbc04; }
+  .rp-stars .empty { color: #dadce0; }
+  .rp-stars .half { background: linear-gradient(90deg, #fbbc04 50%, #dadce0 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .rp-snip { margin: 3px 0 0; font-size: 12.5px; line-height: 1.45; color: #4d5156; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rp-snip span { color: #70757a; }
+
+  .rp-aio { min-width: 0; padding: 7px 10px 8px; border-radius: 10px; background: #f8fafd; border: 1px solid #e3e8f4; }
+  .rp-aio-head { display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: 13px; font-weight: 700; color: #202124; }
+  .rp-aio-head svg { width: 14px; height: 14px; }
+  .rp-aio-head .rp-tag { margin-left: auto; }
+  .rp-aio-text { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: #202124; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rp-chips { display: flex; flex-wrap: nowrap; gap: 5px; margin-top: 6px; overflow: hidden; }
+  .rp-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 2px 9px 2px 3px; border: 1px solid #dadce0; border-radius: 999px; background: #fff; font-size: 12px; color: #3c4043; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp-chip i { width: 15px; height: 15px; font-size: 9px; }
+
+  /* Our labels, in the report's colors. */
+  .rp-tag { justify-self: end; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--slate); white-space: nowrap; }
+  .t-ok { color: var(--ok); } .rp-tag.t-ok { background: var(--ok-soft); border-color: #c8e6d5; }
+  .t-blue { color: #0757c4; } .rp-tag.t-blue { background: var(--blue-soft); border-color: var(--blue-line); }
+  .t-warn { color: var(--warn); } .rp-tag.t-warn { background: var(--warn-soft); border-color: #f0dcae; }
+  .t-bad { color: var(--error); } .rp-tag.t-bad { background: var(--error-soft); border-color: #f5c9c3; }
+  .rp-meter i.t-ok { background: var(--ok); } .rp-meter i.t-blue { background: var(--blue); }
+  .rp-meter i.t-warn { background: #d99a12; } .rp-meter i.t-bad { background: var(--error); }
+
+  .rp-ai { margin: 0 18px 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 11px; }
+  .rp-ai-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rp-who { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #202124; }
+  .rp-who i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #111; color: #fff; }
+  .rp-who svg { width: 12px; height: 12px; }
+  .rp-ask { margin: 6px 0 0 auto; width: fit-content; max-width: 88%; padding: 6px 12px; border-radius: 14px 14px 4px 14px; background: #f1f3f4; font-size: 12.5px; color: #202124; }
+  .rp-answer { margin: 7px 0 0; padding: 8px 11px; border-radius: 10px; background: #f8fafd; border: 1px solid #e3e8f4; font-size: 12.5px; line-height: 1.5; color: #202124; }
+  .rp-answer span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rp-check { margin: 7px 0 0; padding: 6px 10px; border-left: 3px solid var(--blue); background: #f5f9ff; font-family: var(--font); font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+
+  .rp-foot { margin-top: auto; padding: 11px 18px 12px; border-top: 1px solid var(--line); background: var(--paper-2); font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+  .rp-foot p { margin: 0; }
+  .rp-foot b { color: var(--navy); }
+  .rp-note { margin-top: 4px !important; font-size: 12px; color: var(--slate); }
+
+  @media (max-width: 420px) {
+    .rp-switch { padding-left: 14px; }
+    .rp-head, .rp-scores, .rp-section-label { padding-left: 14px; padding-right: 14px; }
+    .rp-serp, .rp-ai { margin-left: 10px; margin-right: 10px; }
+    .rp-item { grid-template-columns: minmax(0, 1fr); }
+    .rp-pos { display: none; }
+    .rp-ttl { font-size: 14px; }
+  }
+</style>

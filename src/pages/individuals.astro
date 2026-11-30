@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import QuickScan from '../components/QuickScan.astro';
-import SamplePreview from '../components/SamplePreview.astro';
+import ReportPreview from '../components/ReportPreview.astro';
 import Limits from '../components/Limits.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -30,14 +30,14 @@ const routes = [
   schema={[faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'For individuals', path: '/individuals' }])]}
 >
   <section class="hero">
-    <div class="container hero-grid">
+    <div class="container hero-grid hero-grid--top">
       <div>
         <p class="eyebrow">For individuals</p>
         <h1 class="lander-h1">Your name should lead to the real you.</h1>
         <p class="lede">For founders, executives, professionals, creators and public figures. We help you build an accurate presence, repair what is wrong, and protect what you have built.</p>
         <QuickScan id="scanIndividuals" path="personal" showPath={false} />
       </div>
-      <div><SamplePreview /></div>
+      <div><ReportPreview start="personal" /></div>
     </div>
   </section>
 

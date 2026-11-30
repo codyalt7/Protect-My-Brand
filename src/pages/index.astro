@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import QuickScan from '../components/QuickScan.astro';
-import SamplePreview from '../components/SamplePreview.astro';
+import ReportPreview from '../components/ReportPreview.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
@@ -65,14 +65,14 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
 >
   <!-- 1. Hero + Free Digital Presence & Reputation Audit -->
   <section class="hero">
-    <div class="container hero-grid">
+    <div class="container hero-grid hero-grid--top">
       <div>
         <h1 class="hero-triad"><span>Be Found.</span> <span>Be Trusted.</span> <span class="accent">Be Protected.</span></h1>
         <p class="lede">{SITE.positioning}</p>
         <QuickScan />
       </div>
       <div>
-        <SamplePreview />
+        <ReportPreview />
       </div>
     </div>
   </section>
