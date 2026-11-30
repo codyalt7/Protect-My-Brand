@@ -29,7 +29,7 @@ booking tool ──> /api/booking ──┘
   | Plan | Link ID | Commas setup | Matches pricing? |
 |---|---|---|---|
   | Repair Intro | `Mr5qR41Hg3hgzK` | $498 every 28 days | Yes |
-  | Page-one setup | `JolZlqeueBhkM` (held back) | $2,500 every 28 days, no initial fee | No: should be $498 every 28 days with a $2,500 initial fee |
+  | Repair Intro + page-one setup | `XJnL8pDuGEcJb` | $498 every 28 days + $2,500 initial fee | Yes (per Cody; the old `JolZlqeueBhkM` product is not used) |
   | Repair Core | `j3LRW5g8DztYiU1m` | $2,500 every 28 days | Yes |
   | Repair Plus | `DgPNBHYKf6IoMa` | $3,750 every 28 days | Yes |
   | Repair Intensive | `ZLp4Eh92kObwLv` | $5,625 every 28 days | Yes |
