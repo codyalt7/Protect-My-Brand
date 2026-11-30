@@ -36,8 +36,10 @@ booking tool ──> /api/booking ──┘
   | Build Starter | `Kp5j8tAZUk8B379Z` | $497 every 28 days + $1,500 setup | Yes |
   | Build Pro | `Rz5qw0iFBrvNBNaW` | $997 every 28 days + $3,500 setup | Yes |
   | Build Authority | `5D1pXXC67aa10Vll` | $1,997 every 28 days + $7,500 setup | Yes |
-  | Protect Managed, Plus, Executive | none yet | | |
-  All links are `https://commas.com/checkout/<id>`. **Billing cycle (Cody, 30 Nov 2026): every recurring plan bills every 28 days**; the site, terms, reports, emails and `llms.txt` say so. Before `checkoutLive` goes on, Repair Core, Plus and Intensive must be recurring in Commas, and the Protect plans need links.
+  | Protect Managed | `v3DQLurjecuF6tg` | $497 every 28 days | Yes |
+  | Protect Plus | `EjGqmtLOCV56pr8BN` | $997 every 28 days | Yes |
+  | Protect Executive | `3AO648wdHbg2D5iCj` | $1,497 every 28 days | Yes |
+  All links are `https://commas.com/checkout/<id>`. **Billing cycle (Cody, 30 Nov 2026): every recurring plan bills every 28 days**; the site, terms, reports, emails and `llms.txt` say so. All 11 plans match Commas (checked against the product catalog, 30 Nov 2026). Turning `checkoutLive` on is Cody's call.
 - **Payment notifications:** Commas publishes no developer webhooks that we could find. Its Zapier integration offers instant triggers (disputes, failed payments, manual transactions). Branden's backend records Commas payments by hand from the Commas dashboard (`tools/billing/lifecycle_event.js`).
 - **Purchase emails:** the welcome email, team alert and Protect offer need a purchase event. Options are a Zapier "Commas → webhook" step posting to a signed endpoint on this site (to build once the trigger's fields are known), or a manual "mark as purchased" step.
 
