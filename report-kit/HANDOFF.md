@@ -4,15 +4,15 @@
 - checks it;
 - scores it and picks the plan (the scoring and plan-rule docs in this folder);
 - renders the branded report;
-- adds this site's Whop checkout links;
+- adds this site's checkout links for the chosen plan;
 - emails the report from `mail.protectmybrand.com`;
 - follows up on day 2 and day 5.
 
 ## Request
 
 ```
-POST https://www.protectmybrand.com/api/scan-complete          (after launch)
-POST https://protect-my-brand-v2.vercel.app/api/scan-complete  (now, and for staging tests)
+POST https://www.protectmybrand.com/api/scan-complete
+     (use www: the bare domain redirects, and a redirected POST can lose its body)
 Content-Type: application/json
 x-pmb-timestamp: <unix seconds>
 x-pmb-signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<raw body>">
@@ -59,6 +59,10 @@ async function sendReport(report) {
   throw Object.assign(new Error(`hand-off ${res.status}`), { status: res.status, details: out });
 }
 ```
+
+## Testing without emailing anyone
+
+The endpoint is live, so a test report sends a real email. For tests, set `recipient.email` to your own inbox, or to an address at `example.com` (or any `.test` domain): those are accepted, saved and scored, but no email is sent. Use a `report_id` starting with `TEST-` and tell us, so we can remove the test rows.
 
 ## Testing on our side
 
