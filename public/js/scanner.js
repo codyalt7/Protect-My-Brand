@@ -294,6 +294,17 @@
     if (part1.length) { showPart(1, false); return showAlert(part1); }
     var problems = check(['city', 'region', 'age_range', 'search_consent']);
     if (problems.length) return showAlert(problems);
+    // A quick visitor can click before the security check has finished. Wait for it
+    // (up to 10 s) and carry on, instead of making them click a second time.
+    if (config.intakeUrl && !state.captchaToken && turnstileWidgetId !== null) {
+      submitting = true;
+      var waitButton = event.submitter || form.querySelector('[type="submit"]');
+      var waitLabel = waitButton ? waitButton.innerHTML : '';
+      if (waitButton) { waitButton.disabled = true; waitButton.setAttribute('aria-busy', 'true'); waitButton.textContent = 'Finishing the security check…'; }
+      await waitForCaptcha(10000);
+      if (waitButton) { waitButton.disabled = false; waitButton.removeAttribute('aria-busy'); waitButton.innerHTML = waitLabel; }
+      submitting = false;
+    }
     if (config.intakeUrl && !state.captchaToken) {
       setCaptchaMessage('Please complete the security check before starting your audit.', false);
       var host = document.getElementById('turnstileWidget');
@@ -666,6 +677,18 @@
     resetTurnstile();
   }
 
+  var captchaWaiters = [];
+  function waitForCaptcha(ms) {
+    if (state.captchaToken) return Promise.resolve(state.captchaToken);
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish() { if (done) return; done = true; resolve(state.captchaToken || null); }
+      captchaWaiters.push(finish);
+      setTimeout(finish, ms);
+    });
+  }
+  function releaseCaptchaWaiters() { captchaWaiters.splice(0).forEach(function (fn) { fn(); }); }
+
   function armCaptchaWatch() {
     var ticket = ++captchaWatch;
     setTimeout(function () {
@@ -683,6 +706,7 @@
       callback: function (token) {
         captchaWatch += 1;
         state.captchaToken = token;
+        releaseCaptchaWaiters();
         host.classList.remove('invalid');
         var message = document.getElementById('captchaMessage');
         var button = document.getElementById('retryCaptcha');
@@ -691,10 +715,12 @@
       },
       'expired-callback': function () {
         state.captchaToken = null;
+        releaseCaptchaWaiters();
         showCaptchaRetry();
       },
       'error-callback': function () {
         state.captchaToken = null;
+        releaseCaptchaWaiters();
         showCaptchaRetry();
       }
     };

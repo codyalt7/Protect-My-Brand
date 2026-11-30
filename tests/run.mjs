@@ -27,7 +27,7 @@ const CONVERSION = 'AW-16453829164/OSawCO70iYIdEKyE5qU9';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain', '.xml': 'application/xml' };
 
 const TURNSTILE_STUB = `window.turnstile = {
-  render: function (el, opts) { if (!window.__noCaptcha) setTimeout(function () { opts.callback('test-turnstile-token'); }, 20); return 'w1'; },
+  render: function (el, opts) { if (!window.__noCaptcha) setTimeout(function () { opts.callback('test-turnstile-token'); }, window.__captchaDelay || 20); return 'w1'; },
   reset: function () {}
 };`;
 
@@ -236,6 +236,16 @@ await test('Validation: missing consent and missing Turnstile both block submit'
   await fillAndSubmit(page2, { name: 'Jordan Lee' });
   await page2.waitForSelector('#captchaMessage:not([hidden])');
   assert(log.intake.length === 0 && log2.intake.length === 0, 'intake was called despite blocking errors');
+});
+
+await test('Clicking before the security check finishes still submits once it passes (no second click)', async (browser) => {
+  const { page, log } = await setup(browser, { intake: accepted });
+  await page.addInitScript('window.__captchaDelay = 2500');
+  await page.goto(PROD + '/free-scan');
+  await fillAndSubmit(page, { name: 'Jordan Lee' });
+  assert(/Finishing the security check/.test(await page.textContent('#deliveryForm [type="submit"]')), 'button does not say it is waiting');
+  await page.waitForURL(PROD + '/thank-you', { timeout: 8000 });
+  assert(log.intake.length === 1, `expected 1 intake call, got ${log.intake.length}`);
 });
 
 await test('Step 1 requires a valid email before step 2', async (browser) => {
