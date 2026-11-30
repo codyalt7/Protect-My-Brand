@@ -93,12 +93,12 @@ docs.whop.com is blocked by this environment's network, so these facts come from
 
 **Register the webhook in Whop** once a preview URL exists: `https://<preview>/api/whop-webhook` for `payment.succeeded`, `payment.failed`, `refund.created`, `dispute.created`, `membership.activated` and `membership.updated`.
 
-## Scanner on Railway (checked 30 Nov 2026, read-only)
+## Scanner (Branden's backend)
 
-- Railway project `pmb-backend` (`760483fe-b071-4241-a35f-9fb59a43749d`), service `fabulous-comfort`, Node (Railpack).
-- The project token we have covers the **staging** environment only: `fabulous-comfort-staging.up.railway.app`, deployed from GitHub `condy-capital/pmb-backend`, branch `feat/intake-age-ig-20260929` (not `main`).
-- Latest staging deploy, 28 Nov 2026: "free-scan: queue the scan on submit again". `POST /public/free-scan` now starts the scan at once and sends no confirmation email; links already sent still confirm. Our form handles both: it shows "check your email" only when the response says `confirmation_required`.
-- The code is in `condy-capital/pmb-backend`, which this repo's GitHub access can't read yet. Mapping its output to `report-kit/SCANNER-FIELDS.md` needs read access to that repo (the Claude GitHub app on the `condy-capital` org, or the repo shared with Cody).
+- Runs on Railway (production and staging services). The site calls it directly from the browser, as before.
+- `POST /public/free-scan` starts the scan at once and returns `request_id` and `scan_session_token`; there is no separate confirmation email. Our form still handles a confirmation step if one comes back.
+- The scanner sends its own report email from `pmb@protectmybrand.com` through its own Resend account, which is why our flows send from `mail.protectmybrand.com`.
+- The field-by-field gap between what the scanner produces and `report-kit/SCANNER-FIELDS.md` was shared with Branden privately (30 Nov 2026). This repo is public, so details of the private backend stay out of it.
 
 ## Flows (built 30 Nov 2026)
 
