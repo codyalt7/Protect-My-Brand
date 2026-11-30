@@ -54,12 +54,16 @@ function serve(route, url) {
 
 async function setup(browser, { host = PROD, intake, consent = 'granted' } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/New_York' });
-  const log = { intake: [], external: [], tagLoads: [], unexpected: [] };
+  const log = { intake: [], lead: [], external: [], tagLoads: [], unexpected: [] };
   await context.addInitScript(RECORDER);
   if (consent) await context.addInitScript(`try { localStorage.setItem('pmbConsent', '${consent}'); } catch (_) {}`);
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     const origin = url.origin;
+    if ([PROD, STAGING, PREVIEW].includes(origin) && url.pathname === '/api/lead') {
+      log.lead.push({ origin, body: JSON.parse(route.request().postData() || '{}') });
+      return route.fulfill({ status: 202, contentType: 'application/json', body: '{"ok":true}' });
+    }
     if ([PROD, STAGING, PREVIEW].includes(origin)) return serve(route, url);
     if (origin === PROD_API || origin === STAGING_API) {
       const body = route.request().postData();
@@ -158,6 +162,11 @@ await test('Home hero → dialog → accepted scan: same payload, conversions fi
   assert(await page.textContent('#thankYouHeadline') === 'Alex, your audit is running.', 'thank-you not personalized');
   assert(/test@example\.com/.test(await page.textContent('#thankYouDelivery')), 'thank-you email missing');
   assert(!(await page.content()).match(/\d+:\d\d<\/|countdown/i), 'thank-you shows a timer');
+  assert(log.lead.length === 1, `expected 1 lead copy for our flows, got ${log.lead.length}`);
+  const lc = log.lead[0].body;
+  assert(lc.environment === 'production' && lc.email === 'test@example.com' && lc.subject === 'Alex Rivera' && lc.audit_type === 'personal', 'lead copy fields wrong: ' + JSON.stringify(lc));
+  assert(lc.submission_id === body.submission_id && typeof lc.scan_session_token === 'string' && lc.scan_session_token.length > 0, 'lead copy missing ids');
+  assert(!('captcha_token' in lc), 'lead copy must not carry the captcha token');
   assert(log.unexpected.length === 0, 'unexpected requests: ' + log.unexpected.join(', '));
   assert(errors.length === 0, 'page errors: ' + errors.join(' | '));
 });
@@ -173,6 +182,7 @@ await test('Confirmation required: confirm step shows, NO conversions fire', asy
   assert(conversions(ev).length === 0 && leads(ev).length === 0, 'conversion fired before the scan started');
   assert(page.url() === PROD + '/free-scan', 'navigated away');
   assert(log.intake.length === 1, 'intake not called once');
+  assert(log.lead.length === 0, 'lead copy sent before the scan started');
 });
 
 await test('verification_required without token is treated as confirmation (no conversions)', async (browser) => {
@@ -414,7 +424,7 @@ await test('Preview host: no intake call, honest preview-only message', async (b
   await fillAndSubmit(page, { name: 'Jordan Lee' });
   await page.waitForSelector('[data-status-error]:not([hidden])');
   assert(/Preview only/.test(await page.textContent('[data-error-title]')), 'preview message missing');
-  assert(log.intake.length === 0 && log.tagLoads.length === 0, 'preview host made live calls');
+  assert(log.intake.length === 0 && log.tagLoads.length === 0 && log.lead.length === 0, 'preview host made live calls');
 });
 
 await test('Production: Google tag + ChatGPT pixel load on every public page; consent decline blocks the pixel', async (browser) => {

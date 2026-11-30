@@ -401,6 +401,7 @@
           scan.requestId = result.request_id || null;
           scan.scanSessionToken = result.scan_session_token || null;
           scan.mode = 'queued-live';
+          notifyLead(scan);
         }
         saveScan();
         track('scan_submitted', { scan_variant: variant, audit_path: scan.auditPath || '' });
@@ -413,6 +414,28 @@
     saveScan();
     intakeFailed = true;
     return { queued: false, error: true, code: 'network', status: 0, message: networkError ? String(networkError.message || '') : '' };
+  }
+
+  // Our follow-up flows get a copy of an accepted scan request (fire and forget;
+  // never blocks or changes the scanner call). No captcha token, no tracking IDs.
+  function notifyLead(scan) {
+    if (!config.leadUrl || !scan.scanSessionToken) return;
+    try {
+      fetch(config.leadUrl, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          environment: config.environment,
+          email: scan.email,
+          subject: scan.subject,
+          audit_type: scan.auditPath === 'business' ? 'business' : 'personal',
+          submission_id: scan.submissionId,
+          scan_session_token: scan.scanSessionToken,
+          concerns: scan.concerns || []
+        })
+      }).catch(function () {});
+    } catch (_) {}
   }
 
   function needsEmailConfirmation(payload) {

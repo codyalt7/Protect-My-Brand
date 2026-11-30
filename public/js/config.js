@@ -28,6 +28,9 @@
     intakeUrl: apiHost ? apiHost + '/public/free-scan' : '',
     dashboardSessionUrl: apiHost ? apiHost + '/public/free-scan/session' : '',
     dashboardRetryUrl: apiHost ? apiHost + '/public/free-scan/retry' : '',
+    // Copy of each accepted scan request for our own follow-up flows (api/lead.mjs).
+    // Same origin; the server checks the scan session with the scanner before storing anything.
+    leadUrl: apiHost ? '/api/lead' : '',
     // Scan-first funnel: the intake returns a scan_session_token when the scan
     // is accepted. Keep true on scan hosts, as on the live site.
     scanFirst: scanHost,

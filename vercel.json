@@ -6,8 +6,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/whop-webhook.mjs": {
-      "includeFiles": "whop/*.json"
+    "api/*.mjs": {
+      "includeFiles": "{whop/*.json,report-kit/config.json}"
     }
   },
   "redirects": [
