@@ -65,7 +65,7 @@ await check('scan-complete: a valid report is scored, saved privately and handed
   const r = await handleScanComplete({ ...signed(report()), env: ENV, db, send: async (...a) => sent.push(a), fetchImpl: f });
   assert(r.status === 202 && r.body.plan === 'Repair Core' && r.body.rule === 'R7', JSON.stringify(r.body).slice(0, 300));
   const a = db.t.audits[0];
-  assert(a.submission_id === 'SAMPLE-B-2207' && a.status === 'completed' && a.reputation_score === 44 && a.visibility_score === 31 && a.audit_type === 'business', JSON.stringify(a).slice(0, 300));
+  assert(a.submission_id === 'SAMPLE-B-2207' && a.status === 'completed' && a.reputation_score === 49 && a.visibility_score === 30 && a.audit_type === 'business', JSON.stringify(a).slice(0, 300));
   assert(db.t.people[0].email === 'owner@harbor-roofing.io' && db.t.people[0].first_name === 'Dana', 'person not saved');
   for (const f2 of ['report.html', 'email.html', 'email.txt']) assert(db.files.has(`reports/audits/${a.id}/${f2}`), `${f2} not stored`);
   const email = db.files.get(`reports/audits/${a.id}/email.html`).replace(/&#x2F;/g, '/').replace(/&#x3D;/g, '=').replace(/&amp;/g, '&');

@@ -240,6 +240,30 @@
           "publisher": {
             "type": "string"
           },
+          "snippet": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "The grey description text shown under the result on the results page, as captured. Shown in the report's search snapshot."
+          },
+          "rating": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value"
+            ],
+            "description": "Star rating shown with the result (review sites, Business Profile), as captured.",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
           "published_at": {
             "$ref": "#/$defs/iso_date"
           },

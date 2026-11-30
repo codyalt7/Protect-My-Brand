@@ -116,17 +116,18 @@ A personal audit is scored out of 80 points, not 100. A personal audit is never 
   - the Business Profile doesn't apply;
   - 50 of 80 points gives 63.
 
-**Harbor Point Roofing (business): Reputation 44, Needs attention, high confidence. Visibility 31, Thin.**
+**Harbor Point Roofing (business): Reputation 49, Needs attention, high confidence. Visibility 30, Thin.**
 - Reputation:
   - the complaint post (high) ranks second for the company name;
   - the 2.6-star review page (medium) ranks third;
   - the news roundup (medium) ranks third for name plus city;
-  - negative share 56%, so the score is 44.
+  - the AI Overview above the results is mixed, so it counts as neutral;
+  - 12 confirmed results weigh 9.3 and the negatives 4.8: negative share 51%, so the score is 49.
 - Visibility:
-  - own pages hold 1 of the 5 top results, 8 of 40 points;
+  - own pages hold 1 of the 6 top results (the AI Overview counts as one), 7 of 40 points;
   - 3.5 of 6 presence items, 23 of 40;
   - no Business Profile, 0 of 20;
-  - 31 of 100.
+  - 30 of 100.
 
 ## Changing the method
 

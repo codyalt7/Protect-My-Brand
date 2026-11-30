@@ -33,6 +33,8 @@
     "sources_checked": [
       "Google web results",
       "Google AI Overview",
+      "ChatGPT",
+      "Perplexity",
       "Review and complaint sites",
       "Court opinion sites",
       "Forums",
@@ -48,6 +50,7 @@
       "title": "Jordan Avery (@jordanavery)",
       "url": "https://social.example.com/jordanavery",
       "publisher": "Social profile",
+      "snippet": "Founder of Brightwell Studio. Custom fixtures, signage and retail interiors, designed and built in Tampa.",
       "captured_at": "2026-11-28T19:44:00Z",
       "category": "profiles_social",
       "match": "confirmed",
@@ -59,7 +62,7 @@
       "query": "\"Jordan Avery\"",
       "position": null,
       "result_type": "ai_overview",
-      "title": "AI Overview: “Jordan Avery is a Tampa founder of Brightwell Studio…”",
+      "title": "AI Overview",
       "url": "https://www.google.com/search?q=%22Jordan+Avery%22",
       "publisher": "Google AI Overview",
       "captured_at": "2026-11-28T19:44:00Z",
@@ -75,6 +78,7 @@
       "title": "Avery v. Gulfline Supply Co. (Fla. Dist. Ct. App. 2025)",
       "url": "https://courts.example.org/opinions/2025/avery-v-gulfline",
       "publisher": "Court opinion archive",
+      "snippet": "Jordan Avery, d/b/a Brightwell Studio, appeals a final judgment entered for Gulfline Supply Co. in a dispute over a fabrication contract. Reversed and remanded.",
       "published_at": "2025-04-14",
       "captured_at": "2026-11-28T19:44:00Z",
       "category": "legal",
@@ -89,6 +93,7 @@
       "title": "About Jordan Avery | Brightwell Studio",
       "url": "https://brightwell.example.com/about",
       "publisher": "Brightwell Studio",
+      "snippet": "Jordan Avery founded Brightwell Studio in 2016 to design and build custom fixtures and interiors for independent retailers across Florida.",
       "captured_at": "2026-11-28T19:44:00Z",
       "category": "official",
       "match": "confirmed",
@@ -103,6 +108,7 @@
       "title": "Chef Jordan Avery opens a second Portland kitchen",
       "url": "https://news.example.net/food/jordan-avery-portland",
       "publisher": "Portland food news",
+      "snippet": "Chef Jordan Avery, known for the wood-fired menu at Ember & Oak, is opening a second kitchen on Portland’s east side this spring.",
       "published_at": "2026-02-03",
       "captured_at": "2026-11-28T19:44:00Z",
       "category": "news",
@@ -116,6 +122,7 @@
       "title": "Jordan Avery: Founder, Brightwell Studio",
       "url": "https://profiles.example.com/in/jordanavery",
       "publisher": "Professional profile",
+      "snippet": "Founder, Brightwell Studio · Tampa, Florida · Design and fabrication for retail spaces. Previously project lead at a commercial millwork firm.",
       "captured_at": "2026-11-28T19:44:00Z",
       "category": "profiles_social",
       "match": "confirmed",
@@ -130,6 +137,7 @@
       "title": "Anyone worked with Jordan Avery / Brightwell?",
       "url": "https://forum.example.com/t/brightwell-jordan-avery",
       "publisher": "Small-business forum",
+      "snippet": "Thinking of hiring Brightwell for a store build-out and saw there was a lawsuit with a supplier. Has anyone here worked with Jordan Avery?",
       "published_at": "2024-09-02",
       "captured_at": "2026-11-28T19:49:00Z",
       "category": "forums",
@@ -141,9 +149,14 @@
       "query": "Jordan Avery reviews",
       "position": 4,
       "result_type": "review",
-      "title": "Brightwell Studio reviews (4.6, 38 reviews)",
+      "title": "Brightwell Studio - Tampa, FL - Reviews",
       "url": "https://reviews.example.com/biz/brightwell-studio",
       "publisher": "Review site",
+      "snippet": "“They built our whole storefront in three weeks and stayed on budget.” Read reviews of Brightwell Studio, a design and fabrication studio in Tampa.",
+      "rating": {
+        "value": 4.6,
+        "count": 38
+      },
       "captured_at": "2026-11-28T19:49:00Z",
       "category": "reviews_complaints",
       "match": "confirmed",
@@ -157,6 +170,7 @@
       "title": "Anyone worked with Jordan Avery / Brightwell?",
       "url": "https://forum.example.com/t/brightwell-jordan-avery",
       "publisher": "Small-business forum",
+      "snippet": "Thinking of hiring Brightwell for a store build-out and saw there was a lawsuit with a supplier. Has anyone here worked with Jordan Avery?",
       "published_at": "2024-09-02",
       "captured_at": "2026-11-28T19:51:00Z",
       "category": "forums",
@@ -171,6 +185,7 @@
       "title": "Complaint: J. Avery Contracting (Columbus, OH)",
       "url": "https://complaints.example.org/ohio/j-avery-contracting",
       "publisher": "Complaint board",
+      "snippet": "Contractor took a deposit for a kitchen remodel in Columbus and stopped answering calls. Filed by a homeowner in Franklin County, Ohio.",
       "published_at": "2023-06-11",
       "captured_at": "2026-11-28T19:51:00Z",
       "category": "reviews_complaints",
@@ -184,6 +199,7 @@
       "title": "Avery v. Gulfline Supply Co. (Fla. Dist. Ct. App. 2025)",
       "url": "https://courts.example.org/opinions/2025/avery-v-gulfline",
       "publisher": "Court opinion archive",
+      "snippet": "Jordan Avery, d/b/a Brightwell Studio, appeals a final judgment entered for Gulfline Supply Co. in a dispute over a fabrication contract. Reversed and remanded.",
       "published_at": "2025-04-14",
       "captured_at": "2026-11-28T19:53:00Z",
       "category": "legal",
@@ -198,6 +214,7 @@
       "title": "Appeals court sides with Tampa studio in supplier dispute",
       "url": "https://bizjournal.example.com/2025/04/appeals-court-studio-supplier",
       "publisher": "Bay Area Business Journal",
+      "snippet": "A Florida appeals court reversed a judgment against Tampa design studio Brightwell in its contract dispute with a building supplier.",
       "published_at": "2025-04-16",
       "captured_at": "2026-11-28T19:53:00Z",
       "category": "news",
@@ -212,6 +229,7 @@
       "title": "Building a studio people trust: Jordan Avery",
       "url": "https://podcast.example.com/episodes/jordan-avery",
       "publisher": "Founders podcast",
+      "snippet": "Jordan Avery on starting Brightwell Studio, hiring a first crew, and why every quote goes out in writing.",
       "published_at": "2026-05-20",
       "captured_at": "2026-11-28T19:47:00Z",
       "category": "news",
@@ -226,6 +244,7 @@
       "title": "Jordan Avery, age 40s, Tampa FL: phone and address",
       "url": "https://people-search.example.net/jordan-avery-tampa",
       "publisher": "People-search site",
+      "snippet": "Jordan Avery, 40s, Tampa, FL. See possible phone numbers, past addresses, relatives and email addresses.",
       "captured_at": "2026-11-28T19:47:00Z",
       "category": "other",
       "match": "unresolved",
@@ -235,8 +254,8 @@
   "snapshot": {
     "query": "\"Jordan Avery\"",
     "rows": [
-      "r1",
       "r2",
+      "r1",
       "r3",
       "r4",
       "r5",
@@ -379,13 +398,38 @@
       "assistant": "Google AI Overview",
       "prompt": "\"Jordan Avery\"",
       "captured_at": "2026-11-28T19:44:00Z",
-      "answer_excerpt": "Jordan Avery is a Tampa-based founder of Brightwell Studio, a design and fabrication studio. Public records show a 2025 legal dispute with a supplier.",
+      "answer_excerpt": "Jordan Avery is a Tampa-based founder of Brightwell Studio, a design and fabrication studio for retail spaces. Public court records show a 2025 legal dispute between Avery’s studio and a building supplier, Gulfline Supply Co.",
       "citations": [
         "https://brightwell.example.com/about",
-        "https://courts.example.org/opinions/2025/avery-v-gulfline"
+        "https://courts.example.org/opinions/2025/avery-v-gulfline",
+        "https://profiles.example.com/in/jordanavery"
       ],
       "assessment": "mixed",
-      "note": "Accurate about your role; leaves out that the appeal was decided in your studio's favor."
+      "note": "Accurate about your role. It names the lawsuit but leaves out that the appeal was decided in your studio’s favor."
+    },
+    {
+      "assistant": "ChatGPT",
+      "prompt": "Is Jordan Avery of Brightwell Studio in Tampa trustworthy?",
+      "captured_at": "2026-11-28T19:51:00Z",
+      "answer_excerpt": "Jordan Avery runs Brightwell Studio in Tampa, which has generally positive reviews (around 4.6 stars). However, there are forum posts raising concerns, and Avery was involved in a lawsuit with a supplier in 2025. You may want to review the court records and ask for references before hiring.",
+      "citations": [
+        "https://reviews.example.com/biz/brightwell-studio",
+        "https://forum.example.com/t/brightwell-jordan-avery"
+      ],
+      "assessment": "mixed",
+      "note": "The rating is right. It treats the lawsuit as a warning sign without the outcome, and its only other source is a 2024 forum thread."
+    },
+    {
+      "assistant": "Perplexity",
+      "prompt": "Jordan Avery Brightwell Studio lawsuit",
+      "captured_at": "2026-11-28T19:55:00Z",
+      "answer_excerpt": "In 2025 a Florida appeals court reversed a judgment against Brightwell Studio, owned by Jordan Avery, in a contract dispute with Gulfline Supply Co. The case was sent back to the trial court.",
+      "citations": [
+        "https://bizjournal.example.com/2025/04/appeals-court-studio-supplier",
+        "https://courts.example.org/opinions/2025/avery-v-gulfline"
+      ],
+      "assessment": "accurate",
+      "note": "Correct, and it cites the court opinion and the news story."
     }
   ],
   "coverage": [
@@ -423,7 +467,7 @@
     {
       "category": "ai",
       "status": "found",
-      "note": "Google AI Overview only."
+      "note": "Google AI Overview, ChatGPT and Perplexity."
     }
   ],
   "not_checked": [

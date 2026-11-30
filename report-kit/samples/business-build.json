@@ -27,6 +27,8 @@
     ],
     "sources_checked": [
       "Google web results",
+      "Google AI Overview",
+      "ChatGPT",
       "Review and complaint sites",
       "Local news",
       "Business directories",
@@ -42,6 +44,7 @@
       "title": "Harbor Point Roofing | Clearwater roof repair",
       "url": "https://harborpoint.example.com/",
       "publisher": "Harbor Point Roofing",
+      "snippet": "Roof repair, replacement and storm inspections in Clearwater and Pinellas County. Licensed and insured. Call for a free estimate.",
       "captured_at": "2026-11-28T16:14:00Z",
       "category": "official",
       "match": "confirmed",
@@ -56,6 +59,7 @@
       "title": "Harbor Point Roofing left our roof half-finished after the deposit",
       "url": "https://complaints.example.org/fl/harbor-point-roofing-unfinished",
       "publisher": "Complaint board",
+      "snippet": "We paid a deposit in August. The crew tore off half the shingles, tarped it and never came back. Calls go to voicemail and nobody has returned them.",
       "published_at": "2025-09-18",
       "captured_at": "2026-11-28T16:14:00Z",
       "category": "reviews_complaints",
@@ -67,9 +71,14 @@
       "query": "\"Harbor Point Roofing\"",
       "position": 3,
       "result_type": "review",
-      "title": "Harbor Point Roofing reviews (2.6 stars, 14 reviews)",
+      "title": "Harbor Point Roofing - Clearwater, FL - Reviews",
       "url": "https://reviews.example.com/biz/harbor-point-roofing",
       "publisher": "Review site",
+      "snippet": "“Showed up two days late and left nails in the driveway.” Read 14 reviews of Harbor Point Roofing, a roofing contractor in Clearwater, FL.",
+      "rating": {
+        "value": 2.6,
+        "count": 14
+      },
       "captured_at": "2026-11-28T16:14:00Z",
       "category": "reviews_complaints",
       "match": "confirmed",
@@ -83,6 +92,7 @@
       "title": "Harbor Point Marina: slips and boat storage",
       "url": "https://marina.example.net/",
       "publisher": "Harbor Point Marina",
+      "snippet": "Wet slips, dry storage and a fuel dock on the Harbor Point waterfront. Open daily, 7am to 6pm.",
       "captured_at": "2026-11-28T16:14:00Z",
       "category": "other",
       "match": "not_you"
@@ -95,6 +105,7 @@
       "title": "Harbor Point Roofing, 412 Old Bay Rd (listing)",
       "url": "https://directory.example.com/fl/clearwater/harbor-point-roofing",
       "publisher": "Business directory",
+      "snippet": "Harbor Point Roofing, 412 Old Bay Rd, Clearwater, FL. Roofing contractor. See hours, directions and phone number.",
       "captured_at": "2026-11-28T16:14:00Z",
       "category": "official",
       "match": "confirmed",
@@ -108,6 +119,7 @@
       "title": "Harbor Point Roofing | Clearwater roof repair",
       "url": "https://harborpoint.example.com/",
       "publisher": "Harbor Point Roofing",
+      "snippet": "Roof repair, replacement and storm inspections in Clearwater and Pinellas County. Licensed and insured. Call for a free estimate.",
       "captured_at": "2026-11-28T16:18:00Z",
       "category": "official",
       "match": "confirmed",
@@ -122,6 +134,7 @@
       "title": "After the storms, roofing complaints climb in Pinellas",
       "url": "https://localnews.example.com/2025/11/roofing-complaints-pinellas",
       "publisher": "Pinellas local news",
+      "snippet": "County officials say complaints about unfinished jobs and lost deposits rose after last year’s storms. Here is how to check a roofer before you sign.",
       "published_at": "2025-11-04",
       "captured_at": "2026-11-28T16:18:00Z",
       "category": "news",
@@ -133,9 +146,14 @@
       "query": "Harbor Point Roofing reviews",
       "position": 1,
       "result_type": "review",
-      "title": "Harbor Point Roofing reviews (2.6 stars, 14 reviews)",
+      "title": "Harbor Point Roofing - Clearwater, FL - Reviews",
       "url": "https://reviews.example.com/biz/harbor-point-roofing",
       "publisher": "Review site",
+      "snippet": "“Showed up two days late and left nails in the driveway.” Read 14 reviews of Harbor Point Roofing, a roofing contractor in Clearwater, FL.",
+      "rating": {
+        "value": 2.6,
+        "count": 14
+      },
       "captured_at": "2026-11-28T16:21:00Z",
       "category": "reviews_complaints",
       "match": "confirmed",
@@ -149,6 +167,7 @@
       "title": "Harbor Point Roofing left our roof half-finished after the deposit",
       "url": "https://complaints.example.org/fl/harbor-point-roofing-unfinished",
       "publisher": "Complaint board",
+      "snippet": "We paid a deposit in August. The crew tore off half the shingles, tarped it and never came back. Calls go to voicemail and nobody has returned them.",
       "published_at": "2025-09-18",
       "captured_at": "2026-11-28T16:24:00Z",
       "category": "reviews_complaints",
@@ -163,6 +182,7 @@
       "title": "Harbor Point Roofing (@harborpointroofs)",
       "url": "https://social.example.com/harborpointroofs",
       "publisher": "Social profile",
+      "snippet": "Roof repair and replacement in Clearwater, FL. Before-and-after photos from recent jobs.",
       "captured_at": "2026-11-28T16:18:00Z",
       "category": "profiles_social",
       "match": "confirmed",
@@ -174,9 +194,14 @@
       "query": "Harbor Point Roofing reviews",
       "position": 5,
       "result_type": "review",
-      "title": "Harbor Point Roofing (4.8 stars, 6 reviews)",
+      "title": "Harbor Point Roofing - Clearwater roofers",
       "url": "https://homepros.example.net/pro/harbor-point-roofing",
       "publisher": "Contractor review site",
+      "snippet": "Homeowners rate Harbor Point Roofing 4.8 out of 5 for quality and on-time work, based on 6 verified reviews.",
+      "rating": {
+        "value": 4.8,
+        "count": 6
+      },
       "captured_at": "2026-11-28T16:21:00Z",
       "category": "reviews_complaints",
       "match": "confirmed",
@@ -190,6 +215,7 @@
       "title": "Harbor Point Roofing: Clearwater contractors",
       "url": "https://listings.example.org/contractors/harbor-point-roofing",
       "publisher": "Contractor directory",
+      "snippet": "Harbor Point Roofing is listed with Clearwater roofing contractors. See services, service area and contact details.",
       "captured_at": "2026-11-28T16:18:00Z",
       "category": "official",
       "match": "confirmed",
@@ -203,21 +229,36 @@
       "title": "Complaint: Harbor Point Roofing & Gutters (Harbor Point, MI)",
       "url": "https://complaints.example.org/mi/harbor-point-roofing-gutters",
       "publisher": "Complaint board",
+      "snippet": "Complaint filed against Harbor Point Roofing & Gutters of Harbor Point, Michigan, over a gutter installation.",
       "captured_at": "2026-11-28T16:24:00Z",
       "category": "reviews_complaints",
       "match": "not_you"
+    },
+    {
+      "id": "r14",
+      "query": "\"Harbor Point Roofing\"",
+      "position": null,
+      "result_type": "ai_overview",
+      "title": "AI Overview",
+      "url": "https://www.google.com/search?q=%22Harbor+Point+Roofing%22",
+      "publisher": "Google AI Overview",
+      "captured_at": "2026-11-28T16:13:00Z",
+      "category": "ai",
+      "match": "confirmed",
+      "classification": "neutral"
     }
   ],
   "snapshot": {
     "query": "\"Harbor Point Roofing\"",
     "rows": [
+      "r14",
       "r1",
       "r2",
       "r3",
       "r4",
       "r5"
     ],
-    "note": "A complaint post and a 2.6-star review page sit directly under your website. No Google Business Profile appeared for your name and city."
+    "note": "The AI Overview at the top repeats the complaint. Under your website, a complaint post and a 2.6-star review page come next. No Google Business Profile appeared for your name and city."
   },
   "summary": {
     "headline": "A complaint post and a 2.6-star review page sit right under your website.",
@@ -379,11 +420,11 @@
     },
     {
       "category": "ai",
-      "status": "not_checked"
+      "status": "found",
+      "note": "Google AI Overview and ChatGPT."
     }
   ],
   "not_checked": [
-    "AI answers (not part of this audit yet)",
     "State licensing records"
   ],
   "plan": {
@@ -434,5 +475,31 @@
     "upgrade_checkout_url": "https://checkout.example.com/pmb/upgrade",
     "protect_checkout_url": "https://checkout.example.com/pmb/protect-managed",
     "note": "Covers the complaint post, the review pages and the news roundup above."
-  }
+  },
+  "ai_answers": [
+    {
+      "assistant": "Google AI Overview",
+      "prompt": "\"Harbor Point Roofing\"",
+      "captured_at": "2026-11-28T16:13:00Z",
+      "answer_excerpt": "Harbor Point Roofing is a roofing contractor in Clearwater, Florida, offering roof repair, replacement and storm inspections. Online reviews are mixed: one review site shows 2.6 stars from 14 reviews, and a customer complaint describes a roof left unfinished after a deposit was paid.",
+      "citations": [
+        "https://harborpoint.example.com/",
+        "https://reviews.example.com/biz/harbor-point-roofing",
+        "https://complaints.example.org/fl/harbor-point-roofing-unfinished"
+      ],
+      "assessment": "mixed",
+      "note": "Accurate on the facts it cites, but it leaves out your 4.8-star rating on the contractor review site."
+    },
+    {
+      "assistant": "ChatGPT",
+      "prompt": "Is Harbor Point Roofing in Clearwater reputable?",
+      "captured_at": "2026-11-28T16:20:00Z",
+      "answer_excerpt": "I couldn’t find much verified information about Harbor Point Roofing. Some reviews mention unfinished work after a deposit, so check the company’s state license and ask for recent references before you hire them.",
+      "citations": [
+        "https://complaints.example.org/fl/harbor-point-roofing-unfinished"
+      ],
+      "assessment": "unsupported",
+      "note": "It leans on one complaint post. With no Business Profile or license page to cite, there was little else for it to find."
+    }
+  ]
 }

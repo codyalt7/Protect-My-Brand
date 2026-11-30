@@ -65,8 +65,8 @@ await check('score v1.0: computed from evidence, kept apart, shown with its work
   assert(p.reputation.value === 58 && p.reputation.band === 'Mixed' && p.reputation.confidence === 'High', JSON.stringify(p.reputation));
   assert(p.visibility.value === 63 && p.visibility.possible === 80, JSON.stringify(p.visibility));
   const b = computeScore(business);
-  assert(b.reputation.value === 44 && b.reputation.band === 'Needs attention', JSON.stringify(b.reputation));
-  assert(b.visibility.value === 31 && b.visibility.band === 'Thin', JSON.stringify(b.visibility));
+  assert(b.reputation.value === 49 && b.reputation.band === 'Needs attention', JSON.stringify(b.reputation));
+  assert(b.visibility.value === 30 && b.visibility.band === 'Thin', JSON.stringify(b.visibility));
   const { files } = await renderReport(personal);
   assert(/58<\/b><span>\/100/.test(files['report.html']), 'reputation score not on page 1');
   assert(files['report.html'].includes('How your scores are calculated'), 'score working missing');

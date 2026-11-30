@@ -42,6 +42,8 @@ The kit computes every count and score from this list, so it must include every 
 | `result_type` | Yes | `web`, `ai_overview`, `news`, `video`, `image`, `local`, `review`, `social` or `other` |
 | `title`, `url`, `publisher` | Title required; URL needed on every result a finding cites | The original link, not a screenshot |
 | `published_at` | When known | Date the page was published |
+| `snippet` | Recommended | The grey description text under the result, exactly as the results page shows it (DataForSEO organic `description`). The report shows it the way Google does |
+| `rating` | When shown | `{ "value": 2.6, "count": 14 }`: the star rating shown with the result (review sites, Business Profile) |
 | **`captured_at`** | **Yes** | **When the scanner saw it** (date and time) |
 | **`category`** | **Yes** | `news`, `official`, `profiles_social`, `reviews_complaints`, `legal`, `forums`, `explicit`, `ai` or `other` |
 | **`match`** | **Yes** | `confirmed` (theirs), `not_you`, or `unresolved` |
@@ -70,6 +72,7 @@ The kit computes every count and score from this list, so it must include every 
 | `search.sources_checked[]` | Yes | e.g. Google web results, Google AI Overview, review sites, court opinion sites |
 | `search.locale`, `search.geo`, `search.device`, `search.started_at` | Recommended | Search context shown on page 1 |
 | `ai_answers[].captured_at`, `citations[]`, `assessment` | When AI answers are captured | `assessment`: `accurate`, `outdated`, `inaccurate`, `unsupported`, `mixed` or `not_assessed` |
+| `ai_answers[]` for the AI Overview | When the snapshot has an AI Overview | Send the Google AI Overview answer with `assistant` "Google AI Overview" and `prompt` equal to `snapshot.query`. The snapshot then shows its text and sources inside the results, the way Google does. `assistant` names the tool as the reader knows it ("ChatGPT", "Perplexity", "Gemini", "Copilot") |
 | `identity.unresolved[]` | When it applies | Results that couldn't be confirmed either way |
 | `plan.routes[]` | Yes | The routes, each with a one-line reason and the finding IDs behind it |
 | `plan.private_candidate`, `plan.owner_business_candidate` | When it applies | Analyst flags. They steer the plan choice to Repair Private or Owner + Business |

@@ -185,6 +185,30 @@ export function validateReport(r, plans = null, config = {}) {
 }
 
 // ---------- View model ----------
+// ---------- Search-results look (snapshot and AI answers) ----------
+// The snapshot is drawn the way a results page shows it: site icon, site name, the
+// address as a breadcrumb, the title, the date and the snippet, plus our label.
+const SITE_TINTS = ['#1a73e8', '#188038', '#c5221f', '#e37400', '#8430ce', '#12858d', '#5f6368'];
+const siteName = (res) => res.publisher || host(res.url ?? '') || 'Source';
+const siteIcon = (name) => {
+  const letter = (name.match(/[A-Za-z0-9]/) || ['•'])[0].toUpperCase();
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { icon_letter: letter, icon_tint: SITE_TINTS[h % SITE_TINTS.length] };
+};
+const breadcrumb = (url) => {
+  try {
+    const u = new URL(url);
+    const parts = u.pathname.split('/').filter(Boolean).map((x) => decodeURIComponent(x).replace(/[-_]+/g, ' ')).slice(0, 2);
+    const crumb = [`${u.protocol}//${u.hostname}`, ...parts.map((x) => (x.length > 24 ? `${x.slice(0, 22)}…` : x))].join(' › ');
+    return crumb;
+  } catch { return url ?? ''; }
+};
+const shortDate = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso)) : '');
+const stars = (v) => Array.from({ length: 5 }, (_, i) => ({ fill: v >= i + 0.75 ? 'full' : v >= i + 0.25 ? 'half' : 'empty' }));
+const sourceChip = (url) => ({ url, label: host(url), ...siteIcon(host(url)) });
+const assistantKind = (name = '') => (/google|gemini/i.test(name) ? 'google' : /chatgpt|openai/i.test(name) ? 'chatgpt' : /perplexity/i.test(name) ? 'perplexity' : /copilot|bing/i.test(name) ? 'copilot' : 'other');
+
 function tagFor(res) {
   if (res.match === 'not_you') return { tag_label: 'Not you', tag_class: 'tag-notyou' };
   if (res.match === 'unresolved') return { tag_label: 'Unresolved', tag_class: 'tag-unresolved' };
@@ -398,12 +422,32 @@ export function buildReportView(r, opts = {}) {
   });
   const snapshotRows = r.snapshot.rows.map((id) => {
     const res = byId.get(id);
+    const isAi = res.result_type === 'ai_overview';
+    // An AI Overview row shows the captured answer for the same search, when there is one.
+    const ai = isAi ? (r.ai_answers ?? []).find((a) => assistantKind(a.assistant) === 'google' && a.prompt === r.snapshot.query) : null;
+    const name = siteName(res);
     return {
-      pos_label: res.result_type === 'ai_overview' ? 'AI' : res.position ? `#${res.position}` : '·',
+      pos_label: isAi ? 'AI' : res.position ? `#${res.position}` : '·',
       source: [res.publisher, res.url ? host(res.url) : ''].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · '),
       title: res.title,
-      url: res.url ?? '',
+      url: isAi ? '' : res.url ?? '',
+      is_ai: isAi,
+      ai_text: ai?.answer_excerpt ?? '',
+      ai_sources: (ai?.citations ?? []).slice(0, 4).map(sourceChip),
+      site_name: name,
+      ...siteIcon(name),
+      crumb: res.url && !isAi ? breadcrumb(res.url) : '',
+      date_label: shortDate(res.published_at),
+      snippet: res.snippet ?? '',
+      has_rating: !!res.rating,
+      rating_value: res.rating ? res.rating.value.toFixed(1) : '',
+      rating_count: res.rating?.count != null ? `${res.rating.count} reviews` : '',
+      rating_stars: res.rating ? stars(res.rating.value) : [],
+      dim: res.match === 'not_you',
+      flag: res.match === 'confirmed' && res.classification === 'negative',
       ...tagFor(res),
+      // An AI Overview carries our check of what it says, the same label as in the AI section.
+      ...(ai ? { tag_label: ASSESSMENT[ai.assessment], tag_class: `as-${ai.assessment}` } : {}),
     };
   });
   const snapCaptured = r.snapshot.rows.map((id) => byId.get(id)?.captured_at).filter(Boolean).sort()[0];
@@ -438,7 +482,11 @@ export function buildReportView(r, opts = {}) {
     has_top: findingView.some((f) => f.severity !== 'info'),
     top: findingView.filter((f) => f.severity !== 'info').slice(0, 3),
     top_cols: `c${Math.min(3, findingView.filter((f) => f.severity !== 'info').length)}`,
-    snapshot: { query: r.snapshot.query, rows: snapshotRows, note: r.snapshot.note ?? '', captured_label: dateTimeLabel(snapCaptured) },
+    snapshot: {
+      query: r.snapshot.query, rows: snapshotRows, note: r.snapshot.note ?? '', captured_label: dateTimeLabel(snapCaptured),
+      // Where the search was run, so the reader knows which results page this is.
+      where_label: [r.search?.engine ?? 'Google', r.search?.device ? r.search.device[0].toUpperCase() + r.search.device.slice(1) : '', r.search?.geo ?? ''].filter(Boolean).join(' · '),
+    },
     findings: findingView,
     findings_count: plural(findingView.length, 'finding', 'findings'),
     has_working: !!r.working?.length,
@@ -472,10 +520,12 @@ export function buildReportView(r, opts = {}) {
         ...a,
         model: a.model ?? '',
         note: a.note ?? '',
+        kind: assistantKind(a.assistant),
+        kind_google: assistantKind(a.assistant) === 'google',
         captured_label: dateTimeLabel(a.captured_at),
         assessment_label: ASSESSMENT[a.assessment],
         has_citations: !!a.citations?.length,
-        citations: (a.citations ?? []).map((u) => ({ url: u, url_display: urlDisplay(u) })),
+        citations: (a.citations ?? []).map((u) => ({ url: u, url_display: urlDisplay(u), ...sourceChip(u) })),
       })),
     },
     coverage: r.coverage.map((x) => ({ ...x, category_label: CATEGORY[x.category], status_label: COVERAGE[x.status], note: x.note ?? '' })),
