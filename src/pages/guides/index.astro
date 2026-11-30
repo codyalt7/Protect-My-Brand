@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { guides, dateLabel } from '../../lib/guides';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const list = guides();
+const live = list.filter((g) => !g.draft);
+---
+<Base
+  title="Reputation Guides | Protect My Brand"
+  description="Plain answers about removing search results, Google reviews, personal information, AI answers and what reputation work costs. Sourced and dated."
+  path="/guides"
+  pageType="guides"
+  noindex={live.length === 0}
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }])]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Guides</p>
+      <h1>Plain answers about your search results.</h1>
+      <p class="lede">What can be removed, what can't, and what to do about the rest. Every guide is dated and links to its sources.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {list.length === 0 ? (
+        <p class="muted">New guides are on the way.</p>
+      ) : (
+        <ul class="guide-list">
+          {list.map((g) => (
+            <li class="card">
+              <h2 class="h-sm"><a href={`/guides/${g.slug}`}>{g.title}</a></h2>
+              <p>{g.description}</p>
+              <p class="guide-meta">{g.draft ? 'Draft · ' : ''}Updated {dateLabel(g.updated)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  <CtaBand title="Find out what the world sees when it searches for you." />
+</Base>

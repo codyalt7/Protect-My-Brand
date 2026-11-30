@@ -3,6 +3,7 @@ import { SITE, DECISIONS } from '../config/site';
 import { publicPlans } from '../data/pricing';
 import { compareLive } from '../data/compare';
 import { LANDERS } from '../data/landers';
+import { publishedGuides } from '../lib/guides';
 
 // Indexable pages only. /thank-you, /404, and staging never appear here.
 const PAGES = [
@@ -22,6 +23,7 @@ const PAGES = [
   '/legal/terms',
   '/legal/cookies',
   ...LANDERS.map((lander) => `/lp/${lander.slug}`),
+  ...(publishedGuides().length ? ['/guides', ...publishedGuides().map((g) => `/guides/${g.slug}`)] : []),
 ];
 
 export const GET: APIRoute = () => {

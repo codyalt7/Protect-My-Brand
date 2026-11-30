@@ -93,3 +93,18 @@ export const breadcrumbSchema = (trail: { name: string; path: string }[]) => ({
     item: SITE.url + item.path,
   })),
 });
+
+export const articleSchema = (g: { title: string; description: string; slug: string; published: string; updated: string }) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: g.title,
+  description: g.description,
+  url: `${SITE.url}/guides/${g.slug}`,
+  mainEntityOfPage: `${SITE.url}/guides/${g.slug}`,
+  datePublished: g.published,
+  dateModified: g.updated,
+  inLanguage: 'en-US',
+  author: { '@id': `${SITE.url}/#organization` },
+  publisher: { '@id': `${SITE.url}/#organization` },
+  image: SITE.ogImage,
+});

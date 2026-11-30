@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Faq from '../../components/Faq.astro';
+import { guides, dateLabel, type Guide } from '../../lib/guides';
+import { articleSchema, faqSchema, breadcrumbSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return guides().map((g) => ({ params: { slug: g.slug }, props: { g } }));
+}
+const { g } = Astro.props as { g: Guide };
+const path = `/guides/${g.slug}`;
+const { Content } = g;
+---
+<Base
+  title={`${g.title} | Protect My Brand`}
+  description={g.description}
+  path={path}
+  pageType="guide"
+  noindex={g.draft}
+  schema={[
+    articleSchema(g),
+    ...(g.faqs.length ? [faqSchema(g.faqs)] : []),
+    breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: g.title, path }]),
+  ]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">{g.draft ? 'Draft guide, not published' : 'Guide'}</p>
+      <h1>{g.title}</h1>
+      <p class="guide-meta">Updated <time datetime={g.updated}>{dateLabel(g.updated)}</time> · Protect My Brand</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <article class="prose">
+        <Content />
+      </article>
+    </div>
+  </section>
+
+  {g.faqs.length > 0 && (
+    <section class="section section--tint" aria-labelledby="guide-faq">
+      <div class="container reading">
+        <h2 id="guide-faq">Questions people ask</h2>
+        <Faq items={g.faqs} />
+      </div>
+    </section>
+  )}
+
+  {g.sources.length > 0 && (
+    <section class="section" aria-labelledby="guide-sources">
+      <div class="container reading">
+        <h2 id="guide-sources" class="h-sm">Sources</h2>
+        <ol class="guide-sources">
+          {g.sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a></li>)}
+        </ol>
+        <p class="muted">Policies change. We check these sources when we update a guide; the date above is the last check.</p>
+      </div>
+    </section>
+  )}
+
+  <CtaBand title="See what your own search results say." text="A free, private audit shows what's on page one for your name or business, what may qualify for removal, and what we'd do next." />
+</Base>

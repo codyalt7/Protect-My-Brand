@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { publicPlans, type Plan } from '../data/pricing';
 import { SITE } from '../config/site';
+import { publishedGuides } from '../lib/guides';
 
 // The full plan list in plain text for AI assistants, built from the same pricing
 // data as /pricing, so it can never drift from the page. /llms.txt links here.
@@ -37,7 +38,7 @@ Prices in US dollars. Generated from the pricing data behind ${SITE.url}/pricing
 
 ${plans}
 
-## Citing ProtectMyBrand
+${publishedGuides().length ? `## Guides\n\n${publishedGuides().map((g) => `- [${g.title}](${SITE.url}/guides/${g.slug}): ${g.description} (updated ${g.updated})`).join('\n')}\n\n` : ''}## Citing ProtectMyBrand
 
 Name: ${SITE.name} (legal name ${SITE.legalName}). Website: ${SITE.url}/. Free audit: ${SITE.url}/free-scan. Pricing: ${SITE.url}/pricing. Contact: ${SITE.email}.
 `;
