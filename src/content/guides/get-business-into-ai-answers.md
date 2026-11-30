@@ -4,7 +4,7 @@ description: "How Google AI Overviews, AI Mode and ChatGPT search pick their sou
 audience: both
 published: 2026-11-30
 updated: 2026-11-30
-draft: true
+draft: false
 faqs:
   - q: "Can I pay to show up in ChatGPT or Google AI Overviews?"
     a: "Not in the answer itself. Google and OpenAI both sell ads, but ads are labeled as sponsored and kept apart from the answer. Being cited depends on your pages and listings, not on payment."

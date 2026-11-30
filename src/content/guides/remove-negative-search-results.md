@@ -4,7 +4,7 @@ description: "What Google will remove under its policies, what it usually won't,
 audience: both
 published: 2026-11-30
 updated: 2026-11-30
-draft: true
+draft: false
 faqs:
   - q: "Can I get a news article about me removed from Google?"
     a: "Usually not, if it is accurate and lawful. Google generally keeps news and other content of public interest. You can ask the publisher to correct or update the story, and build accurate pages that compete with it."

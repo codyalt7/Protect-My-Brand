@@ -4,7 +4,7 @@ description: "How to use Google's Results about you tool, what qualifies for rem
 audience: personal
 published: 2026-11-30
 updated: 2026-11-30
-draft: true
+draft: false
 faqs:
   - q: "Does removing my information from Google delete it from the internet?"
     a: "No. Google removes the result from Google Search only. The page stays on the website, and other search engines make their own decisions. To take it down at the source, you have to ask the site owner."

@@ -4,7 +4,7 @@ description: "Google removes reviews only when they break its rules. How to repo
 audience: business
 published: 2026-11-30
 updated: 2026-11-30
-draft: true
+draft: false
 faqs:
   - q: "Will Google delete a negative review if I ask?"
     a: "Only if the review breaks Google's content policies. Disagreeing with a review, or finding it unfair, is not enough. You can report it and, if Google finds no violation, appeal once."

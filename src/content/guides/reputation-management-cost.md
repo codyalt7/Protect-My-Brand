@@ -4,7 +4,7 @@ description: "What online reputation management costs, what drives the price, re
 audience: both
 published: 2026-11-30
 updated: 2026-11-30
-draft: true
+draft: false
 faqs:
   - q: "How much does online reputation management cost?"
     a: "It depends on how many harmful results there are, where they rank, how many searches need work and how much content has to be built. Most providers charge a monthly fee, sometimes with a setup fee. At Protect My Brand, Repair starts at $498 every 28 days with setup set by severity, Build at $497 a month plus $1,500 setup, and Protect at $497 a month."
