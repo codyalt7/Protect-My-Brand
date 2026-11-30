@@ -82,9 +82,24 @@ async function sendReport(report) {
 }
 ```
 
+## Test receiver (staging): nothing saved, nothing sent
+
+```
+POST https://www.protectmybrand.com/api/scan-check            (add ?render=1 to get the rendered report back)
+```
+
+- **Same request as the real one,** but signed with its own secret, `SCAN_CHECK_SECRET`. The live hand-off secret is refused here, and this secret is refused by `/api/scan-complete`, so a staging scanner can never deliver a real report.
+- **Runs the full check:** the schema, the strict rules, the scores, the plan choice and readiness. It renders the report and email exactly as a customer would see them.
+- **No side effects:** it writes nothing to the database or storage, sends no email or team alert, and starts no follow-up. There is no test data to keep apart, because nothing is kept.
+- **Responses:**
+  - `200 { dry_run: true, plan, rule, scores, email_subject, warnings[], readiness }`, plus `files` with `?render=1`;
+  - `422 { errors[] }` when the report doesn't pass;
+  - `401` for a wrong signature.
+- **The secret:** an owner copies `SCAN_CHECK_SECRET` from Vercel (project `protect-my-brand-v2`, Settings → Environment Variables) and shares it privately. Store it on the scanner side as `PMB_REPORT_HANDOFF_SECRET` in staging only, with `PMB_REPORT_HANDOFF_URL` set to this URL.
+
 ## Testing without emailing anyone
 
-The endpoint is live, so a test report sends a real email. For tests, set `recipient.email` to your own inbox, or to an address at `example.com` (or any `.test` domain): those are accepted, saved and scored, but no email is sent. Use a `report_id` starting with `TEST-` and tell us, so we can remove the test rows.
+Use the test receiver above for development. On the live endpoint, a test report sends a real email. For tests, set `recipient.email` to your own inbox, or to an address at `example.com` (or any `.test` domain): those are accepted, saved and scored, but no email is sent. Use a `report_id` starting with `TEST-` and tell us, so we can remove the test rows.
 
 ## Testing on our side
 

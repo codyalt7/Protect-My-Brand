@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { signHandoff, verifyHandoff, reportToken, readReportToken } from '../lib/flows/report.mjs';
 import { handleScanComplete } from '../lib/flows/scan-complete.mjs';
+import { handleScanCheck } from '../lib/flows/scan-check.mjs';
 import { reportDelivery } from '../lib/flows/functions.mjs';
 
 let failed = 0;
@@ -105,6 +106,20 @@ await check('scan-complete: says what the scanner left out, alerts the team, and
   const db2 = fakeDb();
   const strict = await handleScanComplete({ ...signed(thin), env: { ...ENV, REQUIRE_SCANNER_READY: '1' }, db: db2, send: async () => {}, fetchImpl: fakeFetch(), alert: async () => {} });
   assert(strict.status === 422 && strict.body.errors.some((e) => /AI assistant/.test(e)) && db2.t.audits.length === 0, JSON.stringify(strict.body).slice(0, 300));
+});
+
+await check('scan-check (test receiver): own secret, full check and render, nothing saved or sent', async () => {
+  const CHECK = { ...ENV, SCAN_CHECK_SECRET: 'check-secret' };
+  assert((await handleScanCheck({ ...signed(report(), 'check-secret'), env: ENV, fetchImpl: fakeFetch() })).status === 503, 'ran without its own secret');
+  assert((await handleScanCheck({ ...signed(report()), env: CHECK, fetchImpl: fakeFetch() })).status === 401, 'accepted the live hand-off secret');
+  const f = fakeFetch();
+  const r = await handleScanCheck({ ...signed(report(), 'check-secret'), env: CHECK, fetchImpl: f, render: true });
+  assert(r.status === 200 && r.body.dry_run && r.body.plan === 'Repair Core' && r.body.rule === 'R7' && r.body.scores.reputation.value === 49 && r.body.readiness.ready, JSON.stringify(r.body).slice(0, 300));
+  assert(r.body.files['report.html'].includes('What AI says about you') && /Harbor Point Roofing/.test(r.body.email_subject + r.body.files['email-report.txt']), 'render missing');
+  assert(f.emails().length === 0 && f.calls?.length !== 0, 'the test receiver sent email');
+  const broken = report(); broken.findings[0].evidence = ['r99'];
+  const bad = await handleScanCheck({ ...signed(broken, 'check-secret'), env: CHECK, fetchImpl: fakeFetch() });
+  assert(bad.status === 422 && bad.body.errors.some((e) => /r99/.test(e)), JSON.stringify(bad.body).slice(0, 200));
 });
 
 await check('report flow: sends the report, stops audit follow-ups, then day 2 and day 5 with the plan checkout', async () => {
