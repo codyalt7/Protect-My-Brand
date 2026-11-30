@@ -1,94 +1,105 @@
 {
   "environment": "sandbox",
   "account_id": "biz_s4gImbLfLreMC3",
-  "synced_at": "2026-11-29T22:06:46.931Z",
+  "synced_at": "2026-11-30T03:37:22.714Z",
   "plans": {
     "Repair Intro": {
       "plan_id": "plan_aR3sdkxyfP42i",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_aR3sdkxyfP42i",
       "product_id": "prod_3eclkMmE800pq",
-      "initial_price": 498,
+      "setup_fee": 0,
       "renewal_price": 498,
+      "first_charge": 498,
       "billing_period_days": 29
     },
     "Repair Intro + setup": {
       "plan_id": "plan_BFYFN5Kyq1Oa7",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_BFYFN5Kyq1Oa7",
       "product_id": "prod_3eclkMmE800pq",
-      "initial_price": 2998,
+      "setup_fee": 2500,
       "renewal_price": 498,
+      "first_charge": 2998,
       "billing_period_days": 29
     },
     "Repair Core": {
       "plan_id": "plan_3Gf1ltmZsYWKe",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_3Gf1ltmZsYWKe",
       "product_id": "prod_3eclkMmE800pq",
-      "initial_price": 2500,
+      "setup_fee": 0,
       "renewal_price": 2500,
+      "first_charge": 2500,
       "billing_period_days": 30
     },
     "Repair Plus": {
       "plan_id": "plan_id756FFFWZ2tC",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_id756FFFWZ2tC",
       "product_id": "prod_3eclkMmE800pq",
-      "initial_price": 3750,
+      "setup_fee": 0,
       "renewal_price": 3750,
+      "first_charge": 3750,
       "billing_period_days": 30
     },
     "Repair Intensive": {
       "plan_id": "plan_SEGBoSzDdMn4Q",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_SEGBoSzDdMn4Q",
       "product_id": "prod_3eclkMmE800pq",
-      "initial_price": 5625,
+      "setup_fee": 0,
       "renewal_price": 5625,
+      "first_charge": 5625,
       "billing_period_days": 30
     },
     "Build Starter": {
       "plan_id": "plan_AGdPuwqw6Oysu",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_AGdPuwqw6Oysu",
       "product_id": "prod_8giC83Vc3vsJb",
-      "initial_price": 1997,
+      "setup_fee": 1500,
       "renewal_price": 497,
+      "first_charge": 1997,
       "billing_period_days": 30
     },
     "Build Pro": {
       "plan_id": "plan_yTNzG5tucw5pl",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_yTNzG5tucw5pl",
       "product_id": "prod_8giC83Vc3vsJb",
-      "initial_price": 4497,
+      "setup_fee": 3500,
       "renewal_price": 997,
+      "first_charge": 4497,
       "billing_period_days": 30
     },
     "Build Authority": {
       "plan_id": "plan_kY1iHWMcUijym",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_kY1iHWMcUijym",
       "product_id": "prod_8giC83Vc3vsJb",
-      "initial_price": 9497,
+      "setup_fee": 7500,
       "renewal_price": 1997,
+      "first_charge": 9497,
       "billing_period_days": 30
     },
     "Protect Managed": {
       "plan_id": "plan_vHH8ZzfbPaIlY",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_vHH8ZzfbPaIlY",
       "product_id": "prod_UpxEtYns5PuCk",
-      "initial_price": 497,
+      "setup_fee": 0,
       "renewal_price": 497,
+      "first_charge": 497,
       "billing_period_days": 30
     },
     "Protect Plus": {
       "plan_id": "plan_blChPnDqQ2rUm",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_blChPnDqQ2rUm",
       "product_id": "prod_UpxEtYns5PuCk",
-      "initial_price": 997,
+      "setup_fee": 0,
       "renewal_price": 997,
+      "first_charge": 997,
       "billing_period_days": 30
     },
     "Protect Executive": {
       "plan_id": "plan_ig79rEUnI2c42",
       "purchase_url": "https://sandbox.whop.com/checkout/plan_ig79rEUnI2c42",
       "product_id": "prod_UpxEtYns5PuCk",
-      "initial_price": 1497,
+      "setup_fee": 0,
       "renewal_price": 1497,
+      "first_charge": 1497,
       "billing_period_days": 30
     }
   }

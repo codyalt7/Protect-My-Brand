@@ -58,9 +58,11 @@ function desiredPlans() {
     const renewal = dollars(p.price);
     const setupMatch = /^\$([\d,]+) setup/.exec(p.setup);
     const setup = setupMatch ? dollars(setupMatch[1]) : 0;
-    out.push({ name: p.name, service: p.service, period, renewal, initial: renewal + setup, visibility: 'visible', description: p.scope });
+    // Whop charges `initial_price` ON TOP OF the first `renewal_price` for recurring plans
+    // (see `initial_price_due` in @whop/sdk), so initial_price is the setup fee alone.
+    out.push({ name: p.name, service: p.service, period, renewal, initial: setup, visibility: 'visible', description: p.scope });
     // Repair Intro with the page-one setup fee (plan rules R8b): a hidden variant.
-    if (p.name === 'Repair Intro') out.push({ name: 'Repair Intro + setup', service: p.service, period, renewal, initial: renewal + 2500, visibility: 'hidden', description: `${p.scope}. Includes the page-one setup fee.` });
+    if (p.name === 'Repair Intro') out.push({ name: 'Repair Intro + setup', service: p.service, period, renewal, initial: 2500, visibility: 'hidden', description: `${p.scope}. Includes the page-one setup fee.` });
   }
   return out;
 }
@@ -109,7 +111,13 @@ async function main() {
   for (const w of want) {
     let plan = existing.find((p) => p.metadata?.pmb_plan === w.name);
     if (plan && (Number(plan.renewal_price) !== w.renewal || Number(plan.initial_price) !== w.initial || Number(plan.billing_period) !== w.period)) {
-      console.warn(`  ! ${w.name} exists with different pricing (${plan.id}); leaving it. Archive it in Whop and re-run to recreate.`);
+      const was = `$${plan.initial_price} setup + $${plan.renewal_price} every ${plan.billing_period} days`;
+      if (!production || process.argv.includes('--update-prices')) {
+        plan = await api('PATCH', `/plans/${plan.id}`, { initial_price: w.initial, renewal_price: w.renewal, billing_period: w.period });
+        console.log(`  updated plan ${w.name} (${plan.id}): was ${was}, now $${w.initial} setup + $${w.renewal} every ${w.period} days`);
+      } else {
+        console.warn(`  ! ${w.name} (${plan.id}) is ${was} in live Whop. Re-run with --update-prices to correct it.`);
+      }
     }
     if (!plan) {
       plan = await api('POST', '/plans', {
@@ -126,9 +134,14 @@ async function main() {
         visibility: w.visibility,
         metadata: { pmb_plan: w.name, source: 'src/data/pricing.ts' },
       });
-      console.log(`  created plan ${w.name}: $${w.initial} first, then $${w.renewal} every ${w.period} days (${plan.id})`);
+      console.log(`  created plan ${w.name}: $${w.initial + w.renewal} first, then $${w.renewal} every ${w.period} days (${plan.id})`);
     }
-    result[w.name] = { plan_id: plan.id, purchase_url: plan.purchase_url, product_id: productId[w.service], initial_price: w.initial, renewal_price: w.renewal, billing_period_days: w.period };
+    // Guard: what Whop will charge at checkout must equal our first charge.
+    const due = Number(plan.initial_price_due?.amount);
+    if (Number.isFinite(due) && due !== w.initial + w.renewal) {
+      throw new Error(`${w.name} (${plan.id}): Whop charges $${due} at checkout, expected $${w.initial + w.renewal}`);
+    }
+    result[w.name] = { plan_id: plan.id, purchase_url: plan.purchase_url, product_id: productId[w.service], setup_fee: w.initial, renewal_price: w.renewal, first_charge: w.initial + w.renewal, billing_period_days: w.period };
   }
   const outDir = join(ROOT, 'whop');
   mkdirSync(outDir, { recursive: true });

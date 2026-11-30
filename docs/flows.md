@@ -32,7 +32,8 @@ docs.whop.com is blocked by this environment's network, so these facts come from
   - Its `redirect_url` sends the buyer to our own page after checkout.
 - **Billing every 29 days and setup fees.**
   - A variant (plan) has `billing_period` in days, so Repair Intro bills every 29 days.
-  - A variant has an `initial_price` (first charge) and a `renewal_price` (each period). The first charge can therefore include a setup fee, e.g. $2,998 then $498 every 29 days.
+  - A variant has a `renewal_price` (each period) and an `initial_price`, which Whop charges **on top of** the first period (`initial_price_due` = `initial_price` + `renewal_price`). So `initial_price` is the setup fee alone: $2,500 setup + $498 = $2,998 first, then $498 every 29 days.
+  - Found in the sandbox test purchase on 30 Nov 2026: Repair Intro charged $996 because the setup field held the full first charge. Fixed in `sync-plans.mjs`, which now also stops if Whop's checkout amount differs from ours.
 - **Webhooks.**
   - Signed with the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp` and `webhook-signature` headers), using a secret that starts with `ws_`.
   - Verify the raw body with `unwrapWebhook(rawBody, { headers, key })` from `@whop/sdk`.
@@ -86,6 +87,7 @@ docs.whop.com is blocked by this environment's network, so these facts come from
 - Environment variables set: `SUPABASE_URL`, `WHOP_ENVIRONMENT=sandbox`. `SUPABASE_SECRET_KEY` (pasted by Cody in Vercel; we never see it) and `WHOP_WEBHOOK_SECRET` are set too.
 - Whop sandbox webhook `hook_wfHuTfGukM4DV` posts to `https://protect-my-brand-v2.vercel.app/api/whop-webhook` (created 30 Nov 2026 with `npm run whop:webhook -- --url <url>`, which also saves `WHOP_WEBHOOK_SECRET` in Vercel without printing it). For live Whop, run it again with `--production` and `WHOP_CONFIRM_PRODUCTION=yes`.
 - **End-to-end check, 30 Nov 2026:** Whop's signed test events (`payment.succeeded`, `membership.activated`, `refund.created`) reached the live endpoint, passed the signature check, and were saved in Supabase: an order, a membership, then the order marked refunded. The test rows were deleted afterwards.
+- **Real sandbox checkout, 30 Nov 2026 (Repair Intro, test card):** Whop sent `membership.activated` and `payment.succeeded`; Supabase got the customer, an order named "Repair Intro" and an active membership. Cancelling the membership at period end arrived as `membership.updated` and was saved. The charge was $996 instead of $498, which exposed the setup-fee bug above, since fixed. The test membership is cancelled in the sandbox and its rows were deleted.
 - `SUPABASE_SECRET_KEY` is set for Production only. That is enough while this branch is the project's production branch; add Preview too if preview branches need the database.
 - Deployment-specific preview links are behind Vercel login. Our checks use a "Protection Bypass for Automation" secret; the main `protect-my-brand-v2.vercel.app` address doesn't need it.
 

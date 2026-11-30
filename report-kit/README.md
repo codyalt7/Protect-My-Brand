@@ -143,7 +143,7 @@ These Whop facts come from the official `@whop/sdk` 2.8.1. See [`docs/flows.md`]
 
 1. **Plans in Whop.** Create each fixed-price plan with the same price and billing as `src/data/pricing.ts`:
    - `billing_period` is set in days, so Repair Intro uses 29;
-   - `initial_price` is the first charge and `renewal_price` each later one, so a setup fee goes in the first charge.
+   - `renewal_price` is charged every period. `initial_price` is a one-time fee Whop adds on top of the first period, so it holds the setup fee alone (Repair Intro + setup: $2,500 + $498 = $2,998 first).
 
    Paste each plan's link into `checkoutUrl`. The site's "Start this plan" buttons use it, and so do reports that have no per-report link.
 2. **Per-report checkout links.**
