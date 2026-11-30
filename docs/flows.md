@@ -28,16 +28,16 @@ booking tool ──> /api/booking ──┘
 - **Links in place (30 Nov 2026, matched to the Commas dashboard by link ID), hidden until `DECISIONS.checkoutLive` is on:**
   | Plan | Link ID | Commas setup | Matches pricing? |
 |---|---|---|---|
-  | Repair Intro | `Mr5qR41Hg3hgzK` | $498 every 28 days | Cycle: pricing says 29 days |
+  | Repair Intro | `Mr5qR41Hg3hgzK` | $498 every 28 days | Yes |
   | Page-one setup | `ZLmx88cglRCPY` | $2,500 one-time, separate product | Should be one checkout: $498 recurring + $2,500 initial fee |
-  | Repair Core | `k3OkKPoXZQqo2` | $2,500 one-time | No: should be $2,500 monthly |
-  | Repair Plus | `q3MqkILj1e1HYyceW` | $3,750 one-time | No: should be $3,750 monthly |
-  | Repair Intensive | `k3OkvBiqERMBDTmi` | $5,625 one-time | No: should be $5,625 monthly |
-  | Build Starter | `Kp5j8tAZUk8B379Z` | $497 every 28 days + $1,500 setup | Cycle: pricing says monthly |
-  | Build Pro | `Rz5qw0iFBrvNBNaW` | $997 every 28 days + $3,500 setup | Cycle: pricing says monthly |
-  | Build Authority | `5D1pXXC67aa10Vll` | $1,997 every 28 days + $7,500 setup | Cycle: pricing says monthly |
+  | Repair Core | `k3OkKPoXZQqo2` | $2,500 one-time | No: being recreated as $2,500 every 28 days |
+  | Repair Plus | `q3MqkILj1e1HYyceW` | $3,750 one-time | No: being recreated as $3,750 every 28 days |
+  | Repair Intensive | `k3OkvBiqERMBDTmi` | $5,625 one-time | No: being recreated as $5,625 every 28 days |
+  | Build Starter | `Kp5j8tAZUk8B379Z` | $497 every 28 days + $1,500 setup | Yes |
+  | Build Pro | `Rz5qw0iFBrvNBNaW` | $997 every 28 days + $3,500 setup | Yes |
+  | Build Authority | `5D1pXXC67aa10Vll` | $1,997 every 28 days + $7,500 setup | Yes |
   | Protect Managed, Plus, Executive | none yet | | |
-  All links are `https://commas.com/checkout/<id>`. Fix the mismatches in Commas (or change the pricing copy) before turning `checkoutLive` on.
+  All links are `https://commas.com/checkout/<id>`. **Billing cycle (Cody, 30 Nov 2026): every recurring plan bills every 28 days**; the site, terms, reports, emails and `llms.txt` say so. Before `checkoutLive` goes on, Repair Core, Plus and Intensive must be recurring in Commas, and the Protect plans need links.
 - **Payment notifications:** Commas publishes no developer webhooks that we could find. Its Zapier integration offers instant triggers (disputes, failed payments, manual transactions). Branden's backend records Commas payments by hand from the Commas dashboard (`tools/billing/lifecycle_event.js`).
 - **Purchase emails:** the welcome email, team alert and Protect offer need a purchase event. Options are a Zapier "Commas → webhook" step posting to a signed endpoint on this site (to build once the trigger's fields are known), or a manual "mark as purchased" step.
 

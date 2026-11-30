@@ -14,9 +14,8 @@ const hasApply = plans.some((p) => p.apply);
 const figureLine = service === 'crisis'
   ? 'We quote after your first call, before you pay.'
   : `Your audit names the figure for your case before you pay.${hasApply ? ' Repair Private is set in a written proposal after a consult call.' : ''}`;
-const billingLine = intro && others.length
-  ? `${intro.name} is billed every 29 days; other plans are ${others[0].cadence.toLowerCase()}.`
-  : `${plans[0]?.cadence ?? ''}.`;
+// Every recurring plan bills on the same 28-day cycle (src/data/pricing.ts CYCLE).
+const billingLine = `${(intro ?? plans[0])?.cadence ?? ''}.`;
 ---
 <div class="price-box" id="pricing">
   <h3>What it costs</h3>

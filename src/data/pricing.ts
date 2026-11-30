@@ -14,10 +14,11 @@
  * the Whop setup is kept but switched off) and is NOT changed by this file:
  * Commas checkout links (30 Nov 2026, mapped from the Commas dashboard by link ID).
  * Before DECISIONS.checkoutLive goes on, the Commas products must match this file:
- * Repair Core/Plus/Intensive are set up in Commas as ONE-TIME payments (should be monthly);
- * recurring products bill every 28 days (pricing says 29 days for Intro, monthly for the
- * rest); the $2,500 page-one setup is a separate one-time product (ZLmx88cglRCPY), not a
- * combined checkout, so checkoutUrlWithSetup stays empty. Protect plans: no links yet. each plan must exist in Whop with the same price and
+ * Billing: every 28 days for every recurring plan (Cody, 30 Nov 2026). Repair Core/Plus/
+ * Intensive are still ONE-TIME products in Commas and are being recreated as recurring;
+ * their links change then. The $2,500 page-one setup is a separate one-time product
+ * (ZLmx88cglRCPY), not a combined checkout, so checkoutUrlWithSetup stays empty.
+ * Protect plans: no links yet. each plan must exist in Whop with the same price and
  * billing interval before its `checkoutUrl` is added. Existing $498 customers
  * keep their billing.
  */
@@ -28,7 +29,7 @@ export type Plan = {
   name: string;
   /** Headline price, e.g. "$2,500". */
   price: string;
-  /** What the price is per, e.g. "/mo" or "every 29 days". */
+  /** What the price is per, e.g. "every 28 days" or "one-time setup". */
   per: string;
   setup: string;
   cadence: string;
@@ -72,7 +73,9 @@ export type Plan = {
 };
 
 const TBD = 'TBD';
-const MONTHLY = 'Billed monthly';
+// Billing cycle (Cody, 30 Nov 2026): every recurring plan bills every 28 days, as set up in Commas.
+export const CYCLE = 'every 28 days';
+const RECURRING = 'Billed every 28 days';
 const NO_MIN = 'No minimum term';
 const CANCEL = 'Cancel anytime';
 const REPAIR_GATE = 'Confirm labor, content costs, exclusions and realistic timelines';
@@ -83,24 +86,24 @@ const CRISIS_GATE = 'Confirm availability, escalation and legal review';
 
 export const PLANS: Plan[] = [
   // Repair. Intro is the existing live plan, kept as-is (Cody, 29 Nov 2026).
-  { service: 'repair', name: 'Repair Intro', checkoutUrl: 'https://commas.com/checkout/Mr5qR41Hg3hgzK', bestFor: 'Getting started, and lighter cases', price: '$498', per: 'every 29 days', setup: '$0 for light cases; from $2,500 when negative results are on page one', cadence: 'Billed every 29 days', minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Ongoing monitoring of your name, new positive results on page one, social and profile cleanup, a plan for harmful results, proof of every move with links', releaseGate: 'Live plan', approved: true, upgradeTo: 'Repair Core', offersProtect: true, intro: true },
-  { service: 'repair', name: 'Repair Core', checkoutUrl: 'https://commas.com/checkout/k3OkKPoXZQqo2', bestFor: 'Harmful results on page one', price: '$2,500', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Plus', offersProtect: true },
-  { service: 'repair', name: 'Repair Plus', checkoutUrl: 'https://commas.com/checkout/q3MqkILj1e1HYyceW', bestFor: 'Problems across several searches', price: '$3,750', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Core, with wider search terms and more assets', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Intensive', offersProtect: true },
-  { service: 'repair', name: 'Repair Intensive', checkoutUrl: 'https://commas.com/checkout/k3OkvBiqERMBDTmi', bestFor: 'Heavier cases that need closer review', price: '$5,625', per: '/mo', setup: 'No setup fee', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Plus, with a tighter review cadence', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Private', offersProtect: true },
+  { service: 'repair', name: 'Repair Intro', checkoutUrl: 'https://commas.com/checkout/Mr5qR41Hg3hgzK', bestFor: 'Getting started, and lighter cases', price: '$498', per: CYCLE, setup: '$0 for light cases; from $2,500 when negative results are on page one', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Ongoing monitoring of your name, new positive results on page one, social and profile cleanup, a plan for harmful results, proof of every move with links', releaseGate: 'Live plan', approved: true, upgradeTo: 'Repair Core', offersProtect: true, intro: true },
+  { service: 'repair', name: 'Repair Core', checkoutUrl: 'https://commas.com/checkout/k3OkKPoXZQqo2', bestFor: 'Harmful results on page one', price: '$2,500', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Plus', offersProtect: true },
+  { service: 'repair', name: 'Repair Plus', checkoutUrl: 'https://commas.com/checkout/q3MqkILj1e1HYyceW', bestFor: 'Problems across several searches', price: '$3,750', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Core, with wider search terms and more assets', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Intensive', offersProtect: true },
+  { service: 'repair', name: 'Repair Intensive', checkoutUrl: 'https://commas.com/checkout/k3OkvBiqERMBDTmi', bestFor: 'Heavier cases that need closer review', price: '$5,625', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Plus, with a tighter review cadence', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Private', offersProtect: true },
   // Top tier (Cody, 29 Nov 2026): one-time setup of $7,500–$25,000, then a
-  // monthly fee set by the severity of the case. By application and consult call.
-  { service: 'repair', name: 'Repair Private', price: '$7,500–$25,000', per: 'one-time setup', setup: 'Then a monthly fee set by the severity of the case, in your written proposal', cadence: 'Setup billed once, then monthly', quoted: true, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'High-profile, heavier or multi-name cases. Scope, setup and the monthly fee are set in a written proposal after your consult call.', releaseGate: REPAIR_GATE, approved: true, apply: true },
+  // fee every 28 days set by the severity of the case. By application and consult call.
+  { service: 'repair', name: 'Repair Private', price: '$7,500–$25,000', per: 'one-time setup', setup: 'Then a fee every 28 days, set by the severity of the case, in your written proposal', cadence: 'Setup billed once, then every 28 days', quoted: true, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'High-profile, heavier or multi-name cases. Scope, setup and the recurring fee are set in a written proposal after your consult call.', releaseGate: REPAIR_GATE, approved: true, apply: true },
   // Build
-  { service: 'build', name: 'Build Starter', checkoutUrl: 'https://commas.com/checkout/Kp5j8tAZUk8B379Z', bestFor: 'A business or person with little or no presence', price: '$497', per: '/mo', setup: '$1,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Business Profile setup or cleanup when eligible, core directories, branded search, profiles, review strategy, monthly report', releaseGate: BUILD_GATE, approved: true, upgradeTo: 'Build Pro', offersProtect: true },
-  { service: 'build', name: 'Build Pro', checkoutUrl: 'https://commas.com/checkout/Rz5qw0iFBrvNBNaW', bestFor: 'Growing businesses and creators who need more reach', price: '$997', per: '/mo', setup: '$3,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Starter, plus broader content, outreach, schema and AI-answer checks', releaseGate: BUILD_GATE, approved: true, upgradeTo: 'Build Authority', offersProtect: true },
-  { service: 'build', name: 'Build Authority', checkoutUrl: 'https://commas.com/checkout/5D1pXXC67aa10Vll', bestFor: 'Established brands and public figures building authority', price: '$1,997', per: '/mo', setup: '$7,500 setup', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Pro, plus broader authority and entity work', releaseGate: BUILD_GATE, approved: true, offersProtect: true },
+  { service: 'build', name: 'Build Starter', checkoutUrl: 'https://commas.com/checkout/Kp5j8tAZUk8B379Z', bestFor: 'A business or person with little or no presence', price: '$497', per: CYCLE, setup: '$1,500 setup', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Business Profile setup or cleanup when eligible, core directories, branded search, profiles, review strategy, monthly report', releaseGate: BUILD_GATE, approved: true, upgradeTo: 'Build Pro', offersProtect: true },
+  { service: 'build', name: 'Build Pro', checkoutUrl: 'https://commas.com/checkout/Rz5qw0iFBrvNBNaW', bestFor: 'Growing businesses and creators who need more reach', price: '$997', per: CYCLE, setup: '$3,500 setup', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Starter, plus broader content, outreach, schema and AI-answer checks', releaseGate: BUILD_GATE, approved: true, upgradeTo: 'Build Authority', offersProtect: true },
+  { service: 'build', name: 'Build Authority', checkoutUrl: 'https://commas.com/checkout/5D1pXXC67aa10Vll', bestFor: 'Established brands and public figures building authority', price: '$1,997', per: CYCLE, setup: '$7,500 setup', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Pro, plus broader authority and entity work', releaseGate: BUILD_GATE, approved: true, offersProtect: true },
   // Protect (managed). Setup not fixed in the ladder: stated honestly.
-  { service: 'protect', name: 'Protect Managed', bestFor: 'One person or one business', price: '$497', per: '/mo', setup: 'Setup, if any, quoted after your audit', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Monitoring, alerts and human review for one name or brand', releaseGate: PROTECT_GATE, approved: true, upgradeTo: 'Protect Plus' },
-  { service: 'protect', name: 'Protect Plus', bestFor: 'More search terms or reviews to watch', price: '$997', per: '/mo', setup: 'Setup, if any, quoted after your audit', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'More terms and reviews, monthly scorecard', releaseGate: PROTECT_GATE, approved: true, upgradeTo: 'Protect Executive' },
-  { service: 'protect', name: 'Protect Executive', bestFor: 'Executives and public figures who need a closer watch', price: '$1,497', per: '/mo', setup: 'Setup, if any, quoted after your audit', cadence: MONTHLY, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Higher-frequency checks and a named monthly scorecard', releaseGate: PROTECT_GATE, approved: true },
+  { service: 'protect', name: 'Protect Managed', bestFor: 'One person or one business', price: '$497', per: CYCLE, setup: 'Setup, if any, quoted after your audit', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Monitoring, alerts and human review for one name or brand', releaseGate: PROTECT_GATE, approved: true, upgradeTo: 'Protect Plus' },
+  { service: 'protect', name: 'Protect Plus', bestFor: 'More search terms or reviews to watch', price: '$997', per: CYCLE, setup: 'Setup, if any, quoted after your audit', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'More terms and reviews, monthly scorecard', releaseGate: PROTECT_GATE, approved: true, upgradeTo: 'Protect Executive' },
+  { service: 'protect', name: 'Protect Executive', bestFor: 'Executives and public figures who need a closer watch', price: '$1,497', per: CYCLE, setup: 'Setup, if any, quoted after your audit', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Higher-frequency checks and a named monthly scorecard', releaseGate: PROTECT_GATE, approved: true },
   // Owner + Business (Cody, 29 Nov 2026): Repair + Protect for the owner's name
-  // and the business name. Setup from $4,500, then a monthly fee set by the audits.
-  { service: 'owner', name: 'Owner + Business', bestFor: 'Business owners whose own name and business name both need work', price: 'From $4,500', per: 'one-time setup', setup: 'Then a monthly fee set by the severity of both cases, quoted after your audits', cadence: 'Setup billed once, then monthly', minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Cleanup and monitoring for two names, yours and your business: verified harmful findings, removal eligibility and suppression, plus monitoring, alerts and human review. Separate findings for each name.', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Private', quoted: true },
+  // and the business name. Setup from $4,500, then a fee every 28 days set by the audits.
+  { service: 'owner', name: 'Owner + Business', bestFor: 'Business owners whose own name and business name both need work', price: 'From $4,500', per: 'one-time setup', setup: 'Then a fee every 28 days, set by the severity of both cases, quoted after your audits', cadence: 'Setup billed once, then every 28 days', minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Cleanup and monitoring for two names, yours and your business: verified harmful findings, removal eligibility and suppression, plus monitoring, alerts and human review. Separate findings for each name.', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Private', quoted: true },
   // Future software (never shown until built)
   { service: 'protect', name: 'Protect Digital', price: '$49', per: '/mo', setup: TBD, cadence: TBD, minimumTerm: TBD, cancellation: TBD, scope: 'Automated monitoring (software)', releaseGate: 'Software built and cost-validated', approved: false, future: true },
   { service: 'protect', name: 'Protect Personal', price: '$99', per: '/mo', setup: TBD, cadence: TBD, minimumTerm: TBD, cancellation: TBD, scope: 'Expanded personal monitoring (software)', releaseGate: 'Software built and cost-validated', approved: false, future: true },
@@ -139,4 +142,4 @@ export function planBlockers(p: Plan): string[] {
 
 export const BUILD_YEAR_ONE = { starter: '$7,464', pro: '$15,464', authority: '$31,464' } as const;
 
-export const PRICE_FALLBACK = 'We quote after your audit. Your free audit includes the figure for your case. Plans are month to month.';
+export const PRICE_FALLBACK = 'We quote after your audit. Your free audit includes the figure for your case. There is no long-term contract.';

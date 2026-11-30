@@ -54,7 +54,8 @@ function desiredPlans() {
   const { plans } = JSON.parse(readFileSync(join(ROOT, 'dist/plans.json'), 'utf8'));
   const out = [];
   for (const p of plans.filter((x) => x.purchase === 'checkout')) {
-    const period = p.per === 'every 29 days' ? 29 : MONTH_DAYS;
+    const days = /^every (\d+) days$/.exec(p.per);
+    const period = days ? Number(days[1]) : MONTH_DAYS;
     const renewal = dollars(p.price);
     const setupMatch = /^\$([\d,]+) setup/.exec(p.setup);
     const setup = setupMatch ? dollars(setupMatch[1]) : 0;

@@ -20,7 +20,7 @@ export function getStaticPaths() {
 // price points, never read as duplicates.
 const groups: { key: Plan['service']; title: string; when: string; does: string; who: string; href: string }[] = [
   { key: 'repair', title: 'Repair', when: 'Something harmful shows up when people search your name or business.', does: 'We remove what qualifies and work to push down the rest.', who: 'Individuals, executives, creators and businesses.', href: '/services/reputation-repair' },
-  { key: 'build', title: 'Build', when: 'Little or nothing shows up, or what shows up is thin, outdated or wrong.', does: 'We create the profiles, listings and pages that should be there. The setup fee covers the build; the monthly fee keeps it growing.', who: 'New and local businesses, creators, and professionals starting from zero.', href: '/services/build-visibility' },
+  { key: 'build', title: 'Build', when: 'Little or nothing shows up, or what shows up is thin, outdated or wrong.', does: 'We create the profiles, listings and pages that should be there. The setup fee covers the build; the recurring fee keeps it growing.', who: 'New and local businesses, creators, and professionals starting from zero.', href: '/services/build-visibility' },
   { key: 'protect', title: 'Protect', when: 'Search already looks right, and you want to know the moment it changes.', does: 'We monitor your name or brand, verify changes and alert you. Protect watches; it does not build or remove.', who: 'Individuals and businesses with a clean presence to keep.', href: '/services/reputation-monitoring' },
   { key: 'owner', title: 'Owner + Business', when: 'You run a business, and both your own name and the business name need cleanup and watching.', does: 'Repair and Protect for both names in one plan, with separate findings for you and for the business. It starts with two free audits: one for you, one for the business.', who: 'Business owners, founders and practice owners.', href: '/businesses' },
   { key: 'crisis', title: 'Crisis', when: 'Something is spreading right now.', does: 'Human triage and a scoped response. Legal questions go to counsel.', who: 'Anyone facing an urgent, active issue.', href: '/services/crisis-response' },
@@ -38,15 +38,15 @@ const applyByEmail = !DECISIONS.applyUrl && !DECISIONS.bookingUrl;
 const applySteps = [
   { b: 'Apply.', t: 'Tell us about the case in a few short answers.' },
   { b: 'Consult call.', t: 'If it is a fit, we book a call and review your case.' },
-  { b: 'Written proposal.', t: 'Scope, your setup fee and your monthly fee, in writing, before you pay.' },
+  { b: 'Written proposal.', t: 'Scope, your setup fee and your recurring fee, in writing, before you pay.' },
 ];
 const perText = (per: string) => (per === '/mo' ? '/mo' : per);
 const faqs: QA[] = [
-  { q: 'Why does the intro plan bill every 29 days?', a: 'That is how the existing Repair Intro plan is billed today: 12 or 13 charges a year, depending on the calendar. Other plans are billed monthly. Your checkout states the exact billing before you pay.' },
+  { q: 'Why are plans billed every 28 days?', a: 'Every recurring plan is billed every 28 days from the day you start, so there are 13 charges a year rather than 12. The price shown is what each charge costs, and setup fees are charged once, at the start.' },
   { q: 'Do I have to choose a plan before the audit?', a: 'No. Start with the free audit. Your report recommends a route and the plan that fits, before you pay anything. Repair Private is the exception: it is by application, with a consult call.' },
-  { q: 'Is there a contract?', a: 'No long-term contract. Plans are month to month, and you can cancel anytime.' },
-  { q: 'I own a business. Do I need two plans?', a: 'No. Owner + Business covers cleanup and monitoring for your own name and the business name in one plan. Setup starts at $4,500, then a monthly fee set by what the audits find. It starts with two free audits, one for you and one for the business, so each name gets its own findings and you see the figure before you pay.' },
-  { q: 'How does Repair Private work?', a: 'Repair Private is by application. Apply first; if your case is a fit, we book a consult call. You then get a written proposal before you pay anything: a one-time setup fee of $7,500 to $25,000, then a monthly fee set by the severity of the case.' },
+  { q: 'Is there a contract?', a: 'No long-term contract. There is no long-term contract, and you can cancel anytime.' },
+  { q: 'I own a business. Do I need two plans?', a: 'No. Owner + Business covers cleanup and monitoring for your own name and the business name in one plan. Setup starts at $4,500, then a fee every 28 days set by what the audits find. It starts with two free audits, one for you and one for the business, so each name gets its own findings and you see the figure before you pay.' },
+  { q: 'How does Repair Private work?', a: 'Repair Private is by application. Apply first; if your case is a fit, we book a consult call. You then get a written proposal before you pay anything: a one-time setup fee of $7,500 to $25,000, then a fee every 28 days set by the severity of the case.' },
 ];
 ---
 <Base
@@ -60,7 +60,7 @@ const faqs: QA[] = [
     <div class="container">
       <p class="eyebrow">Pricing</p>
       <h1>Clear starting prices. Your figure after the audit.</h1>
-      <p class="lede">Start with the free audit. It names the route and the figure for your case before you pay. Month to month, with no long-term contract.</p>
+      <p class="lede">Start with the free audit. It names the route and the figure for your case before you pay. No long-term contract.</p>
       <div class="actions"><a class="btn btn--primary" href="/free-scan" data-scan-trigger>{SITE.cta} <Icon name="arrow" class="arrow" /></a><span class="small muted">{SITE.promise}</span></div>
     </div>
   </section>

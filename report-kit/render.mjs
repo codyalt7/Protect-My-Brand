@@ -270,7 +270,7 @@ const REPORT_FAQ = [
   { q: 'Can you remove these results?', a: 'Some can be. Results that break a site’s own rules or the law may qualify for removal, and publishers can correct or update their pages; each finding above says which applies. Court records and official notices usually can’t be removed, but they can be pushed down below accurate results you control.' },
   { q: 'What happens if I do nothing?', a: 'Results like these usually stay where they are until something outranks them or the publisher changes them. The searches in this report show what people see today.' },
   { q: 'How long does it take?', a: 'Repair and presence work usually take months, and you see progress in every monthly report. We won’t promise a date, because search engines and publishers decide what moves.' },
-  { q: 'Is there a contract?', a: 'No long-term contract. Plans are month to month, and you can cancel anytime. Repair Private and Owner + Business are scoped in writing first.' },
+  { q: 'Is there a contract?', a: 'No long-term contract. Plans are billed every 28 days, and you can cancel anytime. Repair Private and Owner + Business are scoped in writing first.' },
 ];
 
 /** PMB Reputation Score v1.0 (report-kit/SCORING.md), with its working shown. */
@@ -304,8 +304,10 @@ function scoreView(r, cfg) {
   };
 }
 
-const priceLabel = (p) => `${p.price}${p.per === '/mo' ? '/mo' : ` ${p.per}`}`;
-const monthly = (p) => (p.per === '/mo' && /^\$[\d,]+$/.test(p.price) ? Number(p.price.replace(/[$,]/g, '')) : null);
+const perLabel = (p) => (p.per === '/mo' ? '/mo' : ` ${p.per}`);
+const priceLabel = (p) => `${p.price}${perLabel(p)}`;
+// Recurring price as a number (any recurring cycle), so upgrade and bundle lines still compute.
+const recurring = (p) => ((p.per === '/mo' || /^every \d+ days$/.test(p.per)) && /^\$[\d,]+$/.test(p.price) ? Number(p.price.replace(/[$,]/g, '')) : null);
 const money = (n) => `$${n.toLocaleString('en-US')}`;
 
 /** How to start one plan: checkout, apply, or talk to us. */
@@ -337,7 +339,7 @@ function engagementView(r, plans, cfg, applyUrl, addOnName, rec) {
   }];
   if (up) {
     const cta = ctaFor(up, e.upgrade_checkout_url || up.checkout_url, cfg, r, applyUrl, up.purchase === 'apply' ? undefined : `Upgrade to ${up.name}`);
-    const diff = monthly(up) != null && monthly(plan) != null ? `+${money(monthly(up) - monthly(plan))}/mo over ${plan.name}` : '';
+    const diff = recurring(up) != null && recurring(plan) != null && up.per === plan.per ? `+${money(recurring(up) - recurring(plan))}${perLabel(plan)} over ${plan.name}` : '';
     options.push({
       tag: 'Upgrade', featured: false, plan_name: up.name, price_label: priceLabel(up), setup: up.setup, quote: '',
       why: `${up.best_for ? `${up.best_for}. ` : ''}${up.scope}.`, note: diff, terms: [up.cadence, up.cancellation].join(' · '),
@@ -349,7 +351,7 @@ function engagementView(r, plans, cfg, applyUrl, addOnName, rec) {
     const cta = bundle
       ? { label: `Start ${plan.name} + ${addOn.name}`, url: withRef(bundle, cfg, r.report_id), note: 'One secure checkout for both.' }
       : ctaFor(addOn, e.protect_checkout_url || addOn.checkout_url, cfg, r, applyUrl, `Add ${addOn.name}`);
-    const together = monthly(addOn) != null && monthly(plan) != null ? `Together with ${plan.name}: ${money(monthly(addOn) + monthly(plan))}/mo` : '';
+    const together = recurring(addOn) != null && recurring(plan) != null && addOn.per === plan.per ? `Together with ${plan.name}: ${money(recurring(addOn) + recurring(plan))}${perLabel(plan)}` : '';
     options.push({
       tag: 'Protection moving forward', featured: false, plan_name: `Add ${addOn.name}`, price_label: `+${priceLabel(addOn)}`, setup: addOn.setup, quote: '',
       why: `Keeps what we fix from coming back: ${addOn.scope.charAt(0).toLowerCase()}${addOn.scope.slice(1)}.`, note: together,
@@ -519,7 +521,7 @@ export function buildReportView(r, opts = {}) {
     why_us: [
       { title: 'Evidence first', text: 'Every finding in this report links to its source, with the date and time we saw it.' },
       { title: 'Straight answers on removal', text: 'We tell you what can be removed and what can only be pushed down, before you pay.' },
-      { title: 'No long-term contract', text: 'Plans are month to month, and you can cancel anytime.' },
+      { title: 'No long-term contract', text: 'Plans are billed every 28 days, and you can cancel anytime.' },
       { title: 'Proof of every move', text: 'Each month you see what changed, with links and positions.' },
       ...(cfg.google_rating?.count ? [{ title: `Rated ${cfg.google_rating.rating} on Google`, text: `From ${cfg.google_rating.count} client reviews (as of ${cfg.google_rating.as_of}).` }] : []),
     ],

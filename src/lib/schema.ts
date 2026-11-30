@@ -16,7 +16,7 @@ export const faqSchema = (items: QA[]) => ({
 /** A plan as a schema.org Offer. Fixed prices are exact; "From" and ranges become min/max. */
 export function planOffer(p: Plan) {
   const nums = (p.price.match(/[\d,]+/g) ?? []).map((n) => Number(n.replace(/,/g, '')));
-  const unit = p.per === '/mo' ? 'MONTH' : p.per === 'every 29 days' ? 'every 29 days' : p.per === 'one-time setup' ? 'one-time setup' : p.per;
+  const unit = p.per === '/mo' ? 'MONTH' : p.per;
   const spec: Record<string, unknown> = { '@type': 'UnitPriceSpecification', priceCurrency: 'USD', unitText: unit };
   if (/^From /.test(p.price) && nums[0]) spec.minPrice = nums[0];
   else if (nums.length === 2) { spec.minPrice = nums[0]; spec.maxPrice = nums[1]; }

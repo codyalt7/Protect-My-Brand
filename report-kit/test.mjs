@@ -89,8 +89,8 @@ await check('plan offers: recommended + upgrade + protection, each with its own 
     assert(html.includes(label), `missing offer button "${label}"`);
     assert(html.includes(url), `missing checkout link ${url}`);
   }
-  assert(html.includes('+$1,250/mo over Repair Core'), 'upgrade difference missing');
-  assert(html.includes('Together with Repair Core: $2,997/mo'), 'protection total missing');
+  assert(html.includes('+$1,250 every 28 days over Repair Core'), 'upgrade difference missing');
+  assert(html.includes('Together with Repair Core: $2,997 every 28 days'), 'protection total missing');
   const mail = files['email-report.html'].replace(/&#x2F;/g, '/');
   assert(mail.includes('Start Repair Core') && mail.includes('Upgrade to Repair Plus') && mail.includes('Add Protect Managed'), 'email offers missing');
   assert(files['email-report.txt'].includes('Upgrade to Repair Plus: https://checkout.example.com/pmb/upgrade'), 'text email offers missing');
