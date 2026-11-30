@@ -17,7 +17,8 @@ export type Guide = {
 };
 
 const modules = import.meta.glob('../content/guides/*.md', { eager: true }) as Record<string, any>;
-const iso = (d: unknown) => (d instanceof Date ? d.toISOString().slice(0, 10) : String(d ?? ''));
+// Front matter dates can arrive as Date objects or ISO strings; keep YYYY-MM-DD.
+const iso = (d: unknown) => { const s = d instanceof Date ? d.toISOString() : String(d ?? ''); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''; };
 
 const ALL: Guide[] = Object.entries(modules).map(([file, m]) => {
   const f = m.frontmatter ?? {};
