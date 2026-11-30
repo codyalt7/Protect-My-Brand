@@ -101,6 +101,12 @@
     window.gtag('js', new Date());
     window.gtag('config', config.googleAdsId, { allow_enhanced_conversions: !!config.enhancedConversions });
     if (config.ga4Id) window.gtag('config', config.ga4Id);
+    // Google Tag Manager: the standard start event, then the container. Consent Mode
+    // defaults are already set above, so tags inside GTM follow the visitor's choice.
+    if (config.gtmId) {
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      loadScript('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(config.gtmId));
+    }
   }
 
   // The OpenAI pixel has no consent-mode equivalent, so it waits for consent.
@@ -137,6 +143,12 @@
   window.pmbTrack = function (name, params) {
     safe(function () {
       if (window.PMB_DEBUG_EVENTS) window.PMB_DEBUG_EVENTS.push([name, params || {}]);
+      // GTM sees every site event as pmb_<name> (no names or emails are ever passed here).
+      if (config.loadTags && config.gtmId) {
+        var gtmEvent = { event: 'pmb_' + name };
+        Object.keys(params || {}).forEach(function (key) { gtmEvent[key] = params[key]; });
+        window.dataLayer.push(gtmEvent);
+      }
       if (!config.loadTags || !config.ga4Id) return;
       var payload = {};
       Object.keys(params || {}).forEach(function (key) { payload[key] = params[key]; });
@@ -156,6 +168,8 @@
       safe(function () {
         if (!config.loadTags) return finish();
         if (config.enhancedConversions && email) window.gtag('set', 'user_data', { email: String(email).trim().toLowerCase() });
+        // For GTM triggers: the lead, with its id only (the email stays with Google Ads' hashed enhanced conversions).
+        if (config.gtmId) window.dataLayer.push({ event: 'pmb_lead', submission_id: submissionId ? String(submissionId) : '' });
         var payload = { send_to: config.adsLeadConversion, event_callback: finish };
         if (submissionId) payload.transaction_id = String(submissionId);
         window.gtag('event', 'conversion', payload);

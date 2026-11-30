@@ -523,7 +523,7 @@ await test('Preview host: no intake call, honest preview-only message', async (b
   assert(log.intake.length === 0 && log.tagLoads.length === 0 && log.lead.length === 0, 'preview host made live calls');
 });
 
-await test('Production: Google tag + ChatGPT pixel load on every public page; consent decline blocks the pixel', async (browser) => {
+await test('Production: Google tag, Tag Manager and ChatGPT pixel load on every public page; consent decline blocks the pixel', async (browser) => {
   const { page, log } = await setup(browser, { intake: accepted });
   for (const path of ['/', '/services/build-visibility', '/compare', '/lp/creators']) {
     log.tagLoads.length = 0;
@@ -531,7 +531,11 @@ await test('Production: Google tag + ChatGPT pixel load on every public page; co
     await page.waitForTimeout(150);
     assert(log.tagLoads.some((u) => u.includes('gtag/js?id=AW-16453829164')), `Google tag missing on ${path}`);
     assert(log.tagLoads.some((u) => u.includes('oaiq.min.js')), `ChatGPT pixel missing on ${path}`);
+    assert(log.tagLoads.some((u) => u.includes('gtm.js?id=GTM-KS5CKFV5')), `Tag Manager missing on ${path}`);
   }
+  // GTM starts after the consent defaults, so its tags follow the visitor's choice.
+  const order = await page.evaluate(() => window.dataLayer.map((x) => (x && x.event) || (x && x[0] === 'consent' ? 'consent-' + x[1] : '')).filter(Boolean));
+  assert(order.indexOf('consent-default') > -1 && order.indexOf('consent-default') < order.indexOf('gtm.js'), 'GTM started before the consent defaults: ' + order.join(','));
   const declined = await setup(browser, { intake: accepted, consent: 'denied' });
   await declined.page.goto(PROD + '/');
   await declined.page.waitForTimeout(150);

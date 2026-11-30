@@ -46,6 +46,9 @@
     // can never fire production conversions (brief §9, §13.6).
     loadTags: productionHost,
     googleAdsId: 'AW-16453829164',
+    // Google Tag Manager container (Cody, 30 Nov 2026). Loads after the consent defaults,
+    // production hosts only. Site events reach it as pmb_* dataLayer events.
+    gtmId: 'GTM-KS5CKFV5',
     adsLeadConversion: 'AW-16453829164/OSawCO70iYIdEKyE5qU9',
     chatgptPixelId: 'Uv7pSuyUxnPS3AhEBAmaQ3',
     // GA4 measurement ID from Cody, e.g. 'G-XXXXXXXXXX'. Empty = GA4 off.
