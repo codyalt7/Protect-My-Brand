@@ -57,10 +57,10 @@
     // notes field. Off: the final handoff says not to change the payload
     // unilaterally, so the intake matches the live site exactly until approved.
     notePathInIntake: false,
-    // Needs Branden: send the matching details (social username, workplace or
-    // business, website) in the API's structured handles / businesses /
-    // website_domain fields as well as the notes, so his searches use them.
-    sendIdentityFields: false,
+    // Approved (Cody and Branden, 30 Nov 2026): send the matching details (social
+    // username, workplace or business, website) in the API's structured handles /
+    // businesses / website_domain fields as well as the notes, so his searches use them.
+    sendIdentityFields: true,
     // Needs Branden: send UTMs / gclid / landing page with the intake. Off until
     // the API confirms it accepts the extra field. Attribution is still stored
     // first-party in localStorage either way.

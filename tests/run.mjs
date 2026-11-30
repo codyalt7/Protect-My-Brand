@@ -144,12 +144,13 @@ await test('Home hero → dialog → accepted scan: same payload, conversions fi
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
   assert(log.intake.length === 1, `expected 1 intake call, got ${log.intake.length}`);
   const body = log.intake[0].body;
-  const expectedKeys = ['display_name', 'business_name', 'intake_version', 'age', 'age_range', 'social_profile', 'specific_issue', 'primary_concern', 'concerns', 'handles', 'city', 'state', 'email', 'website_domain', 'submission_id', 'client_request_id', 'captcha_token', 'search_consent'];
+  // Approved 30 Nov 2026 (Cody and Branden): structured identity fields (sendIdentityFields).
+  const expectedKeys = ['display_name', 'business_name', 'intake_version', 'age', 'age_range', 'social_profile', 'specific_issue', 'primary_concern', 'concerns', 'handles', 'city', 'state', 'email', 'website_domain', 'submission_id', 'client_request_id', 'captcha_token', 'search_consent', 'businesses'];
   assert(JSON.stringify(Object.keys(body)) === JSON.stringify(expectedKeys), 'payload keys changed: ' + Object.keys(body).join(','));
   assert(log.intake[0].origin === PROD_API && log.intake[0].path === '/public/free-scan', 'wrong intake endpoint');
   assert(body.display_name === 'Alex Rivera' && body.business_name === null && body.intake_version === 2 && body.age === null, 'fixed fields wrong');
   assert(body.age_range === '35-44' && body.city === 'Miami' && body.state === 'FL' && body.email === 'test@example.com', 'form fields wrong: ' + JSON.stringify({ age: body.age_range, city: body.city, state: body.state, email: body.email }));
-  assert(body.social_profile === '@testhandle' && body.primary_concern === '' && body.website_domain === '' && body.handles.length === 0, 'optional fields wrong');
+  assert(body.social_profile === '@testhandle' && body.primary_concern === '' && body.website_domain === 'example.com' && JSON.stringify(body.handles) === '["testhandle"]' && JSON.stringify(body.businesses) === '[]', 'optional fields wrong: ' + JSON.stringify([body.handles, body.businesses, body.website_domain]));
   assert(JSON.stringify(body.concerns) === JSON.stringify(['bad_reviews', 'arrest_court', 'old_news', 'explicit_content', 'negative_articles']), 'concerns list changed');
   assert(body.specific_issue === 'Other names: Tester\nWebsite or business: example.com', 'notes not built like the live client: ' + JSON.stringify(body.specific_issue));
   assert(body.captcha_token === 'test-turnstile-token' && body.search_consent === true, 'captcha/consent wrong');
@@ -272,7 +273,7 @@ await test('Presence variant (/lp/local-business): presence copy + notes pre-fil
   assert(log.intake[0].path === '/public/free-scan', 'presence used a different endpoint');
   assert(log.intake[0].body.specific_issue.startsWith('Presence scan: check for a missing or unclaimed Business Profile and a thin name search.'), 'presence note missing: ' + JSON.stringify(log.intake[0].body.specific_issue));
   assert(!/Audit path:/.test(log.intake[0].body.specific_issue), 'unapproved Audit path line reached the API');
-  assert(Object.keys(log.intake[0].body).length === 18, 'an API field was added');
+  assert(Object.keys(log.intake[0].body).length === 19, 'an API field was added or removed');
 });
 
 await test('/free-scan?variant=presence swaps the page headline', async (browser) => {
@@ -318,7 +319,7 @@ await test('Common names: matching help opens, asks once for a detail, then subm
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
   assert(log.intake.length === 1, `expected 1 intake call, got ${log.intake.length}`);
   const body = log.intake[0].body;
-  assert(!('businesses' in body) && body.handles.length === 0 && body.website_domain === '' && body.specific_issue === '', 'payload changed: ' + JSON.stringify(body).slice(0, 200));
+  assert(JSON.stringify(body.businesses) === '[]' && body.handles.length === 0 && body.website_domain === '' && body.specific_issue === '', 'payload changed: ' + JSON.stringify(body).slice(0, 200));
 });
 
 await test('Common names: a workplace answer goes in the existing notes line; uncommon and business names are not prompted', async (browser) => {
@@ -353,7 +354,7 @@ await test('Common names: a workplace answer goes in the existing notes line; un
   assert(/Business website/.test(await biz.page.textContent('#scanWebsiteLabel')), 'business label not set');
 });
 
-await test('sendIdentityFields (off by default): when on, handles, businesses and website_domain are filled', async (browser) => {
+await test('sendIdentityFields (on): handles, businesses and website_domain are filled from the form', async (browser) => {
   const { page, log } = await setup(browser, { intake: accepted });
   await page.goto(PROD + '/free-scan');
   await page.evaluate(() => { window.PMB_CONFIG.sendIdentityFields = true; });
@@ -400,7 +401,7 @@ await test('Contractors lander: presence audit copy, same endpoint and payload s
   assert(await page.textContent('#scanTitle') === 'Start your free presence audit.', 'presence title missing');
   await fillAndSubmit(page, {});
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
-  assert(log.intake[0].path === '/public/free-scan' && Object.keys(log.intake[0].body).length === 18, 'contract changed');
+  assert(log.intake[0].path === '/public/free-scan' && Object.keys(log.intake[0].body).length === 19, 'contract changed');
   assert(log.intake[0].body.specific_issue.startsWith('Presence scan:'), 'presence note missing');
 });
 
