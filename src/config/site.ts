@@ -25,7 +25,12 @@ export const SITE = {
   country: 'US',
   /** Locked. Do not rewrite. Used in footer, Home <title>, Home og:title, schema slogan. */
   tagline: 'Protect My Brand: your name, fixed and built in Google and AI search.',
-  ogImage: 'https://www.protectmybrand.com/og.png',
+  // Share card (versioned, so apps that cached the old site's preview fetch it again).
+  ogImage: 'https://www.protectmybrand.com/share/pmb-home-v2.png',
+  ogImageAlt: 'ProtectMyBrand, Reputation Intelligence. Be Found. Be Trusted. Be Protected.',
+  // The free audit's own card: free-scan and the ad landers.
+  ogImageAudit: 'https://www.protectmybrand.com/share/pmb-free-audit-v2.png',
+  ogImageAuditAlt: 'ProtectMyBrand free audit: What do people find when they search you? Google results and AI answers, checked and verified.',
   /** Required promise, word for word, on Home, Free Scan, and every lander. */
   promise: 'Free scan. No sales call required. If we do not find a real problem, we will tell you.',
   /** Lead magnet and CTA (master brief §01). */
