@@ -165,7 +165,7 @@ export function validateReport(r, plans = null, config = {}) {
     else {
       if (plan.purchase === 'apply' && e.checkout_url) errors.push(`${plan.name} is by application: it cannot carry a checkout link`);
       if (plan.purchase === 'quote' && !e.checkout_url) warnings.push(`${plan.name} is priced per case and has no case checkout link: the report will offer a call instead`);
-      if (plan.purchase === 'checkout' && !e.checkout_url && !plan.checkout_url) warnings.push(`${plan.name} has no checkout link yet (set checkoutUrl in src/data/pricing.ts): the report will offer a reply instead`);
+      if (plan.purchase === 'checkout' && !e.checkout_url && !plan.checkout_url) warnings.push(`${plan.name} has no published checkout link (checkout stays off on the site until payments go live, or none is set in src/data/pricing.ts): the report will offer a reply instead`);
     }
     if (plan && e.upgrade_checkout_url && !plan.upgrade_to) errors.push(`${plan.name} has no upgrade tier, so upgrade_checkout_url is not used`);
     if (plan && (e.protect_checkout_url || e.bundle_checkout_url) && !plan.offers_protect) errors.push(`${plan.name} does not offer the Protect add-on`);
