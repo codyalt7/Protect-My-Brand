@@ -257,10 +257,20 @@ function bottomLineView(r, cfg, engagement, advisor) {
   if (s.negatives) {
     tone = s.high ? 'serious' : 'warn';
     headline = s.negPages === 1 ? `1 harmful result is on page one when people search ${nm}.` : `${s.negPages} harmful results are on page one when people search ${nm}.`;
+    // Removal is counted per finding (an issue can cover several results, or a result
+    // that isn't harmful, such as an incomplete AI answer), so say so: the counts then
+    // add up to the number of issues, not to the harmful results in the headline.
+    const issues = r.findings.length;
+    const parts = [
+      may ? `${may} may qualify for removal or correction` : '',
+      not ? `${not} can't be removed, but can be pushed down below results you control` : '',
+    ].filter(Boolean);
+    const removal = !parts.length ? ''
+      : issues === 1 ? `The issue in this report ${may ? 'may qualify for removal or correction' : "can't be removed, but can be pushed down below results you control"}.`
+      : `Of the ${issues} issues in this report, ${parts.join('; ')}.`;
     text = [
       s.high ? `${s.high} of them ${s.high === 1 ? 'is' : 'are'} serious.` : '',
-      may ? `${may} may qualify for removal or correction.` : '',
-      not ? `${not} can't be removed, but can be pushed down below results you control.` : '',
+      removal,
       'Until something outranks them, this is what people read before they contact you.',
     ].filter(Boolean).join(' ');
   } else if (s.visibility < 70) {
