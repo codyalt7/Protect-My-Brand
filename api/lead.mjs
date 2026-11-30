@@ -11,7 +11,7 @@ export async function POST(request) {
   let body;
   try { body = JSON.parse(raw); } catch { return Response.json({ error: 'invalid json' }, { status: 400 }); }
   try {
-    const { status, body: out } = await handleLead({ body, db: supabase(), send: sendInngestEvent });
+    const { status, body: out } = await handleLead({ body, db: supabase(), send: sendInngestEvent, origin: request.headers.get('origin') || '' });
     return Response.json(out, { status });
   } catch (e) {
     console.error('lead', e);

@@ -51,6 +51,13 @@ await check('lead: stored and handed to the flows only after the scanner confirm
   const r = await handleLead({ body: lead, db, send: async (...a) => sent.push(a), fetchImpl: f });
   assert(r.status === 202 && r.body.stored, JSON.stringify(r));
   assert(f.calls[0].url === 'https://fabulous-comfort-production-e923.up.railway.app/public/free-scan/session' && f.calls[0].init.headers.authorization === 'Bearer tok', 'session check wrong');
+  assert(f.calls[0].init.headers.origin === 'https://www.protectmybrand.com', 'scanner needs an allowed origin: ' + f.calls[0].init.headers.origin);
+  const f2 = fakeFetch();
+  await handleLead({ body: { ...lead, environment: 'staging', submission_id: 'sub-st' }, db: fakeDb(), send: async () => {}, fetchImpl: f2, origin: 'https://protect-my-brand-v2.vercel.app' });
+  assert(f2.calls[0].url.startsWith('https://fabulous-comfort-staging.up.railway.app/') && f2.calls[0].init.headers.origin === 'https://protect-my-brand-v2.vercel.app', 'staging origin wrong');
+  const f3 = fakeFetch();
+  await handleLead({ body: { ...lead, environment: 'staging', submission_id: 'sub-st2' }, db: fakeDb(), send: async () => {}, fetchImpl: f3, origin: 'https://evil.example' });
+  assert(f3.calls[0].init.headers.origin === 'https://protect-my-brand-v2.vercel.app', 'unknown origin passed through');
   assert(db.t.people[0].email === 'pat@pmb-test.io' && db.t.people[0].first_name === 'Pat', JSON.stringify(db.t.people));
   assert(db.t.audits[0].submission_id === 'sub-1' && db.t.audits[0].audit_type === 'personal' && db.t.audits[0].status === 'requested', JSON.stringify(db.t.audits));
   assert(sent.length === 1 && sent[0][0] === 'pmb/lead.created' && sent[0][3] === 'lead-sub-1' && sent[0][1].first === 'Pat', JSON.stringify(sent));
