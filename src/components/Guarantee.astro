@@ -3,7 +3,7 @@
 // of the claim: scripts/check-copy.mjs only allows "guarantee" on a page that renders
 // this block (data-guarantee-terms).
 import Icon from './Icon.astro';
-import { GUARANTEES, NEVER, PROOF, type GuaranteeKind } from '../data/claims';
+import { GUARANTEES, NEVER, PROOF, proofOn, type GuaranteeKind } from '../data/claims';
 
 interface Props { kinds?: GuaranteeKind[]; title?: string; id?: string; never?: boolean }
 const { kinds = ['removal', 'repair', 'build', 'protect'], title = 'Our guarantee', id, never = true } = Astro.props;
@@ -11,7 +11,7 @@ const items = kinds.map((k) => GUARANTEES[k]);
 ---
 <div class="guarantee" id={id} data-guarantee-terms>
   <h3><Icon name="checkCircle" />{title}</h3>
-  <p class="g-proof">{PROOF}</p>
+  {proofOn() && <p class="g-proof">{PROOF}</p>}
   <ul class="g-list">
     {items.map((g) => (
       <li>

@@ -3,7 +3,7 @@
 // left column says what the report covers while the sample report sits beside it.
 // kind "presence" (Build pages and presence landers) swaps reviews and legal for
 // profiles, listings and the Business Profile.
-import { claimsOn, PROOF } from '../data/claims';
+import { proofOn, PROOF } from '../data/claims';
 interface Props { kind?: 'repair' | 'presence'; class?: string }
 const { kind = 'repair', class: className } = Astro.props;
 
@@ -51,7 +51,7 @@ const ITEMS = kind === 'presence'
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
     <span>Private report to your email only, aimed at about 20 minutes. Every finding has a link and a date.</span>
   </p>
-  {claimsOn() && <p class="ac-proof">{PROOF}</p>}
+  {proofOn() && <p class="ac-proof">{PROOF}</p>}
 </div>
 
 <style>

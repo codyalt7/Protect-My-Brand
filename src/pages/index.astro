@@ -12,7 +12,7 @@ import { publicPlans } from '../data/pricing';
 import HomeCompare from '../components/HomeCompare.astro';
 import { readyFocusRows } from '../data/compare';
 import { DECISIONS } from '../config/site';
-import { claimsOn, N, GUARANTEES } from '../data/claims';
+import { claimsOn, proofOn, N, GUARANTEES } from '../data/claims';
 
 // Comparison module sits inside section 4, after How it works (no seventh section).
 const showCompare = DECISIONS.homeCompare && readyFocusRows().length >= 3;
@@ -53,7 +53,7 @@ const faqs: QA[] = [
   {
     q: 'How long does it take?',
     a: claimsOn()
-      ? `Your audit report lands in about 20 minutes. ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days, and Repair comes with a written guarantee: off page one in ${N.repairDays} days, or your money back.`
+      ? `Your audit report lands in about 20 minutes.${proofOn() ? ` ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days, and` : ''} Repair comes with a written guarantee: off page one in ${N.repairDays} days, or your money back.`
       : 'The audit report is aimed at about 20 minutes. Repair and presence work usually take months. We will not give a date for a result to move.',
   },
 ];

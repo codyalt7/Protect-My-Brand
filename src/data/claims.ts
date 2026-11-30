@@ -14,20 +14,23 @@
  * read the terms once before CLAIMS_LIVE goes true.
  */
 
-export const CLAIMS_LIVE = false;
+/**
+ * Guarantees and timeframes are promises we commit to, with their terms beside them.
+ * Live since 30 Nov 2026 (Cody, confirmed with his partner).
+ */
+export const CLAIMS_LIVE = true;
 
 /**
- * Set true only when every figure in N below comes from our own case records (the
- * brackets that marked them as placeholders are gone, so this is the guard now).
- * Turning CLAIMS_LIVE on without it stops the build.
+ * The three track-record figures (resultsHandled, removalRate, movedPct with
+ * firstMoveDays) state what we have already done, so they show only when they come
+ * from our own case records. Until then the copy that uses them is left out.
  */
-export const NUMBERS_FROM_RECORDS = false;
-if (CLAIMS_LIVE && !NUMBERS_FROM_RECORDS) {
-  throw new Error('claims.ts: CLAIMS_LIVE is on but NUMBERS_FROM_RECORDS is false. Replace the target figures in N with numbers from our records, then set NUMBERS_FROM_RECORDS = true.');
-}
+export const STATS_FROM_RECORDS = false;
 
-/** True on the live site only when CLAIMS_LIVE is on; always true in a drafts preview build. */
+/** Guarantees: on the live site when CLAIMS_LIVE; always in a drafts preview build. */
 export const claimsOn = () => CLAIMS_LIVE || process.env.PMB_SHOW_DRAFTS === '1';
+/** Track-record figures: only when they come from our records (or in a drafts preview). */
+export const proofOn = () => (claimsOn() && STATS_FROM_RECORDS) || process.env.PMB_SHOW_DRAFTS === '1';
 
 /** Numbers. Replace every [bracket] with a figure from our own records. */
 export const N = {
