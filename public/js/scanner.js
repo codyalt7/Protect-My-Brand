@@ -559,7 +559,8 @@
           audit_type: scan.auditPath === 'business' ? 'business' : 'personal',
           submission_id: scan.submissionId,
           scan_session_token: scan.scanSessionToken,
-          concerns: scan.concerns || []
+          concerns: scan.concerns || [],
+          ga_client_id: typeof window.PMB_GA_CLIENT_ID === 'function' ? window.PMB_GA_CLIENT_ID() : ''
         })
       }).catch(function () {});
     } catch (_) {}

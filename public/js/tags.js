@@ -139,6 +139,12 @@
     if (next === 'granted') safe(loadChatGptPixel);
   }
 
+  // GA client ID from the _ga cookie (GA1.1.<id>.<time>); only set when analytics is allowed.
+  window.PMB_GA_CLIENT_ID = function () {
+    var m = safe(function () { return document.cookie.match(/(?:^|; )_ga=GA\d\.\d\.(\d+\.\d+)/); });
+    return m ? m[1] : '';
+  };
+
   // 4. Event helper. GA4 events go to GA4 only; nothing fires off production.
   window.pmbTrack = function (name, params) {
     safe(function () {
