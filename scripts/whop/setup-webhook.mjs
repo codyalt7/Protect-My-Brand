@@ -1,5 +1,6 @@
 // Creates the Whop webhook that points at our payment endpoint, and stores its
-// signing secret in Vercel as WHOP_WEBHOOK_SECRET. The secret is never printed.
+// signing secret in Vercel: WHOP_WEBHOOK_SECRET for live Whop, WHOP_SANDBOX_WEBHOOK_SECRET
+// for the sandbox (one endpoint verifies both). The secret is never printed.
 //
 //   npm run whop:webhook -- --url https://protect-my-brand-v2.vercel.app/api/whop-webhook
 //
@@ -57,8 +58,9 @@ if (!hook.webhook_secret) throw new Error('Whop did not return a webhook secret'
 console.log(`created webhook ${hook.id} -> ${hook.url}`);
 console.log(`events: ${(hook.events ?? []).join(', ')}`);
 
-const target = production ? ['production'] : ['production', 'preview'];
+const target = ['production', 'preview'];
+const secretName = production ? 'WHOP_WEBHOOK_SECRET' : 'WHOP_SANDBOX_WEBHOOK_SECRET';
 await call('https://api.vercel.com', VERCEL_HEADERS, 'POST', `/v10/projects/${VERCEL_PROJECT}/env?teamId=${VERCEL_TEAM}&upsert=true`, {
-  key: 'WHOP_WEBHOOK_SECRET', value: hook.webhook_secret, type: 'encrypted', target,
+  key: secretName, value: hook.webhook_secret, type: 'sensitive', target,
 });
-console.log(`saved WHOP_WEBHOOK_SECRET in Vercel (${target.join(', ')}); redeploy for it to take effect`);
+console.log(`saved ${secretName} in Vercel (${target.join(', ')}); redeploy for it to take effect`);

@@ -31,7 +31,7 @@ function fakeDb({ failOn } = {}) {
   };
 }
 
-const env = { WHOP_WEBHOOK_SECRET: SECRET, WHOP_ENVIRONMENT: 'sandbox' };
+const env = { WHOP_SANDBOX_WEBHOOK_SECRET: SECRET, WHOP_ENVIRONMENT: 'sandbox' };
 let failed = 0;
 const check = async (name, fn) => { try { await fn(); console.log(`  ok  ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${e.message}`); } };
 const assert = (c, m) => { if (!c) throw new Error(m); };
@@ -88,6 +88,23 @@ await check('membership.updated with a scheduled cancellation saves it and start
   const m = db.t.memberships[0];
   assert(m.cancel_at_period_end && m.plan_name === 'Repair Intro' && m.renews_at === '2026-12-29T00:00:00Z', JSON.stringify(m));
   assert(sent[0] === 'pmb/membership.canceling', sent.join(','));
+});
+
+await check('live and sandbox webhooks share the endpoint; the verifying secret picks the environment', async () => {
+  const LIVE = 'ws_live_secret_for_unit_tests_only';
+  const liveSigner = new Webhook(Buffer.from(LIVE, 'utf8').toString('base64'));
+  const id = `msg_live_${Date.now()}`; const ts = new Date();
+  const body = JSON.stringify({ id: 'evt_live', type: 'payment.succeeded', timestamp: ts.toISOString(), data: { id: 'pay_live', customer_email: 'a@pmb-test.io', variant_id: 'plan_unknown', total: 1, currency: 'usd' } });
+  const headers = { 'webhook-id': id, 'webhook-timestamp': String(Math.floor(ts / 1000)), 'webhook-signature': liveSigner.sign(id, ts, body) };
+  const both = { WHOP_WEBHOOK_SECRET: LIVE, WHOP_SANDBOX_WEBHOOK_SECRET: SECRET };
+  const sent = [];
+  const live = await handleWhopWebhook({ rawBody: body, headers, env: both, db: fakeDb(), send: async (n, d) => sent.push(d) });
+  assert(live.status === 200 && live.body.whop_env === 'production' && sent[0].whop_env === 'production', JSON.stringify(live));
+  const sb = delivery('payment.succeeded', { id: 'pay_sb', customer_email: 'b@pmb-test.io', variant_id: 'plan_3Gf1ltmZsYWKe', total: 1, currency: 'usd' });
+  const r = await handleWhopWebhook({ ...sb, env: both, db: fakeDb(), send: async () => {} });
+  assert(r.status === 200 && r.body.whop_env === 'sandbox', JSON.stringify(r));
+  const none = await handleWhopWebhook({ ...sb, env: { WHOP_WEBHOOK_SECRET: LIVE }, db: fakeDb(), send: async () => {} });
+  assert(none.status === 401, 'sandbox delivery accepted with only the live secret');
 });
 
 await check('unknown event types are acknowledged and ignored', async () => {

@@ -1,5 +1,5 @@
 // Vercel function: POST /api/whop-webhook. Point the Whop webhook here.
-// Env: WHOP_WEBHOOK_SECRET (ws_...), WHOP_ENVIRONMENT (sandbox|production),
+// Env: WHOP_WEBHOOK_SECRET (live ws_...), WHOP_SANDBOX_WEBHOOK_SECRET (sandbox ws_...),
 // SUPABASE_URL, SUPABASE_SECRET_KEY, INNGEST_EVENT_KEY (optional until flows are live).
 
 import { handleWhopWebhook } from '../lib/whop-webhook.mjs';
