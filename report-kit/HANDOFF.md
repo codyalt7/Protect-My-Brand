@@ -50,7 +50,15 @@ It lists each item with ✓ or ✗ and exits 1 if any **must** item fails:
 
 **Should** items cover the rest: ChatGPT by name, citations, star ratings, news dates, search context, removal notes and what's working.
 
-The endpoint runs the same check on every report: the response carries `readiness` (`ready`, `missing[]`), and the team gets an email when a must item is missing. Once the scanner is complete, setting `REQUIRE_SCANNER_READY=1` in Vercel makes the endpoint refuse incomplete reports with `422` instead of delivering them.
+The endpoint runs the same check on every report, and the response carries `readiness` (`ready`, `missing[]`).
+
+**Incomplete reports are refused** (`REQUIRE_SCANNER_READY=1`, on since 30 Nov 2026):
+- a report missing a must item gets `422` with the list, and nothing is saved or sent;
+- the team gets an email that a customer's report is waiting;
+- the scanner adds what's missing and sends it again;
+- the test receiver answers the same way, so you see it in staging first.
+
+Should items never block.
 
 ## Responses
 

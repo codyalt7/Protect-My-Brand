@@ -103,9 +103,12 @@ await check('scan-complete: says what the scanner left out, alerts the team, and
   assert(alerts.length === 1 && /SAMPLE-B-2207/.test(alerts[0].subject) && text.includes('AI assistant') && !/Harbor Point/.test(text + alerts[0].subject), `team alert wrong: ${text}`);
   const full = await handleScanComplete({ ...signed(report({ report_id: 'SAMPLE-B-2208' })), env: ENV, db: fakeDb(), send: async () => {}, fetchImpl: fakeFetch(), alert: async (a) => alerts.push(a) });
   assert(full.status === 202 && full.body.readiness.ready === true && alerts.length === 1, 'a complete report raised an alert');
-  const db2 = fakeDb();
-  const strict = await handleScanComplete({ ...signed(thin), env: { ...ENV, REQUIRE_SCANNER_READY: '1' }, db: db2, send: async () => {}, fetchImpl: fakeFetch(), alert: async () => {} });
-  assert(strict.status === 422 && strict.body.errors.some((e) => /AI assistant/.test(e)) && db2.t.audits.length === 0, JSON.stringify(strict.body).slice(0, 300));
+  const db2 = fakeDb(); const refusedAlerts = []; const sent2 = [];
+  const strict = await handleScanComplete({ ...signed(thin), env: { ...ENV, REQUIRE_SCANNER_READY: '1' }, db: db2, send: async (...x) => sent2.push(x), fetchImpl: fakeFetch(), alert: async (a) => refusedAlerts.push(a) });
+  assert(strict.status === 422 && strict.body.errors.some((e) => /AI assistant/.test(e)) && db2.t.audits.length === 0 && sent2.length === 0, JSON.stringify(strict.body).slice(0, 300));
+  assert(refusedAlerts.length === 1 && /refused/.test(refusedAlerts[0].subject) && /NOT received/.test(refusedAlerts[0].lines.join('\n')), 'no team alert for a refused report');
+  const okStrict = await handleScanComplete({ ...signed(report({ report_id: 'SAMPLE-B-2209' })), env: { ...ENV, REQUIRE_SCANNER_READY: '1' }, db: fakeDb(), send: async () => {}, fetchImpl: fakeFetch(), alert: async (a) => refusedAlerts.push(a) });
+  assert(okStrict.status === 202 && refusedAlerts.length === 1, 'a complete report was refused');
 });
 
 await check('scan-check (test receiver): own secret, full check and render, nothing saved or sent', async () => {
@@ -117,6 +120,9 @@ await check('scan-check (test receiver): own secret, full check and render, noth
   assert(r.status === 200 && r.body.dry_run && r.body.plan === 'Repair Core' && r.body.rule === 'R7' && r.body.scores.reputation.value === 49 && r.body.readiness.ready, JSON.stringify(r.body).slice(0, 300));
   assert(r.body.files['report.html'].includes('What AI says about you') && /Harbor Point Roofing/.test(r.body.email_subject + r.body.files['email-report.txt']), 'render missing');
   assert(f.emails().length === 0 && f.calls?.length !== 0, 'the test receiver sent email');
+  const thin = report(); delete thin.ai_answers;
+  const strict = await handleScanCheck({ ...signed(thin, 'check-secret'), env: { ...CHECK, REQUIRE_SCANNER_READY: '1' }, fetchImpl: fakeFetch() });
+  assert(strict.status === 422 && strict.body.dry_run && strict.body.errors.some((e) => /AI assistant/.test(e)), 'test receiver does not mirror the live refusal');
   const broken = report(); broken.findings[0].evidence = ['r99'];
   const bad = await handleScanCheck({ ...signed(broken, 'check-secret'), env: CHECK, fetchImpl: fakeFetch() });
   assert(bad.status === 422 && bad.body.errors.some((e) => /r99/.test(e)), JSON.stringify(bad.body).slice(0, 200));
