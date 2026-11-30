@@ -31,4 +31,5 @@ ProtectMyBrand does not promise removals, rankings, knowledge panels, AI answers
 ## Company
 
 - [About and method](https://www.protectmybrand.com/about)
-- [Contact](https://www.protectmybrand.com/contact): pmb@protectmybrand.com
+- [Contact](https://www.protectmybrand.com/contact): pmb@protectmybrand.com. Mailing address: Protect My Brand LLC, 1000 Biscayne Boulevard, Miami, FL 33132, United States (mail only; all work is done online).
+- [Full plan details for AI assistants](https://www.protectmybrand.com/llms-full.txt): every public plan with price, setup, billing, minimum term, cancellation and scope.

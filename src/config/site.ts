@@ -15,6 +15,10 @@ export const SITE = {
   legalName: 'Protect My Brand LLC',
   url: 'https://www.protectmybrand.com',
   email: 'pmb@protectmybrand.com',
+  // Mailing address (Cody, 30 Nov 2026). Shown on the contact page, in emails and in
+  // structured data. Everything is handled online; there is no walk-in office.
+  street: '1000 Biscayne Boulevard',
+  postalCode: '33132',
   city: 'Miami',
   region: 'FL',
   regionName: 'Florida',

@@ -162,7 +162,7 @@ ul, ol { margin: 0; padding: 0; }
   backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
 }
 .site-header .container { height: 100%; display: flex; align-items: center; gap: 16px; }
-.brand { display: inline-flex; align-items: center; color: var(--navy); text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); text-decoration: none; white-space: nowrap; } /* 44px: comfortable tap target on phones */
 .brand:hover { color: var(--navy); }
 .logo-compact { display: block; height: 30px; width: auto; }
 .logo-mark { display: block; height: 32px; width: auto; }
@@ -722,3 +722,11 @@ sup { font-size: 12px; line-height: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
 }
+
+/* Contact page: mailing address line under the cards. */
+.contact-mail { margin-top: 28px; color: var(--slate); font-size: 0.95em; line-height: 1.55; }
+
+/* Inline text buttons (e.g. "Cookie choices" in a sentence): a larger invisible
+   tap area on phones without changing the line's layout. */
+.link-button { position: relative; }
+@media (pointer: coarse) { .link-button::after { content: ''; position: absolute; inset: -10px -6px; } }

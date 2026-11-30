@@ -9,7 +9,7 @@ import Limits from '../components/Limits.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { SITE, DECISIONS, applyHref } from '../config/site';
 import { publicPlans, type Plan } from '../data/pricing';
-import { breadcrumbSchema, faqSchema, type QA } from '../lib/schema';
+import { breadcrumbSchema, faqSchema, pricingCatalogSchema, type QA } from '../lib/schema';
 
 export function getStaticPaths() {
   return publicPlans().length ? [{ params: { pricing: 'pricing' } }] : [];
@@ -54,7 +54,7 @@ const faqs: QA[] = [
   description="Starting prices for Repair, Build, Protect and Owner + Business, with setup, billing, term and cancellation stated. Crisis is quoted per project."
   path="/pricing"
   pageType="pricing"
-  schema={[faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }])]}
+  schema={[pricingCatalogSchema(), faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }])]}
 >
   <section class="page-hero">
     <div class="container">

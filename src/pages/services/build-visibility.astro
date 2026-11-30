@@ -40,7 +40,7 @@ const groups = [
   pageType="service"
   variant="presence"
   schema={[
-    serviceSchema({ name: 'Build (Google Fix)', serviceType: 'Online presence and branded search buildout', description, path }),
+    serviceSchema({ name: 'Build (Google Fix)', serviceType: 'Online presence and branded search buildout', description, path, plans: ['build'] }),
     faqSchema(faqs),
     breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Build', path }]),
   ]}

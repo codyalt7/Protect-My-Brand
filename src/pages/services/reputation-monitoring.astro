@@ -21,7 +21,7 @@ const faqs: QA[] = [
   path={path}
   pageType="service"
   schema={[
-    serviceSchema({ name: 'Reputation Monitoring (Protect)', serviceType: 'Online reputation monitoring', description, path }),
+    serviceSchema({ name: 'Reputation Monitoring (Protect)', serviceType: 'Online reputation monitoring', description, path, plans: ['protect'] }),
     faqSchema(faqs),
     breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Protect', path }]),
   ]}

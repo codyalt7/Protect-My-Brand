@@ -62,11 +62,18 @@ const organization = {
   slogan: SITE.tagline,
   address: {
     '@type': 'PostalAddress',
+    streetAddress: SITE.street,
+    postalCode: SITE.postalCode,
     addressLocality: SITE.city,
     addressRegion: SITE.region,
     addressCountry: SITE.country,
   },
-  areaServed: 'US',
+  areaServed: { '@type': 'Country', name: 'United States' },
+  knowsAbout: [
+    'Online reputation management', 'Reputation repair', 'Removing negative search results', 'Suppressing negative search results',
+    'Reputation monitoring', 'Google Business Profile', 'Branded search', 'AI search visibility', 'Generative engine optimization',
+    'Review management', 'Personal information removal', 'Crisis communications',
+  ],
   contactPoint: { '@type': 'ContactPoint', email: SITE.email, contactType: 'customer support', availableLanguage: 'en' },
   ...(DECISIONS.sameAs.length ? { sameAs: DECISIONS.sameAs } : {}),
 };
@@ -80,6 +87,9 @@ const jsonLd = [organization, ...schema];
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />}
+    <meta property="og:locale" content="en_US" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text summary for AI assistants" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={ogTitle} />

@@ -15,7 +15,8 @@
     "whop:sync": "NODE_USE_ENV_PROXY=1 node scripts/whop/sync-plans.mjs",
     "whop:webhook": "NODE_USE_ENV_PROXY=1 node scripts/whop/setup-webhook.mjs",
     "test:flows": "node tests/flows.unit.mjs && node tests/flows-email.unit.mjs && node tests/report-delivery.unit.mjs",
-    "flows:live-check": "NODE_USE_ENV_PROXY=1 node scripts/flows/live-check.mjs"
+    "flows:live-check": "NODE_USE_ENV_PROXY=1 node scripts/flows/live-check.mjs",
+    "seo:indexnow": "NODE_USE_ENV_PROXY=1 node scripts/seo/indexnow.mjs"
   },
   "engines": {
     "node": ">=22"

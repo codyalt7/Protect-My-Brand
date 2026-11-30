@@ -1,4 +1,5 @@
 import { SITE } from '../config/site';
+import { publicPlans, type Plan } from '../data/pricing';
 
 export type QA = { q: string; a: string };
 
@@ -12,15 +13,63 @@ export const faqSchema = (items: QA[]) => ({
   })),
 });
 
-export const serviceSchema = (opts: { name: string; serviceType: string; description: string; path: string }) => ({
+/** A plan as a schema.org Offer. Fixed prices are exact; "From" and ranges become min/max. */
+export function planOffer(p: Plan) {
+  const nums = (p.price.match(/[\d,]+/g) ?? []).map((n) => Number(n.replace(/,/g, '')));
+  const unit = p.per === '/mo' ? 'MONTH' : p.per === 'every 29 days' ? 'every 29 days' : p.per === 'one-time setup' ? 'one-time setup' : p.per;
+  const spec: Record<string, unknown> = { '@type': 'UnitPriceSpecification', priceCurrency: 'USD', unitText: unit };
+  if (/^From /.test(p.price) && nums[0]) spec.minPrice = nums[0];
+  else if (nums.length === 2) { spec.minPrice = nums[0]; spec.maxPrice = nums[1]; }
+  else if (nums.length === 1) spec.price = nums[0];
+  return {
+    '@type': 'Offer',
+    name: p.name,
+    description: [p.scope, p.setup].filter(Boolean).join('. '),
+    url: `${SITE.url}/pricing`,
+    priceCurrency: 'USD',
+    ...(typeof spec.price === 'number' ? { price: spec.price } : {}),
+    priceSpecification: spec,
+    availability: 'https://schema.org/InStock',
+    seller: { '@id': `${SITE.url}/#organization` },
+  };
+}
+
+export const serviceSchema = (opts: { name: string; serviceType: string; description: string; path: string; plans?: Plan['service'][] }) => {
+  const plans = (opts.plans ?? []).flatMap((s) => publicPlans(s));
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: opts.name,
+    serviceType: opts.serviceType,
+    description: opts.description,
+    url: SITE.url + opts.path,
+    provider: { '@id': `${SITE.url}/#organization` },
+    areaServed: { '@type': 'Country', name: 'United States' },
+    ...(plans.length ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: `${opts.name} plans`, itemListElement: plans.map(planOffer) } } : {}),
+  };
+};
+
+/** Every public plan, grouped by service, for the pricing page. */
+export const pricingCatalogSchema = () => {
+  const groups: [Plan['service'], string][] = [['repair', 'Repair'], ['owner', 'Owner + Business'], ['build', 'Build'], ['protect', 'Protect'], ['crisis', 'Crisis']];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'OfferCatalog',
+    name: `${SITE.name} plans and prices`,
+    url: `${SITE.url}/pricing`,
+    itemListElement: groups
+      .map(([service, name]) => ({ name, plans: publicPlans(service) }))
+      .filter((g) => g.plans.length)
+      .map((g) => ({ '@type': 'OfferCatalog', name: g.name, itemListElement: g.plans.map(planOffer) })),
+  };
+};
+
+export const contactPageSchema = () => ({
   '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: opts.name,
-  serviceType: opts.serviceType,
-  description: opts.description,
-  url: SITE.url + opts.path,
-  provider: { '@id': `${SITE.url}/#organization` },
-  areaServed: { '@type': 'Country', name: 'United States' },
+  '@type': 'ContactPage',
+  name: `Contact ${SITE.name}`,
+  url: `${SITE.url}/contact`,
+  about: { '@id': `${SITE.url}/#organization` },
 });
 
 export const webSiteSchema = () => ({

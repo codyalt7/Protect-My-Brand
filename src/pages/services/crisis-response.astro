@@ -15,7 +15,7 @@ const description = 'If a new story or post is spreading, talk to a person. We h
   path={path}
   pageType="service"
   schema={[
-    serviceSchema({ name: 'Crisis Response', serviceType: 'Reputation crisis support', description, path }),
+    serviceSchema({ name: 'Crisis Response', serviceType: 'Reputation crisis support', description, path, plans: ['crisis'] }),
     breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Crisis', path }]),
   ]}
 >

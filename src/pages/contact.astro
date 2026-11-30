@@ -2,12 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
+import { contactPageSchema, breadcrumbSchema } from '../lib/schema';
 ---
 <Base
   title="Contact | Protect My Brand"
   description="Email pmb@protectmybrand.com, book a call, or start a free audit to see what page one says about you."
   path="/contact"
   pageType="contact"
+  schema={[contactPageSchema(), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])]}
 >
   <section class="page-hero">
     <div class="container">
@@ -38,6 +40,9 @@ import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
         <p><a href="/free-scan" data-scan-trigger>Start your free audit</a></p>
         <p>See what page one says about you, in a private report.</p>
       </div>
+    </div>
+    <div class="container">
+      <p class="contact-mail">Mailing address: {SITE.legalName}, {SITE.street}, {SITE.city}, {SITE.region} {SITE.postalCode}. For mail only; we work with clients online.</p>
     </div>
   </section>
 </Base>
