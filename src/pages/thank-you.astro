@@ -15,8 +15,19 @@ import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
     <div class="container reading">
       <p class="eyebrow">{SITE.audit}</p>
       <h1 id="thankYouHeadline">Your audit is running.</h1>
-      <p class="lede" id="thankYouDelivery">Your private report is aimed at about 20 minutes. It will be emailed to you from {SITE.email}.</p>
-      <p class="mt-16 muted">If you do not see it, check your spam or promotions folder for {SITE.email}. You can close this page; the report still arrives by email.</p>
+
+      <!-- Next step, impossible to miss (Cody, 1 Dec 2026: people kept texting "what's next?").
+           The timer is an estimate of report delivery, counted from the moment the audit was
+           accepted (sessionStorage pmbThankYouStartedAt), so a reload does not restart it. -->
+      <div class="ty-next" id="tyNext" aria-live="polite">
+        <p class="ty-label" id="tyLabel">Your report should arrive in about</p>
+        <p class="ty-time" id="tyTime" hidden><span id="tyClock">20:00</span></p>
+        <p class="ty-do" id="tyDo">Check your email in about 20 minutes.</p>
+        <p class="ty-from">It comes from <b>{SITE.email}</b>. You can close this page; the report still arrives by email.</p>
+      </div>
+
+      <p class="lede mt-24" id="thankYouDelivery">Your private report will be emailed to you from {SITE.email}.</p>
+      <p class="mt-16 muted" id="tySpam">If you do not see it, check your spam or promotions folder for {SITE.email}.</p>
 
       <div class="status-panel mt-32" id="scanStatus" hidden aria-live="polite">
         <b id="scanStatusTitle">Audit status</b>
@@ -36,3 +47,15 @@ import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
   </section>
   <script src="/js/thank-you.js" defer></script>
 </Base>
+
+<style>
+  .ty-next { margin-top: 28px; padding: 24px 24px 22px; border: 2px solid #f3c7c1; border-radius: var(--radius); background: var(--error-soft); }
+  @media (min-width: 768px) { .ty-next { padding: 30px 32px 26px; } }
+  .ty-label { margin: 0; color: var(--error); font-size: 15px; font-weight: 650; letter-spacing: .01em; text-transform: uppercase; }
+  .ty-time { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 0; color: var(--error); font-weight: 750; font-size: clamp(3.4rem, 12vw, 5rem); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .ty-time[hidden] { display: none; }
+  .ty-do { margin: 16px 0 0; color: var(--navy); font-size: clamp(1.45rem, 4.6vw, 1.9rem); font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
+  .ty-from { margin: 10px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
+  .ty-next.is-done { border-color: #c8e6d5; background: var(--ok-soft); }
+  .ty-next.is-done .ty-label, .ty-next.is-done .ty-time { color: var(--ok); }
+</style>

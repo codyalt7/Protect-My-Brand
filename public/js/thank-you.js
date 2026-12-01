@@ -1,5 +1,7 @@
 // /thank-you: personalize from sessionStorage (keys unchanged from the live site).
-// No countdown. The page never claims the report was sent; the backend emails it.
+// The red timer estimates report delivery (about 20 minutes), counted from when the audit
+// was accepted. When it runs out, it tells people to check their inbox and spam folder; it
+// never claims the report was sent (the backend emails it).
 (function () {
   var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var namePattern = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’-]{0,39}$/;
@@ -14,8 +16,41 @@
   if (headline && namePattern.test(first)) headline.textContent = first + ', your audit is running.';
   var line = document.getElementById('thankYouDelivery');
   if (line && emailPattern.test(email)) {
-    line.textContent = 'Your private report is aimed at about 20 minutes. It will be emailed to ' + email + ' from pmb@protectmybrand.com.';
+    line.textContent = 'Your private report will be emailed to ' + email + ' from pmb@protectmybrand.com.';
   }
+
+  // Delivery timer: 20 minutes from when the audit was accepted (set by scanner.js).
+  var ESTIMATE_MS = 20 * 60 * 1000;
+  var nextBox = document.getElementById('tyNext');
+  var label = document.getElementById('tyLabel');
+  var time = document.getElementById('tyTime');
+  var clock = document.getElementById('tyClock');
+  var todo = document.getElementById('tyDo');
+  var startedAt = Number(stored('pmbThankYouStartedAt')) || 0;
+  if (!startedAt || startedAt > Date.now() || Date.now() - startedAt > 24 * 60 * 60 * 1000) {
+    startedAt = Date.now();
+    try { sessionStorage.setItem('pmbThankYouStartedAt', String(startedAt)); } catch (_) {}
+  }
+  var inbox = emailPattern.test(email) ? email : 'your inbox';
+  function tick() {
+    if (!nextBox || !clock) return;
+    var left = Math.max(0, ESTIMATE_MS - (Date.now() - startedAt));
+    var minutes = Math.floor(left / 60000);
+    var seconds = Math.floor((left % 60000) / 1000);
+    clock.textContent = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+    time.hidden = false;
+    if (left > 0) {
+      label.textContent = 'Your report should arrive in about';
+      todo.textContent = 'Check your email shortly.';
+      setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+    } else {
+      nextBox.classList.add('is-done');
+      label.textContent = 'It should be there now';
+      time.hidden = true;
+      todo.textContent = 'Check ' + inbox + ' now, including spam and promotions.';
+    }
+  }
+  tick();
 
   // Optional real status (needs Branden): reads the existing session endpoint.
   var config = window.PMB_CONFIG || {};
