@@ -48,14 +48,14 @@ const REPAIR_WHY = claimsOn() ? [GUARANTEES.repair.promise, GUARANTEES.removal.p
 const PRESENCE_WHY = claimsOn() ? [GUARANTEES.build.promise, ...(proofOn() ? [PROOF] : []), ...PRESENCE_WHY_BASE.slice(0, proofOn() ? 3 : 4)] : PRESENCE_WHY_BASE;
 
 // Timeline box. With the claims on it states the guarantee; the lander renders the terms beside it.
-const REPAIR_LIMITS_BASE = 'The report is aimed at about 20 minutes. Repair work usually takes months. Search engines and publishers decide what stays and what moves. We do not promise a removal, a ranking, or a date.';
-const PRESENCE_LIMITS_BASE = 'The report is aimed at about 20 minutes. Presence work usually takes months. Google decides verification and what appears. We cannot promise a listing, a rank, a knowledge panel, or a date.';
+const REPAIR_LIMITS_BASE = 'Your report arrives by email in about 20 minutes. Repair work usually takes months. Search engines and publishers decide what stays and what moves. We do not promise a removal, a ranking, or a date.';
+const PRESENCE_LIMITS_BASE = 'Your report arrives by email in about 20 minutes. Presence work usually takes months. Google decides verification and what appears. We cannot promise a listing, a rank, a knowledge panel, or a date.';
 
 const REPAIR_LIMITS = claimsOn()
-  ? `Your report lands in about 20 minutes.${proofOn() ? ` ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days.` : ''} Repair guarantee: off page one in ${N.repairDays} days, or your money back.`
+  ? `Your report arrives by email in about 20 minutes.${proofOn() ? ` ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days.` : ''} Repair guarantee: off page one in ${N.repairDays} days, or your money back.`
   : REPAIR_LIMITS_BASE;
 const PRESENCE_LIMITS = claimsOn()
-  ? `Your report lands in about 20 minutes. Build guarantee: the profiles and listings in your plan live in ${N.buildDays} days, or your next month is free.`
+  ? `Your report arrives by email in about 20 minutes. Build guarantee: the profiles and listings in your plan live in ${N.buildDays} days, or your next month is free.`
   : PRESENCE_LIMITS_BASE;
 
 /** "Can you remove ...?" answers: today's careful line, or the guarantee when claims are on. */
@@ -70,8 +70,8 @@ const scanQA = (who: string): QA => ({
 const timeQA = (work: string): QA => ({
   q: 'How long does it take?',
   a: claimsOn()
-    ? `Your report lands in about 20 minutes.${proofOn() ? ` ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days, and the` : ' The'} work comes with a written guarantee and terms.`
-    : `The report is aimed at about 20 minutes. ${work} usually ${/ and /.test(work) ? 'take' : 'takes'} months. We will not give a date for a result to move.`,
+    ? `Your report arrives by email in about 20 minutes.${proofOn() ? ` ${N.movedPct} of clients see a result move within ${N.firstMoveDays} days, and the` : ' The'} work comes with a written guarantee and terms.`
+    : `Your report arrives by email in about 20 minutes. ${work} usually ${/ and /.test(work) ? 'take' : 'takes'} months. We will not give a date for a result to move.`,
 });
 
 export const LANDERS: Lander[] = [

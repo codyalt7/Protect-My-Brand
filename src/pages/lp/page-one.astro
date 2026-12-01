@@ -83,8 +83,8 @@ const faqs: QA[] = [
   {
     q: 'How long does it take?',
     a: claimsOn()
-      ? `Your report lands in about 20 minutes. ${moved ? moved + ' ' : ''}Results named in your plan come off page one in ${N.repairDays} days, or you get your money back for them.`
-      : 'The report is aimed at about 20 minutes. Repair work usually takes months. We will not give a date for a result to move.',
+      ? `Your report arrives by email in about 20 minutes. ${moved ? moved + ' ' : ''}Results named in your plan come off page one in ${N.repairDays} days, or you get your money back for them.`
+      : 'Your report arrives by email in about 20 minutes. Repair work usually takes months. We will not give a date for a result to move.',
   },
   { q: 'What does it cost?', a: `The audit is free. ${priceLine}${intro ? ' Billing every 28 days means 13 payments a year.' : ''} ${cancel}` },
   { q: 'Do I have to get on a sales call?', a: 'No. There is no call, and the form does not ask for a phone number. Book a call only if you want one.' },
@@ -126,7 +126,7 @@ const versus = [
       <div>
         <p class="eyebrow">Free audit for individuals</p>
         <h1 class="lander-h1">One bad result on page one. Now AI repeats it.</h1>
-        <p class="lede">AI answers about people are written from page one. See what Google and ChatGPT say about you, which results are really yours, and which can come down. Free, in about 20 minutes.</p>
+        <p class="lede">AI answers about people are written from page one. See what Google and ChatGPT say about you, which results are really yours, and which can come down. Free, by email in about 20 minutes.</p>
         <QuickScan id="scan-page-one" path="personal" showEmail={false} label="Your full name" />
         {cap && <p class="po-cap" data-capacity-month={CAPACITY.month}><span class="po-cap-dot" aria-hidden="true"></span><span>We take {CAPACITY.perMonth} new repair cases a month. <b>{capacityLine()}</b> The audit is always free.</span></p>}
         <AuditChecks />
@@ -266,7 +266,7 @@ const versus = [
             <li>What AI assistants say about you, and which pages they took it from.</li>
             <li>Every result checked: yours, not you, or harmful.</li>
             <li>The route for each harmful result, and the plan that fits.</li>
-            <li>Your report in about 20 minutes. No call, no phone number.</li>
+            <li>Your report by email in about 20 minutes. No call, no phone number.</li>
           </ul>
         </div>
         <div class="card">
@@ -313,7 +313,7 @@ const versus = [
         <div class="po-now mt-24">
           <div>
             <h3>Start today</h3>
-            <p>Your report in about 20 minutes, with the route for every result.{proofOn() ? ` Most clients see a first result move within ${N.firstMoveDays} days.` : ''}</p>
+            <p>Your report by email in about 20 minutes, with the route for every result.{proofOn() ? ` Most clients see a first result move within ${N.firstMoveDays} days.` : ''}</p>
           </div>
           <div>
             <h3>Wait</h3>
@@ -337,7 +337,7 @@ const versus = [
   <section class="cta-plain">
     <div class="container">
       <h2>See what page one, and AI, say about you.</h2>
-      <p>Free. Private. About 20 minutes.{cap && <span data-capacity-month={CAPACITY.month}> {capacityLine()}</span>}</p>
+      <p>Free. Private. In your inbox in about 20 minutes.{cap && <span data-capacity-month={CAPACITY.month}> {capacityLine()}</span>}</p>
       <div class="mt-24">
         <QuickScan id="scan2-page-one" path="personal" heading={false} label="Your full name" />
       </div>
