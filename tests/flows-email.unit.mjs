@@ -153,6 +153,12 @@ await check('lead follow-up: day 1, 3 and 7 emails, each with unsubscribe, busin
   assert(e[1].subject === 'What customers see before they call you' && e.every((x) => x.headers?.['List-Unsubscribe']), e.map((x) => x.subject).join(' | '));
 });
 
+await check('lead follow-up: staging test audits get no emails', async () => {
+  const f = fakeFetch(); const db = fakeDb();
+  const r = await leadFollowUp({ event: { id: 'ev1s', data: { email: 'pat@pmb-test.io', first: 'Pat', subject: 'Pat Doe', auditType: 'personal', person_id: 'p1', submission_id: 'sub-s', environment: 'staging' } }, step }, { db, env: ENV, fetchImpl: f });
+  assert(r.skipped && f.emails().length === 0, JSON.stringify(r));
+});
+
 await check('purchase: alert, welcome, then the Protect offer when the plan offers it', async () => {
   assert(PLANS, 'run npm run build first (dist/plans.json)');
   const f = fakeFetch(); const db = fakeDb({ people: [{ id: 'p1', email: 'pat@pmb-test.io', first_name: 'Pat' }], orders: [{ id: 'o1', amount_cents: 250000 }] });
