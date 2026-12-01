@@ -588,7 +588,7 @@
         var lead = response.duplicate
           ? 'We already sent a confirmation link to ' + email + '.'
           : 'We sent a confirmation link to ' + email + '.';
-        detail.textContent = lead + ' Open it to start your free audit. The scan does not start until you click the link.';
+        detail.textContent = lead + ' The scan does not start until you click the link.';
       }
       finishClientRequest();
       showStep('confirm-email');

@@ -123,4 +123,19 @@
 .ce-clock { flex: none; color: var(--error); font-size: clamp(2.2rem, 9vw, 2.8rem); font-weight: 750; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .ce-note { color: var(--ink-2); font-size: 14px; line-height: 1.4; }
 .ce-note b { display: block; color: var(--error); font-weight: 650; }
-.ce-do { margin-top: 18px; color: var(--navy); font-size: clamp(1.35rem, 4.4vw, 1.7rem); font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
+/* Short screens (iPhone SE and similar): keep the whole step on one screen. */
+@media (max-height: 700px) {
+  .scan-dialog .scan-shell { padding-top: 20px; padding-bottom: 18px; }
+  .ce-next { margin-top: 14px; padding: 14px 14px 12px; }
+  .ce-steps { margin-top: 8px; gap: 7px; }
+  .ce-steps li { font-size: 14.5px; padding-left: 30px; }
+  .ce-steps li::before { width: 22px; height: 22px; font-size: 12px; }
+  .ce-steps span { font-size: 13px; }
+  .ce-timer { margin-top: 10px; padding-top: 10px; gap: 12px; }
+  .ce-clock { font-size: 2rem; }
+  .ce-note { font-size: 13px; }
+}
+@media (max-height: 600px) {
+  [data-step="confirm-email"] .scan-head h2 { font-size: 1.35rem; }
+  [data-step="confirm-email"] .scan-head p { margin-top: 6px; font-size: 14px; }
+}
