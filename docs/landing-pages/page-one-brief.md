@@ -110,7 +110,9 @@ sources). What the page uses from it:
    "a result moves".
 2. "If we take your case, it comes down" may trip Google Ads' "improbable result" rule in ad copy;
    keep it on the page beside its terms, not in Google ad text.
-3. The scan only starts after the email link is clicked (Branden's flow). Starting the scan at once
-   and using the link only to open the report would likely keep more leads.
+3. (Resolved, Cody 1 Dec 2026) The scan starts as soon as the form is submitted; there is no
+   email-confirmation step in the live flow. The research read the site's hidden fallback screen
+   (shown only if the API ever asks for confirmation) as the normal path. Visitors go straight to
+   /thank-you, where the 20-minute timer runs from submission.
 4. Cancellation: say exactly how to cancel (by email, no call) once confirmed.
 5. Hero variants per ad angle (mugshot, old news, same name, AI) for message match.
