@@ -56,10 +56,9 @@
     // Hashed email for Google Ads Enhanced Conversions (already disclosed in Privacy).
     enhancedConversions: true,
 
-    // Needs Branden: add an "Audit path: Personal|Business" line to the existing
-    // notes field. Off: the final handoff says not to change the payload
-    // unilaterally, so the intake matches the live site exactly until approved.
-    notePathInIntake: false,
+    // Adds an "Audit path: Personal|Business" line to the notes field, so the
+    // scanner knows which audit was chosen (on since 1 Dec 2026, scanner is ours).
+    notePathInIntake: true,
     // Approved (Cody and Branden, 30 Nov 2026): send the matching details (social
     // username, workplace or business, website) in the API's structured handles /
     // businesses / website_domain fields as well as the notes, so his searches use them.

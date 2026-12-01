@@ -320,15 +320,17 @@
   // Optional matching answers stay inside the existing notes field.
   function matchNotes(data) {
     var lines = [];
-    var path = String(data.get('audit_path') || '');
-    if (path && config.notePathInIntake) lines.push('Audit path: ' + (path === 'business' ? 'Business' : 'Personal'));
+    // The page the visitor came from sets the audit type when there is no picker;
+    // no page type means personal, as /api/lead records it.
+    var path = String(data.get('audit_path') || '') || currentPath() || 'personal';
     var typed = String(data.get('specific_issue') || '').trim();
     if (typed) lines.push(typed);
     [['Other names', 'other_names'], ['Past cities', 'past_cities'], ['Website or business', 'website_or_business']].forEach(function (pair) {
       var value = String(data.get(pair[1]) || '').replace(/\s+/g, ' ').trim();
       if (value) lines.push(pair[0] + ': ' + value);
     });
-    return lines.join('\n').slice(0, 1000);
+    var tail = path && config.notePathInIntake ? '\nAudit path: ' + (path === 'business' ? 'Business' : 'Personal') : '';
+    return (lines.join('\n').slice(0, 1000 - tail.length) + tail).replace(/^\n/, '');
   }
 
   // ---------- Form wiring ----------

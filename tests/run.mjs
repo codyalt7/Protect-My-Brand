@@ -152,7 +152,7 @@ await test('Home hero → dialog → accepted scan: same payload, conversions fi
   assert(body.age_range === '35-44' && body.city === 'Miami' && body.state === 'FL' && body.email === 'test@example.com', 'form fields wrong: ' + JSON.stringify({ age: body.age_range, city: body.city, state: body.state, email: body.email }));
   assert(body.social_profile === '@testhandle' && body.primary_concern === '' && body.website_domain === 'example.com' && JSON.stringify(body.handles) === '["testhandle"]' && JSON.stringify(body.businesses) === '[]', 'optional fields wrong: ' + JSON.stringify([body.handles, body.businesses, body.website_domain]));
   assert(JSON.stringify(body.concerns) === JSON.stringify(['bad_reviews', 'arrest_court', 'old_news', 'explicit_content', 'negative_articles']), 'concerns list changed');
-  assert(body.specific_issue === 'Other names: Tester\nWebsite or business: example.com', 'notes not built like the live client: ' + JSON.stringify(body.specific_issue));
+  assert(body.specific_issue === 'Other names: Tester\nWebsite or business: example.com\nAudit path: Personal', 'notes not built like the live client: ' + JSON.stringify(body.specific_issue));
   assert(body.captcha_token === 'test-turnstile-token' && body.search_consent === true, 'captcha/consent wrong');
   assert(/^[0-9a-f-]{36}$/.test(body.submission_id) && /^[0-9a-f-]{36}$/.test(body.client_request_id), 'ids missing');
   const ev = await events(page);
@@ -277,7 +277,7 @@ await test('Presence variant (/lp/local-business): presence copy + notes pre-fil
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
   assert(log.intake[0].path === '/public/free-scan', 'presence used a different endpoint');
   assert(log.intake[0].body.specific_issue.startsWith('Presence scan: check for a missing or unclaimed Business Profile and a thin name search.'), 'presence note missing: ' + JSON.stringify(log.intake[0].body.specific_issue));
-  assert(!/Audit path:/.test(log.intake[0].body.specific_issue), 'unapproved Audit path line reached the API');
+  assert(/\nAudit path: Business$/.test(log.intake[0].body.specific_issue), 'business audit path missing from the notes: ' + JSON.stringify(log.intake[0].body.specific_issue));
   assert(Object.keys(log.intake[0].body).length === 19, 'an API field was added or removed');
 });
 
@@ -287,7 +287,7 @@ await test('/free-scan?variant=presence swaps the page headline', async (browser
   assert(await page.textContent('h1') === 'Start your free presence audit.', 'headline not swapped');
 });
 
-await test('Personal/business selector is off until backend approval; payload unchanged', async (browser) => {
+await test('No personal/business picker; the page sets the audit path in the notes', async (browser) => {
   const { page, log } = await setup(browser, { intake: accepted });
   for (const path of ['/', '/free-scan', '/businesses', '/individuals', '/lp/local-business']) {
     await page.goto(PROD + path);
@@ -297,7 +297,7 @@ await test('Personal/business selector is off until backend approval; payload un
   await page.goto(PROD + '/free-scan');
   await fillAndSubmit(page, { name: 'Jordan Lee' });
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
-  assert(!/Audit path:/.test(log.intake[0].body.specific_issue), 'Audit path line sent without approval');
+  assert(/^Audit path: Personal$/m.test(log.intake[0].body.specific_issue), 'personal audit path missing from the notes: ' + JSON.stringify(log.intake[0].body.specific_issue));
 });
 
 await test('Common names: matching help opens, asks once for a detail, then submits the same payload', async (browser) => {
@@ -324,7 +324,7 @@ await test('Common names: matching help opens, asks once for a detail, then subm
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
   assert(log.intake.length === 1, `expected 1 intake call, got ${log.intake.length}`);
   const body = log.intake[0].body;
-  assert(JSON.stringify(body.businesses) === '[]' && body.handles.length === 0 && body.website_domain === '' && body.specific_issue === '', 'payload changed: ' + JSON.stringify(body).slice(0, 200));
+  assert(JSON.stringify(body.businesses) === '[]' && body.handles.length === 0 && body.website_domain === '' && body.specific_issue === 'Audit path: Personal', 'payload changed: ' + JSON.stringify(body).slice(0, 200));
 });
 
 await test('Common names: a workplace answer goes in the existing notes line; uncommon and business names are not prompted', async (browser) => {
@@ -348,7 +348,7 @@ await test('Common names: a workplace answer goes in the existing notes line; un
   await page.waitForTimeout(80);
   await page.click('#deliveryForm [type="submit"]');
   await page.waitForURL(PROD + '/thank-you', { timeout: 5000 });
-  assert(log.intake.length === 1 && log.intake[0].body.specific_issue === 'Website or business: Brightwell Studio', 'workplace not in notes: ' + JSON.stringify(log.intake[0].body.specific_issue));
+  assert(log.intake.length === 1 && log.intake[0].body.specific_issue === 'Website or business: Brightwell Studio\nAudit path: Personal', 'workplace not in notes: ' + JSON.stringify(log.intake[0].body.specific_issue));
   const biz = await setup(browser, { intake: accepted });
   await biz.page.goto(PROD + '/free-scan?path=business');
   await biz.page.fill('#scanSubject', 'Smith Roofing');
