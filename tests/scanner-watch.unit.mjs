@@ -69,10 +69,17 @@ await check('watch: stuck in "queued" alerts twice (35 min, 2 h) with what it me
   assert(!/pat@|Pat Doe/.test(JSON.stringify(alerts)), 'personal data in an alert');
 });
 
-await check('watch: scanner finished but never handed off says so', async () => {
+await check('watch: until the handoff is live, a scan the scanner finished counts as delivered (it emails its own PDF)', async () => {
   const db = fakeDb([{ submission_id: 'sub-7', status: 'requested' }]); const f = fakeFetch({ scanStatus: 'completed' });
   await saveScanSession(db, { submissionId: 'sub-7', token: 'tok_abcdefgh123', environment: 'production' });
-  await scanWatch({ event: leadEvent, step }, { db, env: ENV, fetchImpl: f });
+  const r = await scanWatch({ event: leadEvent, step }, { db, env: ENV, fetchImpl: f });
+  assert(r.delivered === true && f.alerts().length === 0, JSON.stringify(r));
+});
+
+await check('watch: once the handoff is live, finished but never handed off says so', async () => {
+  const db = fakeDb([{ submission_id: 'sub-7', status: 'requested' }]); const f = fakeFetch({ scanStatus: 'completed' });
+  await saveScanSession(db, { submissionId: 'sub-7', token: 'tok_abcdefgh123', environment: 'production' });
+  await scanWatch({ event: leadEvent, step }, { db, env: { ...ENV, SCAN_HANDOFF_LIVE: '1' }, fetchImpl: f });
   assert(f.alerts()[0].text.includes('never reached our site'), f.alerts()[0].text);
 });
 
