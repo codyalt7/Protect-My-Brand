@@ -97,28 +97,24 @@ await check('answer: needs a choice; saved once; status call returns it to the s
   assert((await handleIdentityStatus({ ...signed({ report_id: 'SUB-0001-ABCD' }, 'wrong'), env: ENV, db })).status === 401, 'unsigned status read');
 });
 
-await check('flow: emails the question; a reminder after 2 days; a team alert after 5 with no answer', async () => {
+await check('flow: emails the question once; no reminder and no team alert (the scanner sends the report after 15 minutes)', async () => {
   const data = { key: identityKey('SUB-0001-ABCD'), report_id: 'SUB-0001-ABCD', email: 'riley@person-mail.io', first: 'Riley', subject: 'Riley Morgan', url: 'https://site.test.pmb/api/identity?t=x' };
-  const stepWith = (answers) => ({ run: async (_i, fn) => fn(), waitForEvent: async () => answers.shift() ?? null });
   const f1 = fakeFetch();
-  const r1 = await identityFlow({ event: { data }, step: stepWith([{ name: 'pmb/identity.answered' }]) }, { db: fakeDb(), env: ENV, fetchImpl: f1 });
-  assert(r1.answered && f1.emails().length === 1 && f1.emails()[0].subject === 'Which Riley Morgan are you?', 'question email wrong');
-  assert(f1.emails()[0].html.includes('https://site.test.pmb/api/identity?t=x'), 'link missing from the email');
-  const f2 = fakeFetch();
-  const r2 = await identityFlow({ event: { data }, step: stepWith([]) }, { db: fakeDb(), env: ENV, fetchImpl: f2 });
-  const e2 = f2.emails();
-  assert(!r2.answered && e2.length === 3 && /waiting/.test(e2[1].subject) && /No answer/.test(e2[2].subject) && e2[2].to.includes('team@pmb-team.io'), e2.map((e) => e.subject).join(' | '));
-  assert(!JSON.stringify(e2[2]).includes('riley@person-mail.io'), 'team alert carries the person\'s email');
+  await identityFlow({ event: { data }, step: { run: async (_i, fn) => fn(), waitForEvent: async () => { throw new Error('the flow should not wait'); } } }, { db: fakeDb(), env: ENV, fetchImpl: f1 });
+  const emails = f1.emails();
+  assert(emails.length === 1 && emails[0].subject === 'Which Riley Morgan are you?', emails.map((e) => e.subject).join(' | '));
+  assert(emails[0].html.includes('https://site.test.pmb/api/identity?t=x'), 'link missing from the email');
+  assert(/within 15 minutes/.test(emails[0].text || emails[0].html), 'the email does not say the report comes anyway');
 });
 
-await check('answered: signed push to the scanner when configured; "none of these" alerts the team', async () => {
+await check('answered: signed push to the scanner when configured; "none of these" needs nobody', async () => {
   const f = fakeFetch();
   const env = { ...ENV, SCANNER_IDENTITY_CALLBACK_URL: 'https://scanner.test/identity' };
   const answer = { mine: [], not_mine: ['a', 'b', 'c'], none: true, detail: 'I work at Fieldwork' };
   await identityAnswered({ event: { data: { key: 'k', report_id: 'SUB-0001-ABCD', answer, answered_at: '2026-12-01T10:00:00Z' } }, step: { run: async (_i, fn) => fn() } }, { db: fakeDb(), env, fetchImpl: f });
   const push = f.calls.find((c) => c.url === 'https://scanner.test/identity');
   assert(push && push.init.redirect === 'error' && verifyHandoff(push.init.body, push.init.headers, LIVE) && push.body.answer.none === true, 'callback missing or unsigned');
-  assert(f.emails().some((e) => /None of these/.test(e.subject)), 'no team alert for "none of these"');
+  assert(f.emails().length === 0, 'a team alert was sent for "none of these"');
 });
 
 console.log(failed ? `\n${failed} identity check(s) failed` : '\nAll identity checks passed');
