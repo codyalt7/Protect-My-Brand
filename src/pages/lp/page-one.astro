@@ -1,0 +1,305 @@
+---
+// Long-form ad lander for INDIVIDUALS (cold traffic from Meta and Google).
+// Built on the "4 sales" structure (content, hope, value, impulse) so a stranger
+// who has never heard of us is walked from the problem to the free audit:
+//   1. Content: hero hook + sample report (what AI says about a name).
+//   2. Hope: identification, why the result is still there (problem mechanism),
+//      what has to happen (function), our method (solution), why it is hard alone (conditions).
+//   3. Value: what you get, mapped to odds / outcome / effort / time; then price vs. cost of waiting.
+//   4. Impulse: risk reversal (guarantees with terms), gain now, lose by waiting.
+// The brief behind every line is in docs/landing-pages/page-one-brief.md.
+// Every claim comes from src/data/claims.ts or src/data/pricing.ts; nothing new is promised here.
+import Base from '../../layouts/Base.astro';
+import QuickScan from '../../components/QuickScan.astro';
+import ReportPreview from '../../components/ReportPreview.astro';
+import AuditChecks from '../../components/AuditChecks.astro';
+import Guarantee from '../../components/Guarantee.astro';
+import Faq from '../../components/Faq.astro';
+import { SITE, DECISIONS } from '../../config/site';
+import { publicPlans, PRICE_FALLBACK } from '../../data/pricing';
+import { faqSchema, type QA } from '../../lib/schema';
+import { claimsOn, proofOn, N, GUARANTEES } from '../../data/claims';
+
+const intro = publicPlans('repair').find((p) => p.intro);
+const priceLine = intro
+  ? `Repair starts at ${intro.price} ${intro.per}, with setup set by how serious the case is. Your audit names the figure for your case before you decide anything.`
+  : PRICE_FALLBACK;
+const cancel = DECISIONS.cancelAnytime ? 'No long-term contract. Cancel anytime.' : 'No long-term contract.';
+const moved = proofOn() ? `${N.movedPct} of clients see a result move within ${N.firstMoveDays} days.` : '';
+
+const faqs: QA[] = [
+  {
+    q: 'How do I know this is not another reputation scam?',
+    a: `It is a fair question in this industry. You see the real results for your name, with links, before you pay anything. Every result we work on is named in writing before work starts. We never use fake reviews, fake takedown notices or invented court orders.${claimsOn() ? ' And the guarantee is in writing, with its terms on this page.' : ''}`,
+  },
+  {
+    q: 'Can you actually remove it?',
+    a: claimsOn()
+      ? `Often, yes: when a result breaks the site's own rules or the law, it can come down, and we tell you which ones qualify before you pay. ${GUARANTEES.removal.promise} What can't be removed, we push off page one in ${N.repairDays} days, or your money back.`
+      : 'Sometimes, when a platform or publisher policy allows it. If not, we work to push it down with accurate pages. We do not promise a removal or a ranking.',
+  },
+  {
+    q: 'What about a court record, an arrest or a mugshot?',
+    a: 'Court and government records are pushed down, not deleted, and we say so before you pay. Many mugshot and people-search sites remove listings under their own rules or state law, and some states limit what they can charge. We check which rules apply to you.',
+  },
+  {
+    q: 'What if the result is not even about me?',
+    a: 'That is common. We check which results are actually about you before anything goes in your report. A same-name result is marked “Not you,” so you never pay to work on someone else’s record. When it still shows up for your name, we explain your options.',
+  },
+  {
+    q: 'Will anyone know I looked?',
+    a: 'No. The audit is private. The report goes only to the email you give us, and we never contact a site, publisher or person about you without your approval.',
+  },
+  {
+    q: 'How long does it take?',
+    a: claimsOn()
+      ? `Your report lands in about 20 minutes. ${moved ? moved + ' ' : ''}Results named in your plan come off page one in ${N.repairDays} days, or your money back.`
+      : 'The report is aimed at about 20 minutes. Repair work usually takes months. We will not give a date for a result to move.',
+  },
+  { q: 'What does it cost?', a: `The audit is free. ${priceLine} ${cancel}` },
+  { q: 'Do I have to get on a sales call?', a: 'No. The audit does not require a call. Book one only if you want to talk it through.' },
+];
+
+const fails = [
+  { fix: 'Posting new profiles yourself', why: 'One burst of pages, then nothing new. They fade, and the old result settles back in.' },
+  { fix: 'A letter from a lawyer', why: 'Many sites ignore it. Some post it publicly, which can add a second result about you.' },
+  { fix: 'A “suppression package”', why: 'Thin pages built before anyone checks which results are yours. They rarely hold.' },
+  { fix: 'Waiting it out', why: 'Results rarely fall off page one when nothing replaces them, and AI answers keep citing them.' },
+];
+---
+<Base
+  title="What Page One and AI Say About You | Protect My Brand"
+  description="AI assistants now describe people from page one. See what Google and AI say about your name, what is really yours, and what can come down. Free audit."
+  path="/lp/page-one"
+  ogImage={SITE.ogImageAudit}
+  ogImageAlt={SITE.ogImageAuditAlt}
+  chrome="lander"
+  auditPath="personal"
+  pageType="lander"
+  schema={[faqSchema(faqs)]}
+>
+  <!-- Avatar: an individual with one harmful result on page one for their name. Brief: docs/landing-pages/page-one-brief.md -->
+
+  <!-- 1. CONTENT: the hook, and proof of the new problem (a sample report with an AI answer). -->
+  <section class="hero">
+    <div class="container hero-grid hero-grid--top">
+      <div>
+        <p class="eyebrow">Free audit for individuals</p>
+        <h1 class="lander-h1">One bad result on page one. Now AI repeats it.</h1>
+        <p class="lede">When someone asks Google’s AI or ChatGPT about you, the answer is written from page one. See exactly what they say, which results are really you, and which can come down. Free, in about 20 minutes.</p>
+        <QuickScan id="scan-page-one" path="personal" showEmail={false} label="Your full name" />
+        <AuditChecks />
+      </div>
+      <div><ReportPreview start="personal" id="rp-page-one" /></div>
+    </div>
+  </section>
+
+  <!-- 2. HOPE: identification. -->
+  <section class="section section--tint" aria-labelledby="po-you">
+    <div class="container split">
+      <div>
+        <h2 id="po-you">You already know which result it is.</h2>
+        <p class="lede">Most people who land here have searched their own name more times than they would admit.</p>
+      </div>
+      <div class="stack">
+        <ul class="dash-list">
+          <li>Before an interview, wondering if they have already seen it.</li>
+          <li>Before a client meeting, a closing, or a first date.</li>
+          <li>When someone says, “I looked you up.”</li>
+          <li>When the story is years old, half true, or about someone else with your name.</li>
+        </ul>
+        <p class="reading">And you have probably tried something already: emailing the site, posting new profiles, asking a lawyer, or paying someone who promised to make it go away. It is still there.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. HOPE: point of contact + the mechanism of the problem. -->
+  <section class="section" aria-labelledby="po-why">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="po-why">Why it is still there.</h2>
+        <p>It is not because Google decided it is true. Page one for a name is filled with the strongest pages Google can find for that name. When there are only a few strong, accurate pages about you, one bad page wins by default. Nothing pushes it out, so it stays.</p>
+      </div>
+      <div class="card-grid card-grid--3">
+        <div class="card po-cause">
+          <span class="po-num">1</span>
+          <h3>Page one fills by default.</h3>
+          <p>A thin search for your name leaves room. One article, complaint or court record takes it, and keeps it.</p>
+        </div>
+        <div class="card po-cause po-cause--new">
+          <span class="po-num">2</span>
+          <h3>AI now repeats page one.</h3>
+          <p>Google’s AI Overview and assistants like ChatGPT answer “who is this?” from the top results. The bad result stops being one link of ten. It becomes the summary of you.</p>
+        </div>
+        <div class="card po-cause">
+          <span class="po-num">3</span>
+          <h3>Some of it is not you.</h3>
+          <p>Same-name matches mix in. People rarely check which person they are reading about, and neither do AI answers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. HOPE: the mechanism of the function (what has to happen), and why other fixes stall. -->
+  <section class="section section--tint" aria-labelledby="po-what">
+    <div class="container split">
+      <div>
+        <h2 id="po-what">What actually moves it: two jobs, in order.</h2>
+        <p class="lede">Skip the first and the second fails.</p>
+      </div>
+      <div class="stack">
+        <ol class="steps steps--stack">
+          <li class="step"><h3>Verify what is yours.</h3><p>Check every result for your name and set aside what is about someone else, so no time or money goes into the wrong target.</p></li>
+          <li class="step"><h3>Take the right route for each result.</h3><p>Some results break the site’s own rules or the law, and can be removed. The rest have to be outranked by accurate pages about you, published month after month, until they replace it.</p></li>
+        </ol>
+        <div class="po-fails" role="table" aria-label="Why most fixes stall">
+          <p class="po-fails-title" role="caption">Why most fixes stall</p>
+          {fails.map((f) => (
+            <div class="po-fail" role="row">
+              <span role="rowheader">{f.fix}</span>
+              <span role="cell">{f.why}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. HOPE: the mechanism of the solution, and the conditions (why it is hard to do alone). -->
+  <section class="section" aria-labelledby="po-how">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="po-how">How we fix it: verify, route, replace.</h2>
+        <p>The same two jobs, done properly, with proof at every step.</p>
+      </div>
+      <ol class="steps po-steps">
+        <li class="step"><h3>Verify.</h3><p>We check page one for your name and what AI assistants say, and label every result: yours, not you, or harmful. You get this free, with links.</p></li>
+        <li class="step"><h3>Route.</h3><p>Each harmful result gets a route in writing before you pay: remove, correct, or push down. Court and government records are pushed down, not deleted, and we say so up front.</p></li>
+        <li class="step"><h3>Replace.</h3><p>We file the removals that qualify and publish accurate pages and profiles about you, month after month, until page one and AI answers describe the real you. Every move comes with a link.</p></li>
+      </ol>
+      <div class="limits mt-32 reading">
+        <h3>Why this is hard to do alone.</h3>
+        <p class="mt-8 muted">Every platform and publisher has its own removal rules. Same-name matches are easy to miss. And new pages only outrank an old one when they are accurate and published consistently, which takes months of steady work, not one weekend.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. VALUE: unique selling proposition + features (odds, outcome, effort, time). -->
+  <section class="section section--tint" aria-labelledby="po-get">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="po-get">What you get.</h2>
+        <p>The audit shows you the whole picture before you spend anything. The plan does the work.</p>
+      </div>
+      <div class="card-grid card-grid--2">
+        <div class="card">
+          <h3>Free, today</h3>
+          <ul class="check-list mt-16">
+            <li>The real Google results for your name, with links.</li>
+            <li>What AI assistants say about you, and which pages they took it from.</li>
+            <li>Every result checked: yours, not you, or harmful.</li>
+            <li>The route for each harmful result, and the plan that fits.</li>
+            <li>Your report in about 20 minutes. No sales call.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>If you choose a plan</h3>
+          <ul class="check-list mt-16">
+            <li><b>Better odds.</b> <span>Only verified results, the right route for each{claimsOn() ? ', and a written guarantee' : ''}.</span></li>
+            <li><b>The result you want.</b> <span>Search your name and see your work, your profiles and your side. AI answers that describe you accurately.</span></li>
+            <li><b>Less on you.</b> <span>We do the filing and the publishing. You approve every result in writing.</span></li>
+            <li><b>Sooner.</b> <span>{moved || 'Your report today, and a written plan with the first steps.'}</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. VALUE: anchoring (price next to the cost of leaving it). -->
+  <section class="section" aria-labelledby="po-cost">
+    <div class="container">
+      <div class="section-head"><h2 id="po-cost">What it costs, next to what it is costing you.</h2></div>
+      <div class="card-grid card-grid--2">
+        <div class="price-box">
+          <h3>The price</h3>
+          <p>The audit is free. {priceLine} {cancel}</p>
+        </div>
+        <div class="price-box po-cost">
+          <h3>The cost of leaving it</h3>
+          <ul class="dash-list">
+            <li>A job offer that quietly goes to someone else.</li>
+            <li>A client who picks the next name on the list.</li>
+            <li>Another year of explaining it before anyone asks.</li>
+            <li>Every week, more searches and more AI answers repeat it.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. IMPULSE: risk reversal, what you gain now, what you lose by waiting. -->
+  <section class="section section--tint" aria-labelledby="po-risk">
+    <div class="container split">
+      <div>
+        <h2 id="po-risk">The only risk is waiting.</h2>
+        <p class="lede">Looking costs nothing. {SITE.promise}</p>
+        <div class="po-now mt-24">
+          <div>
+            <h3>Start today</h3>
+            <p>Your report in about 20 minutes, with the route for every result.{proofOn() ? ` Most clients see a first result move within ${N.firstMoveDays} days.` : ''}</p>
+          </div>
+          <div>
+            <h3>Wait</h3>
+            <p>The result stays where it is, and every search and AI answer in the meantime repeats it.</p>
+          </div>
+        </div>
+      </div>
+      {claimsOn()
+        ? <Guarantee kinds={['removal', 'repair']} title="In writing, before you pay" />
+        : <div class="limits"><h3>What we will not promise</h3><p class="mt-8 muted">We do not promise removals, rankings, what an AI assistant will say, or a date. If nothing needs work, we will say so.</p></div>}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="po-faq">
+    <div class="container reading">
+      <div class="section-head"><h2 id="po-faq">Questions people ask first.</h2></div>
+      <Faq items={faqs} />
+    </div>
+  </section>
+
+  <section class="cta-plain">
+    <div class="container">
+      <h2>See what page one, and AI, say about you.</h2>
+      <p>Free. Private. About 20 minutes.</p>
+      <div class="mt-24">
+        <QuickScan id="scan2-page-one" path="personal" heading={false} label="Your full name" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .po-cause { padding-top: 26px; }
+  .po-num { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-bottom: 16px; border-radius: 999px; background: var(--paper-3); color: var(--navy); font-size: 14px; font-weight: 650; }
+  .po-cause--new { border-color: var(--blue-line); background: var(--blue-soft); }
+  .po-cause--new .po-num { background: var(--blue); color: #fff; }
+
+  .po-fails { margin-top: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+  .po-fails-title { margin: 0; padding: 14px 18px; font-size: 14px; font-weight: 650; color: var(--navy); border-bottom: 1px solid var(--line); background: var(--paper-2); }
+  .po-fail { display: grid; gap: 4px; padding: 14px 18px; border-top: 1px solid var(--line); }
+  .po-fail:first-of-type { border-top: 0; }
+  .po-fail span:first-child { font-weight: 600; color: var(--ink); }
+  .po-fail span:last-child { color: var(--slate); font-size: 15px; }
+  @media (min-width: 720px) { .po-fail { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 20px; } }
+
+  @media (min-width: 900px) { .po-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .po-cost { border-color: #f1d9d6; background: var(--error-soft); }
+  .po-cost h3 { color: var(--error); }
+
+  .po-now { display: grid; gap: 12px; }
+  .po-now > div { padding: 18px 20px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: #fff; }
+  .po-now > div:last-child { background: var(--paper-3); }
+  .po-now h3 { font-size: 1rem; }
+  .po-now p { margin-top: 6px; color: var(--slate); font-size: 15px; }
+</style>

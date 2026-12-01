@@ -23,6 +23,7 @@ const PAGES = [
   '/legal/terms',
   '/legal/cookies',
   ...LANDERS.map((lander) => `/lp/${lander.slug}`),
+  '/lp/page-one', // long-form individuals lander (src/pages/lp/page-one.astro)
   ...(publishedGuides().length ? ['/guides', ...publishedGuides().map((g) => `/guides/${g.slug}`)] : []),
 ];
 

@@ -11,8 +11,10 @@ interface Props {
   path?: 'personal' | 'business' | '';
   heading?: boolean;
   showEmail?: boolean;
+  /** Field label and placeholder; defaults to "Your name or business". Individuals landers use "Your full name". */
+  label?: string;
 }
-const { id = 'heroScan', variant = 'default', showPath = DECISIONS.auditPathSelector, path = '', heading = true, showEmail = true } = Astro.props;
+const { id = 'heroScan', variant = 'default', showPath = DECISIONS.auditPathSelector, path = '', heading = true, showEmail = true, label = 'Your name or business' } = Astro.props;
 const headingId = `${id}-title`;
 ---
 <div class="audit-box">
@@ -26,9 +28,9 @@ const headingId = `${id}-title`;
         <label><input type="radio" name="quick_path" value="business" checked={path === 'business'} /><span>For my business</span></label>
       </fieldset>
     )}
-    <label for={id}>Your name or business</label>
+    <label for={id}>{label}</label>
     <div class="quick-scan-row">
-      <input id={id} name="name" type="text" autocomplete="name" maxlength="120" placeholder="Your name or business" />
+      <input id={id} name="name" type="text" autocomplete="name" maxlength="120" placeholder={label} />
       <button class="btn btn--primary" type="submit">{SITE.cta} <Icon name="arrow" class="arrow" /></button>
     </div>
     {variant === 'presence' && <input type="hidden" name="variant" value="presence" />}
