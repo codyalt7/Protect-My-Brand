@@ -109,3 +109,18 @@
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--blue-line); border-top-color: var(--blue); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .sending { display: flex; align-items: center; gap: 12px; }
+
+/* Confirm-email step: the "what happens next" box (matches /thank-you). */
+.ce-next { margin-top: 20px; padding: 18px 18px 16px; border: 2px solid #f3c7c1; border-radius: var(--radius); background: var(--error-soft); }
+@media (min-width: 560px) { .ce-next { padding: 22px 24px 18px; } }
+.ce-label { margin: 0; color: var(--error); font-size: 13px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; }
+.ce-steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: ce; display: grid; gap: 10px; }
+.ce-steps li { position: relative; padding-left: 34px; color: var(--ink); font-size: 15.5px; line-height: 1.45; counter-increment: ce; }
+.ce-steps li::before { content: counter(ce); position: absolute; left: 0; top: 0; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 999px; background: var(--error); color: #fff; font-size: 13px; font-weight: 700; }
+.ce-steps b { color: var(--navy); font-weight: 650; }
+.ce-steps span { display: block; color: var(--slate); font-size: 14px; }
+.ce-timer { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #f3c7c1; }
+.ce-clock { flex: none; color: var(--error); font-size: clamp(2.2rem, 9vw, 2.8rem); font-weight: 750; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ce-note { color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+.ce-note b { display: block; color: var(--error); font-weight: 650; }
+.ce-do { margin-top: 18px; color: var(--navy); font-size: clamp(1.35rem, 4.4vw, 1.7rem); font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
