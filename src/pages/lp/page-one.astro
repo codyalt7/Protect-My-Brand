@@ -22,7 +22,7 @@ import { publicPlans, PRICE_FALLBACK } from '../../data/pricing';
 import { compareLive } from '../../data/compare';
 import { faqSchema, type QA } from '../../lib/schema';
 import { claimsOn, proofOn, N } from '../../data/claims';
-import { CAPACITY, capacityOn, capacityLine, capacityMonth, capacityNextMonth } from '../../data/capacity';
+import { CAPACITY, capacityOn, capacityLine, capacityWait } from '../../data/capacity';
 
 const intro = publicPlans('repair').find((p) => p.intro);
 // Setup is stated with the price, never only "by severity" (no drip pricing).
@@ -31,7 +31,7 @@ const priceLine = intro
   ? `Repair starts at ${intro.price}, billed ${intro.per}. ${setupLine} Your audit names the figure for your case before you decide anything.`
   : PRICE_FALLBACK;
 const cancel = DECISIONS.cancelAnytime ? 'No long-term contract. Cancel anytime.' : 'No long-term contract.';
-// Real intake limit (src/data/capacity.ts). Renders only in the month the count belongs to.
+// Real intake limit (lib/capacity-config.mjs): counted from purchases, live via /api/capacity.
 const cap = capacityOn();
 const moved = proofOn() ? `${N.movedPct} of clients see a result move within ${N.firstMoveDays} days.` : '';
 const compare = compareLive();
@@ -79,7 +79,7 @@ const faqs: QA[] = [
     q: 'Will it come back?',
     a: 'While you are on a plan, we keep checking the searches in it. If a result comes back, or a new one appears, it goes back into the work, with a link.',
   },
-  ...(cap ? [{ q: `Why only ${CAPACITY.perMonth} cases a month?`, a: `Every result is checked by a person, and every route is written up before work starts. We cap new repair cases at ${CAPACITY.perMonth} a month so each one gets that review. ${capacityLine()} The free audit is not capped.` }] : []),
+  ...(cap ? [{ q: `Why only ${CAPACITY.perMonth} cases a month?`, a: `Repair is hands-on work: removals are filed and accurate pages are published case by case. We cap new repair cases at ${CAPACITY.perMonth} a month so each one gets that attention. The free audit is not capped.` }] : []),
   {
     q: 'How long does it take?',
     a: claimsOn()
@@ -128,7 +128,7 @@ const versus = [
         <h1 class="lander-h1">One bad result on page one. Now AI repeats it.</h1>
         <p class="lede">AI answers about people are written from page one. See what Google and ChatGPT say about you, which results are really yours, and which can come down. Free, by email in about 20 minutes.</p>
         <QuickScan id="scan-page-one" path="personal" showEmail={false} label="Your full name" />
-        {cap && <p class="po-cap" data-capacity-month={CAPACITY.month}><span class="po-cap-dot" aria-hidden="true"></span><span>We take {CAPACITY.perMonth} new repair cases a month. <b>{capacityLine()}</b> The audit is always free.</span></p>}
+        {cap && <p class="po-cap" data-capacity-month={CAPACITY.month}><span class="po-cap-dot" aria-hidden="true"></span><span>We take {CAPACITY.perMonth} new repair cases a month. <b data-capacity="line">{capacityLine()}</b> The audit is always free.</span></p>}
         <AuditChecks />
       </div>
       <div><ReportPreview start="personal" id="rp-page-one" /></div>
@@ -317,7 +317,7 @@ const versus = [
           </div>
           <div>
             <h3>Wait</h3>
-            <p>The result stays where it is, and every search and AI answer in the meantime repeats it.{cap && CAPACITY.left > 0 && <span data-capacity-month={CAPACITY.month}> {capacityMonth} has {CAPACITY.left} repair {CAPACITY.left === 1 ? 'spot' : 'spots'} left; when they fill, new cases start in {capacityNextMonth}.</span>}</p>
+            <p>The result stays where it is, and every search and AI answer in the meantime repeats it.{cap && <span data-capacity-month={CAPACITY.month} data-capacity="wait" data-capacity-pad> {capacityWait()}</span>}</p>
           </div>
         </div>
       </div>
@@ -337,7 +337,7 @@ const versus = [
   <section class="cta-plain">
     <div class="container">
       <h2>See what page one, and AI, say about you.</h2>
-      <p>Free. Private. In your inbox in about 20 minutes.{cap && <span data-capacity-month={CAPACITY.month}> {capacityLine()}</span>}</p>
+      <p>Free. Private. In your inbox in about 20 minutes.{cap && <span data-capacity-month={CAPACITY.month} data-capacity="line" data-capacity-pad> {capacityLine()}</span>}</p>
       <div class="mt-24">
         <QuickScan id="scan2-page-one" path="personal" heading={false} label="Your full name" />
       </div>

@@ -16,13 +16,28 @@
   }
 
   ready(function () {
-    // Repair capacity lines (src/data/capacity.ts) belong to one month: hide them once it has passed.
+    // Repair capacity (lib/capacity-config.mjs): swap in the live count from /api/capacity
+    // (purchases this month, new month included). If it can't be read, hide any line whose
+    // month has passed, so an old count never shows.
     try {
-      var now = new Date();
-      var month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-      document.querySelectorAll('[data-capacity-month]').forEach(function (el) {
-        if (el.getAttribute('data-capacity-month') !== month) el.hidden = true;
-      });
+      var capEls = document.querySelectorAll('[data-capacity-month]');
+      if (capEls.length && window.fetch) {
+        var hideStale = function () {
+          var month = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
+          capEls.forEach(function (el) { if (el.getAttribute('data-capacity-month') !== month) el.hidden = true; });
+        };
+        fetch('/api/capacity', { headers: { accept: 'application/json' } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (c) {
+            if (!c || typeof c.left !== 'number' || !c.line) return hideStale();
+            document.querySelectorAll('[data-capacity]').forEach(function (el) {
+              var text = el.getAttribute('data-capacity') === 'wait' ? c.wait : c.line;
+              el.textContent = (el.hasAttribute('data-capacity-pad') ? ' ' : '') + text;
+            });
+            capEls.forEach(function (el) { el.setAttribute('data-capacity-month', c.month); el.hidden = false; });
+          })
+          .catch(hideStale);
+      }
     } catch (_) {}
 
     // Mobile menu
