@@ -22,7 +22,7 @@ src/config/site.ts). Nothing on the page promises more than those files do.
 | What we never do | Fake reviews, fake takedown notices, invented court orders |
 | Gain now (true) | Report today in about 20 minutes; first movement typically within 14 days |
 | Lose by waiting (true) | Every search and every AI answer in the meantime repeats the result |
-| Scarcity | Not used yet. Only with a real, enforced cap (free audits per week or repair cases per month) set by Cody |
+| Scarcity (real) | Cody, 1 Dec 2026: we take 10 new repair cases a month; 3 December spots left. Kept in src/data/capacity.ts (update `left` as cases start; reset each month). The line hides itself once its month has passed. The free audit is never capped. |
 
 ## Step 2. Target
 
@@ -67,9 +67,9 @@ src/config/site.ts). Nothing on the page promises more than those files do.
 ### Impulse sale
 15. **Risk reversal:** free and private audit; no sales call; "if we do not find a real problem, we will tell you"; removal and repair guarantees with terms; no fake reviews or notices.
 16. **Gain now:** report in about 20 minutes with the route for every result; first movement within 14 days.
-17. **Lose by waiting:** it stays, and every search and AI answer meanwhile repeats it.
+17. **Lose by waiting:** it stays, and every search and AI answer meanwhile repeats it. And only 10 new repair cases start each month (3 December spots left); when they fill, new cases start next month.
 
 ## Writing rules this page follows
 - Site voice and scripts/check-copy.mjs (no banned words, no "act now"/"last chance", the free-scan promise on the page, guarantees only beside their terms).
-- No invented scarcity or deadlines. A capacity line goes in only when Cody sets a real, enforced number.
+- No invented scarcity or deadlines. The only scarcity is the real repair intake limit in src/data/capacity.ts, with its reason (every result is checked by a person).
 - Ads that send traffic here must not assert anything about the viewer (Meta personal attributes policy); the page can speak directly.

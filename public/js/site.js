@@ -16,6 +16,15 @@
   }
 
   ready(function () {
+    // Repair capacity lines (src/data/capacity.ts) belong to one month: hide them once it has passed.
+    try {
+      var now = new Date();
+      var month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      document.querySelectorAll('[data-capacity-month]').forEach(function (el) {
+        if (el.getAttribute('data-capacity-month') !== month) el.hidden = true;
+      });
+    } catch (_) {}
+
     // Mobile menu
     var toggle = document.querySelector('[data-menu-toggle]');
     var menu = document.querySelector('[data-mobile-menu]');

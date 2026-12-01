@@ -19,12 +19,15 @@ import { SITE, DECISIONS } from '../../config/site';
 import { publicPlans, PRICE_FALLBACK } from '../../data/pricing';
 import { faqSchema, type QA } from '../../lib/schema';
 import { claimsOn, proofOn, N, GUARANTEES } from '../../data/claims';
+import { CAPACITY, capacityOn, capacityLine, capacityMonth, capacityNextMonth } from '../../data/capacity';
 
 const intro = publicPlans('repair').find((p) => p.intro);
 const priceLine = intro
   ? `Repair starts at ${intro.price} ${intro.per}, with setup set by how serious the case is. Your audit names the figure for your case before you decide anything.`
   : PRICE_FALLBACK;
 const cancel = DECISIONS.cancelAnytime ? 'No long-term contract. Cancel anytime.' : 'No long-term contract.';
+// Real intake limit (src/data/capacity.ts). Renders only in the month the count belongs to.
+const cap = capacityOn();
 const moved = proofOn() ? `${N.movedPct} of clients see a result move within ${N.firstMoveDays} days.` : '';
 
 const faqs: QA[] = [
@@ -57,6 +60,7 @@ const faqs: QA[] = [
       : 'The report is aimed at about 20 minutes. Repair work usually takes months. We will not give a date for a result to move.',
   },
   { q: 'What does it cost?', a: `The audit is free. ${priceLine} ${cancel}` },
+  ...(cap ? [{ q: `Why only ${CAPACITY.perMonth} cases a month?`, a: `Every result is checked by a person, and every route is written up before work starts. We cap new repair cases at ${CAPACITY.perMonth} a month so each one gets that review. ${capacityLine()} The free audit is not capped.` }] : []),
   { q: 'Do I have to get on a sales call?', a: 'No. The audit does not require a call. Book one only if you want to talk it through.' },
 ];
 
@@ -87,6 +91,7 @@ const fails = [
         <p class="eyebrow">Free audit for individuals</p>
         <h1 class="lander-h1">One bad result on page one. Now AI repeats it.</h1>
         <p class="lede">When someone asks Google’s AI or ChatGPT about you, the answer is written from page one. See exactly what they say, which results are really you, and which can come down. Free, in about 20 minutes.</p>
+        {cap && <p class="po-cap" data-capacity-month={CAPACITY.month}><span class="po-cap-dot" aria-hidden="true"></span><span>We take {CAPACITY.perMonth} new repair cases a month. <b>{capacityLine()}</b></span></p>}
         <QuickScan id="scan-page-one" path="personal" showEmail={false} label="Your full name" />
         <AuditChecks />
       </div>
@@ -250,7 +255,7 @@ const fails = [
           </div>
           <div>
             <h3>Wait</h3>
-            <p>The result stays where it is, and every search and AI answer in the meantime repeats it.</p>
+            <p>The result stays where it is, and every search and AI answer in the meantime repeats it.{cap && CAPACITY.left > 0 && <span data-capacity-month={CAPACITY.month}> {capacityMonth} has {CAPACITY.left} repair {CAPACITY.left === 1 ? 'spot' : 'spots'} left; when they fill, new cases start in {capacityNextMonth}.</span>}</p>
           </div>
         </div>
       </div>
@@ -270,7 +275,7 @@ const fails = [
   <section class="cta-plain">
     <div class="container">
       <h2>See what page one, and AI, say about you.</h2>
-      <p>Free. Private. About 20 minutes.</p>
+      <p>Free. Private. About 20 minutes.{cap && <span data-capacity-month={CAPACITY.month}> {capacityLine()}</span>}</p>
       <div class="mt-24">
         <QuickScan id="scan2-page-one" path="personal" heading={false} label="Your full name" />
       </div>
@@ -279,6 +284,10 @@ const fails = [
 </Base>
 
 <style>
+  .po-cap { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; padding: 12px 14px; max-width: 40ch; border: 1px solid #f1d9b0; border-radius: var(--radius-sm); background: var(--warn-soft); color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+  [data-capacity-month][hidden] { display: none !important; }
+  .po-cap b { color: var(--warn); font-weight: 650; }
+  .po-cap-dot { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 999px; background: #d97706; box-shadow: 0 0 0 4px rgba(217, 119, 6, .15); }
   .po-cause { padding-top: 26px; }
   .po-num { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-bottom: 16px; border-radius: 999px; background: var(--paper-3); color: var(--navy); font-size: 14px; font-weight: 650; }
   .po-cause--new { border-color: var(--blue-line); background: var(--blue-soft); }
