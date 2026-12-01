@@ -73,3 +73,44 @@ src/config/site.ts). Nothing on the page promises more than those files do.
 - Site voice and scripts/check-copy.mjs (no banned words, no "act now"/"last chance", the free-scan promise on the page, guarantees only beside their terms).
 - No invented scarcity or deadlines. The only scarcity is the real repair intake limit in src/data/capacity.ts, with its reason (every result is checked by a person).
 - Ads that send traffic here must not assert anything about the viewer (Meta personal attributes policy); the page can speak directly.
+
+## Research behind the copy (1 Dec 2026)
+
+Competitor pages read: ReputationDefender, NetReputation, BrandYourself, Reputation X, Status Labs,
+Reputation Pros (Erase, Reputation911, Guaranteed Removals and Minc Law only through third-party
+sources). What the page uses from it:
+
+- **Gaps we fill.** None of the individual-facing scans reports what AI assistants say about the
+  person; every competitor funnels to a phone call (NetReputation requires a phone number);
+  published prices start around $3,000 a month (Reputation X, Reputation Pros; sourced on /compare);
+  guarantees are absent or vague ("satisfaction guarantee", "won't stop until"). Hence the
+  "usual route vs. this" table, the visible price and setup, and "no call, no phone number".
+- **Customer language** (Avvo, Quora, Ask a Manager, Trustpilot, BBB): dismissed charges with the
+  mugshot still first; old news under the name; anonymous false posts the site won't remove;
+  same-name arrest stories; "is reputation management a scam?"; paid a firm thousands and nothing
+  moved. These became the identification list and the FAQ wording.
+- **Objections answered in the FAQ:** scam, burned by another firm, can it come down, news
+  articles, mugshots after dismissal, doing it yourself for free, fixing AI answers, making it
+  more visible, not me, will it come back, cost, sales call.
+- **Free routes named on purpose** (credibility): Google removes results from sites that charge
+  for removal (support.google.com/websearch/answer/9172218) and has request forms for contact
+  details (answer/12719076). Florida §901.43 and California Civil Code §1798.91.1 bar charging a
+  fee to remove a booking photo.
+- **Conversion practice applied:** form above the fold on phones (360×740 included); sample report
+  beside the form before we ask anything (NN/G commitment levels); real questions in visitors'
+  words for the FAQ (NN/G); price easy to find, value first (NN/G, CXL); long page for a cold,
+  high-consideration offer (CXL).
+- **Compliance applied:** guarantee terms beside every guarantee (16 CFR 239.3); setup fee and
+  "13 payments a year" stated with the price (no drip pricing); the only scarcity is the real
+  intake limit (FTC dark patterns report, 2022); no testimonials until real ones exist with
+  consent (16 CFR 255, 16 CFR 465).
+
+### Open items flagged by the research (not changed on this page)
+1. Proof figures (2,500+, 99%, 96% in 14 days) need records on file before ads run; define
+   "a result moves".
+2. "If we take your case, it comes down" may trip Google Ads' "improbable result" rule in ad copy;
+   keep it on the page beside its terms, not in Google ad text.
+3. The scan only starts after the email link is clicked (Branden's flow). Starting the scan at once
+   and using the link only to open the report would likely keep more leads.
+4. Cancellation: say exactly how to cancel (by email, no call) once confirmed.
+5. Hero variants per ad angle (mugshot, old news, same name, AI) for message match.
