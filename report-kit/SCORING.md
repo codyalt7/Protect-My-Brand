@@ -46,7 +46,7 @@ So the score always reconciles with what the report shows. The report prints its
 | Search weight | |
 |---|---|
 | The plain name, or the name with a place (e.g. "Jordan Avery Tampa") | 1.0 |
-| A checking search, with a word such as reviews, complaints, lawsuit, scam, legit, fraud, arrest, mugshot, court, sued, BBB or ripoff | 0.5 |
+| A checking search, with a word such as reviews, complaints, lawsuit, scam, legit, fraud, arrest, mugshot, court, sued, BBB or ripoff, or limited to particular sites (our `site:` court, complaint and directory sweeps) | 0.5 |
 
 Checking searches count for less because fewer people run them, and because they surface negatives by design.
 
@@ -68,6 +68,8 @@ Reputation     = round(100 × (1 − negative share)), then capped (v1.1, below)
 **Caps for serious findings (v1.1)**
 
 Many neutral pages must not average a serious problem away: a report can't say "Strong" next to a scam allegation people see first. "Page one" means positions 1–10 of a plain name search (the name, the name with a place, workplace or handle; not a "scam" or "lawsuit" search), or an AI answer.
+
+An AI answer means Google's AI Overview for the name, or a ChatGPT or Perplexity answer to a question about the person that repeats the finding (the scanner lists the findings each answer repeats in `ai_answers[].finding_ids`). Corrected 2 Dec 2026 to match this text: the code had only counted the AI Overview, and counted `site:` sweeps as plain name searches.
 
 | What people see | Reputation is at most |
 |---|---|

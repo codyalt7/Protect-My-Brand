@@ -3,7 +3,7 @@
 // Needs dist/plans.json: run `npm run build` first. Run: npm run test:report
 import { readFileSync } from 'node:fs';
 import { validateReport, renderReport, renderConfirm, computeCounts, loadPlans } from './render.mjs';
-import { computeScore } from './score.mjs';
+import { computeScore, isLookalike } from './score.mjs';
 import { recommendPlan } from './recommend.mjs';
 import { checkReadiness } from './readiness.mjs';
 import { withScreenLayout, SCREEN_MARK } from './screen.mjs';
@@ -83,6 +83,33 @@ await check('score v1.1: computed from evidence, capped by serious findings peop
   assert(!t.reputation.scored && t.reputation.band === 'Not scored', 'thin presence was scored as a reputation risk');
   const tv = await renderReport(thin);
   assert(tv.files['report.html'].includes('Not scored: too few verified results'), 'not-scored label missing');
+});
+
+await check('score v1.1 page one: AI answers that repeat a finding count, site sweeps do not; look-alikes need the same name and are never from a sweep', async () => {
+  // A high finding seen only in a checking search caps at 84 ...
+  const base = clone(personal);
+  const high = base.findings.find((f) => f.severity === 'high');
+  for (const id of high.evidence) { const x = base.results.find((y) => y.id === id); x.query = `${base.subject.name} lawsuit`; }
+  const checking = computeScore(base);
+  assert(checking.reputation.value <= 84 && checking.reputation.value > 49, 'checking-search cap: ' + JSON.stringify(checking.reputation));
+  // ... and at 49 once an AI assistant repeats it to people who ask.
+  const told = clone(base);
+  told.ai_answers = [...(told.ai_answers ?? []), { assistant: 'ChatGPT', prompt: 'Who is this?', captured_at: '2026-12-02T14:00:00Z', answer_excerpt: 'It is reported that ...', assessment: 'mixed', note: 'Repeats it.', finding_ids: [high.id] }];
+  assert(computeScore(told).reputation.value === 49, 'an AI answer repeating a high finding counts as page one');
+  assert(!validateReport(told).errors.length, 'finding_ids on an AI answer validate: ' + validateReport(told).errors.join('; '));
+  const unknown = clone(told); unknown.ai_answers.at(-1).finding_ids = ['nope'];
+  expectError(unknown, /ai answer ChatGPT: unknown finding id "nope"/);
+  // A court-site sweep is a checking search, not page one for the name.
+  const sweep = clone(base);
+  for (const id of high.evidence) { const x = sweep.results.find((y) => y.id === id); x.query = `${sweep.subject.name} (site:casetext.com OR site:law.justia.com)`; x.position = 1; }
+  assert(computeScore(sweep).reputation.value > 49, 'a site: sweep counted as page one');
+  // Look-alikes: someone else with the same name, on a plain search, not a different name or a sweep.
+  const name = personal.subject.name;
+  const row = (title, query, position = 2) => ({ match: 'not_you', classification: 'negative', result_type: 'web', title, snippet: '', query, position });
+  assert(isLookalike(row(`${name} sued in Ohio`, name), name), 'same name, plain search');
+  assert(!isLookalike(row('Mayor Someone Else found guilty', name), name), 'a different name is not a look-alike');
+  assert(!isLookalike(row(`${name} sued in Ohio`, `${name} (site:courtlistener.com)`), name), 'a sweep result is not a look-alike');
+  assert(!isLookalike(row(`${name} sued in Ohio`, name, 14), name), 'page two is not a look-alike');
 });
 
 await check('plan offers: recommended + upgrade + protection, each with its own checkout', async () => {

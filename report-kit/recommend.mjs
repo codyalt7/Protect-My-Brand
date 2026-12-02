@@ -3,7 +3,7 @@
 // every audit, and says why in plain words. A strategist can override the pick
 // with a written reason (engagement.plan_name + engagement.override_reason).
 
-import { computeScore } from './score.mjs';
+import { computeScore, isLookalike } from './score.mjs';
 
 export const RULES_VERSION = '1.1';
 
@@ -25,7 +25,7 @@ export function signals(r) {
   const missing = (r.presence ?? []).filter((p) => ['missing', 'inconsistent', 'outdated', 'incomplete'].includes(p.status)).length;
   // Look-alikes: bad press about someone else with the same name, on page one for a
   // search of this person's name. Never counted as theirs; a reason to outrank it.
-  const lookalikeRows = r.results.filter((x) => x.match === 'not_you' && x.classification === 'negative' && pageOne(x));
+  const lookalikeRows = r.results.filter((x) => isLookalike(x, r.subject.name));
   const lookalikes = new Set(lookalikeRows.map((x) => x.url ?? x.id)).size;
   const lookalikeTop3 = lookalikeRows.some((x) => x.result_type === 'ai_overview' || (x.position != null && x.position <= 3));
   const score = computeScore(r);

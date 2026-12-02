@@ -16,7 +16,7 @@ import Mustache from 'mustache';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import juice from 'juice';
-import { computeScore, queryWeight } from './score.mjs';
+import { computeScore, queryWeight, isLookalike } from './score.mjs';
 import { recommendPlan, RULES_VERSION, signals } from './recommend.mjs';
 import { withScreenLayout } from './screen.mjs';
 import { createRequire } from 'node:module';
@@ -214,6 +214,7 @@ export function validateReport(r, plans = null, config = {}) {
   for (const w of r.working ?? []) for (const id of w.result_ids ?? []) need('working', id);
   for (const group of ['not_you', 'unresolved']) for (const item of r.identity?.[group] ?? []) for (const id of item.result_ids ?? []) need(`identity.${group}`, id);
   for (const route of r.plan.routes) for (const id of route.finding_ids ?? []) if (!findingIds.has(id)) errors.push(`plan route ${route.route}: unknown finding id "${id}"`);
+  for (const a of r.ai_answers ?? []) for (const id of a.finding_ids ?? []) if (!findingIds.has(id)) errors.push(`ai answer ${a.assistant}: unknown finding id "${id}"`);
   if (r.business_profile && r.subject.audit_type !== 'business') errors.push('business_profile is only for business audits');
   if (r.subject.audit_type === 'business' && r.recipient.first_name && r.recipient.first_name === r.subject.name.split(/\s+/)[0]) warnings.push('recipient.first_name looks like the first word of the business name; leave it empty unless it is a person');
   const negatives = r.results.filter((x) => x.match === 'confirmed' && x.classification === 'negative').length;
@@ -575,7 +576,7 @@ export function buildReportView(r, opts = {}) {
       rating_count: res.rating?.count != null ? `${res.rating.count} reviews` : '',
       rating_stars: res.rating ? stars(res.rating.value) : [],
       dim: res.match === 'not_you' && res.classification !== 'negative',
-      lookalike: res.match === 'not_you' && res.classification === 'negative',
+      lookalike: isLookalike(res, r.subject.name),
       flag: res.match === 'confirmed' && res.classification === 'negative',
       ...tagFor(res),
       // An AI Overview carries our check of what it says, the same label as in the AI section.
@@ -633,7 +634,7 @@ export function buildReportView(r, opts = {}) {
     first_working: working[0] ?? null,
     identity: {
       confirmed: c.confirmed,
-      lookalikes: r.results.filter((x) => x.match === 'not_you' && x.classification === 'negative' && (x.result_type === 'ai_overview' || (x.position != null && x.position <= 10)))
+      lookalikes: r.results.filter((x) => isLookalike(x, r.subject.name))
         .filter((x, i, all) => all.findIndex((y) => (y.url ?? y.id) === (x.url ?? x.id)) === i)
         .map((x) => ({ title: x.title, url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [x.position ? `#${x.position}` : '', `for “${humanQuery(x.query)}”`].filter(Boolean).join(' ') })),
       has_not_you: !!notYou.length,

@@ -646,6 +646,13 @@
           },
           "note": {
             "type": "string"
+          },
+          "finding_ids": {
+            "description": "Findings this answer repeats to the people who ask it. Each counts as seen on page one for the reputation score.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

@@ -21,10 +21,46 @@ export function positionWeight(res) {
   return 0.25;
 }
 
-/** Search weight: plain name (and name plus place) searches count fully; checking searches count half. */
+/**
+ * Search weight: plain name (and name plus place) searches count fully; checking
+ * searches count half. A search limited to particular sites ("site:" court,
+ * complaint or directory sweeps) is a checking search too: nobody types it, and
+ * it surfaces negatives by design.
+ */
+/** A search limited to particular sites with "site:" (our court, complaint and directory sweeps). */
+export const isSweep = (query) => /(^|[\s(])site:/i.test(String(query));
+
 export function queryWeight(query) {
-  const words = String(query).toLowerCase().replace(/["“”]/g, ' ').split(/[^a-z0-9]+/);
+  const q = String(query).toLowerCase();
+  if (isSweep(q)) return 0.5;
+  const words = q.replace(/["“”]/g, ' ').split(/[^a-z0-9]+/);
   return words.some((w) => MODIFIERS.includes(w)) ? 0.5 : 1;
+}
+
+const fold = (v) => String(v ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const esc = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The result's title or snippet shows this name ("Jordan Avery", "Jordan M. Avery", "J. Avery", "Avery, Jordan"). */
+export function showsName(res, name) {
+  const parts = fold(name).split(/[^a-z0-9']+/).filter(Boolean);
+  if (parts.length < 2) return parts.length === 1 && new RegExp(`(^|[^a-z0-9])${esc(parts[0])}([^a-z0-9]|$)`).test(fold(`${res.title ?? ''} ${res.snippet ?? ''}`));
+  const first = `(?:${esc(parts[0])}|${esc(parts[0][0])}\\.)`;
+  const last = esc(parts[parts.length - 1]);
+  const text = fold(`${res.title ?? ''} ${res.snippet ?? ''}`);
+  return new RegExp(`(^|[^a-z0-9])${first}[^a-z0-9]+([a-z]+\\.?[^a-z0-9]+)?${last}([^a-z0-9]|$)`).test(text) ||
+    new RegExp(`(^|[^a-z0-9])${last},\\s*${first}([^a-z0-9]|$)`).test(text);
+}
+
+/**
+ * Look-alike: bad press about someone else with the same name, where people see
+ * it: an AI answer, or page one of a search for the name (plain or checking, as
+ * people type it; not our site: sweeps). The page must show the name, so a
+ * "Cody Bass" story is never a look-alike for "Cody Alt".
+ */
+export function isLookalike(res, name) {
+  if (res.match !== 'not_you' || res.classification !== 'negative') return false;
+  if (res.result_type === 'ai_overview') return true;
+  return !isSweep(res.query) && res.position != null && res.position <= 10 && showsName(res, name);
 }
 
 const SEVERITY_MULT = { high: 1.5, medium: 1, low: 0.75, info: 1 };
@@ -64,7 +100,9 @@ export function computeScore(r) {
   // name search (name, name plus place, workplace or handle) or an AI answer.
   const byId = new Map(r.results.map((x) => [x.id, x]));
   const pageOne = (x) => x.result_type === 'ai_overview' || (queryWeight(x.query) === 1 && x.position != null && x.position <= 10);
-  const seen = (f) => f.evidence.some((id) => { const x = byId.get(id); return x && x.match === 'confirmed' && pageOne(x); });
+  // An AI assistant's answer that repeats the finding counts as page one too.
+  const told = new Set((r.ai_answers ?? []).flatMap((a) => a.finding_ids ?? []));
+  const seen = (f) => told.has(f.id) || f.evidence.some((id) => { const x = byId.get(id); return x && x.match === 'confirmed' && pageOne(x); });
   const highs = r.findings.filter((f) => f.severity === 'high');
   const highsSeen = highs.filter(seen).length;
   const mediumsSeen = r.findings.filter((f) => f.severity === 'medium' && seen(f)).length;
