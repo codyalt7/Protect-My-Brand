@@ -97,14 +97,14 @@ await check('answer: needs a choice; saved once; status call returns it to the s
   assert((await handleIdentityStatus({ ...signed({ report_id: 'SUB-0001-ABCD' }, 'wrong'), env: ENV, db })).status === 401, 'unsigned status read');
 });
 
-await check('flow: emails the question once; no reminder and no team alert (the scanner sends the report after 15 minutes)', async () => {
+await check('flow: emails the question once; no reminder and no team alert (the scanner sends the report after 5 minutes)', async () => {
   const data = { key: identityKey('SUB-0001-ABCD'), report_id: 'SUB-0001-ABCD', email: 'riley@person-mail.io', first: 'Riley', subject: 'Riley Morgan', url: 'https://site.test.pmb/api/identity?t=x' };
   const f1 = fakeFetch();
   await identityFlow({ event: { data }, step: { run: async (_i, fn) => fn(), waitForEvent: async () => { throw new Error('the flow should not wait'); } } }, { db: fakeDb(), env: ENV, fetchImpl: f1 });
   const emails = f1.emails();
   assert(emails.length === 1 && emails[0].subject === 'Which Riley Morgan are you?', emails.map((e) => e.subject).join(' | '));
   assert(emails[0].html.includes('https://site.test.pmb/api/identity?t=x'), 'link missing from the email');
-  assert(/within 15 minutes/.test(emails[0].text || emails[0].html), 'the email does not say the report comes anyway');
+  assert(/within 5 minutes/.test(emails[0].text || emails[0].html), 'the email does not say the report comes anyway');
 });
 
 await check('answered: signed push to the scanner when configured; "none of these" needs nobody', async () => {

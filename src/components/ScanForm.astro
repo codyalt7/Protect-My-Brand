@@ -161,17 +161,17 @@ const showHead = mode === 'dialog';
       <p id="confirmEmailDetail">We sent you a confirmation link. The scan does not start until you click the link.</p>
     </div>
     {/* Same red "what happens next" box as /thank-you (Cody, 1 Dec 2026). The scan has NOT
-        started yet, so the timer is shown waiting at 20:00: it starts when the link is clicked. */}
+        started yet, so the timer is shown waiting at 10:00: it starts when the link is clicked. */}
     <div class="ce-next">
       <p class="ce-label">What happens next</p>
       <ol class="ce-steps">
         <li><b>Open the email from {SITE.email}.</b> <span>Not in your inbox? Check spam or promotions.</span></li>
         <li><b>Click the link in it.</b> <span>Your audit starts the moment you click.</span></li>
-        <li><b>Your report arrives about 20 minutes later.</b></li>
+        <li><b>Your report usually arrives within 10 minutes.</b></li>
       </ol>
       <div class="ce-timer">
-        <span class="ce-clock" aria-hidden="true">20:00</span>
-        <span class="ce-note"><b>Your 20-minute report timer starts when you click the link.</b> You can close this window.</span>
+        <span class="ce-clock" aria-hidden="true">10:00</span>
+        <span class="ce-note"><b>Your 10-minute report timer starts when you click the link.</b> You can close this window.</span>
       </div>
     </div>
   </section>

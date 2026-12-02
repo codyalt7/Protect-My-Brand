@@ -15,12 +15,12 @@ src/config/site.ts). Nothing on the page promises more than those files do.
 |---|---|
 | Brand | Protect My Brand |
 | Front-end offer | Free Digital Presence & Reputation Audit: real Google results for the name, what AI assistants say (Google AI Overview, ChatGPT), every result labeled yours / not you / harmful, the route for each harmful result, a recommended plan |
-| Delivery | About 20 minutes, by email, private. No sales call. "If we do not find a real problem, we will tell you." |
+| Delivery | Usually under 10 minutes (was "about 20" until 2 Dec 2026), by email, private. No sales call. "If we do not find a real problem, we will tell you." |
 | Back-end offer | Repair Intro $498 every 28 days (setup $0 for light cases, from $2,500 when negative results are on page one); Core $2,500, Plus $3,750, Intensive $5,625 every 28 days; Private $7,500–$25,000 by application. No minimum term, cancel anytime. |
 | Guarantees (live, terms shown on the page) | Removal: "If we take your case, it comes down, or you don't pay for it" (accepted results, 30 days). Repair: "Off page one in 60 days, or your money back" (named results and searches). |
 | Proof (live) | 2,500+ harmful results removed or moved off page one; 99% completion on accepted removals; 96% of clients see a result move within 14 days |
 | What we never do | Fake reviews, fake takedown notices, invented court orders |
-| Gain now (true) | Report today in about 20 minutes; first movement typically within 14 days |
+| Gain now (true) | Report today, usually in under 10 minutes; first movement typically within 14 days |
 | Lose by waiting (true) | Every search and every AI answer in the meantime repeats the result |
 | Scarcity (real) | Cody, 1 Dec 2026: we take 10 new repair cases a month; 3 December spots left. Kept in src/data/capacity.ts (update `left` as cases start; reset each month). The line hides itself once its month has passed. The free audit is never capped. |
 
@@ -66,7 +66,7 @@ src/config/site.ts). Nothing on the page promises more than those files do.
 
 ### Impulse sale
 15. **Risk reversal:** free and private audit; no sales call; "if we do not find a real problem, we will tell you"; removal and repair guarantees with terms; no fake reviews or notices.
-16. **Gain now:** report in about 20 minutes with the route for every result; first movement within 14 days.
+16. **Gain now:** report, usually in under 10 minutes, with the route for every result; first movement within 14 days.
 17. **Lose by waiting:** it stays, and every search and AI answer meanwhile repeats it. And only 10 new repair cases start each month (3 December spots left); when they fill, new cases start next month.
 
 ## Writing rules this page follows

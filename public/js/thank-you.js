@@ -1,5 +1,5 @@
 // /thank-you: personalize from sessionStorage (keys unchanged from the live site).
-// The red timer estimates report delivery (about 20 minutes), counted from when the audit
+// The red timer estimates report delivery (usually under 10 minutes), counted from when the audit
 // was accepted. When it runs out, it tells people to check their inbox and spam folder; it
 // never claims the report was sent (the backend emails it).
 (function () {
@@ -19,8 +19,8 @@
     line.textContent = 'Your private report will be emailed to ' + email + ' from pmb@protectmybrand.com.';
   }
 
-  // Delivery timer: 20 minutes from when the audit was accepted (set by scanner.js).
-  var ESTIMATE_MS = 20 * 60 * 1000;
+  // Delivery timer: 10 minutes from when the audit was accepted (set by scanner.js).
+  var ESTIMATE_MS = 10 * 60 * 1000;
   var nextBox = document.getElementById('tyNext');
   var label = document.getElementById('tyLabel');
   var time = document.getElementById('tyTime');
