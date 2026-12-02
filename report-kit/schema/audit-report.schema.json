@@ -597,6 +597,15 @@
         }
       }
     },
+    "correction": {
+      "description": "Present only when this report replaces one already sent for the same audit. The note says what changed, in one or two plain sentences.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note"],
+      "properties": {
+        "note": { "type": "string", "minLength": 1, "maxLength": 300 }
+      }
+    },
     "ai_answers": {
       "description": "Captured AI answers (roadmap B7). Omit entirely when not captured.",
       "type": "array",
@@ -780,7 +789,7 @@
         "quote": {
           "type": "string",
           "maxLength": 140,
-          "description": "The figure for this case when it differs from the starting price, e.g. '$498 every 29 days + $2,500 setup'."
+          "description": "The figure for this case when it differs from the starting price, e.g. '$997 a month + $1,000 setup'."
         },
         "checkout_url": {
           "type": "string",

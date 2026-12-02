@@ -404,7 +404,7 @@ const REPORT_FAQ = [
   { q: 'Can you remove these results?', a: 'Some can be. Results that break a site’s own rules or the law may qualify for removal, and publishers can correct or update their pages; each finding above says which applies. Court records and official notices usually can’t be removed, but they can be pushed down below accurate results you control.' },
   { q: 'What happens if I do nothing?', a: 'Results like these usually stay where they are until something outranks them or the publisher changes them. The searches in this report show what people see today.' },
   { q: 'How long does it take?', a: 'Repair and presence work usually take months, and you see progress in every monthly report. We won’t promise a date, because search engines and publishers decide what moves.' },
-  { q: 'Is there a contract?', a: 'No long-term contract. Plans are billed every 28 days, and you can cancel anytime. Repair Private and Owner + Business are scoped in writing first.' },
+  { q: 'Is there a contract?', a: 'No long-term contract. Plans are billed monthly, and you can cancel anytime. Repair Private and Owner + Business are scoped in writing first.' },
 ];
 
 /** PMB Reputation Score v1.0 (report-kit/SCORING.md), with its working shown. */
@@ -593,6 +593,7 @@ export function buildReportView(r, opts = {}) {
   const applyUrl = cfg.apply_url || cfg.booking_url || `mailto:${cfg.email}?subject=${encodeURIComponent('Repair Private application')}`;
   const view = {
     is_sample: /^SAMPLE-/.test(r.report_id),
+    correction: r.correction?.note ? { show: true, note: r.correction.note } : { show: false },
     font_face_css: opts.fontFaceCss ?? '',
     logo_svg: opts.logoSvg ?? '',
     brand: { company: cfg.company, site_host: host(cfg.site), email: cfg.email, logo_png: cfg.logo_png, privacy_url: cfg.privacy_url },
@@ -717,7 +718,7 @@ export function buildReportView(r, opts = {}) {
     why_us: [
       { title: 'Evidence first', text: 'Every finding in this report links to its source, with the date and time we saw it.' },
       { title: 'Straight answers on removal', text: 'We tell you what can be removed and what can only be pushed down, before you pay.' },
-      { title: 'No long-term contract', text: 'Plans are billed every 28 days, and you can cancel anytime.' },
+      { title: 'No long-term contract', text: 'Plans are billed monthly. Cancel by email anytime: no notice period, no final invoice.' },
       { title: 'Proof of every move', text: 'Each month you see what changed, with links and positions.' },
       ...(cfg.google_rating?.count ? [{ title: `Rated ${cfg.google_rating.rating} on Google`, text: `From ${cfg.google_rating.count} client reviews (as of ${cfg.google_rating.as_of}).` }] : []),
     ],
@@ -762,11 +763,6 @@ export function applyRecommendation(r, plans, cfg = CONFIG) {
   if (cfg.auto_recommend === false || !rec.plan) return { report: r, recommendation: { ...rec, chosen_by: 'rules' }, notes };
   const plan = plans.find((p) => p.name === rec.plan);
   const engagement = { ...e, plan_name: rec.plan };
-  if (rec.setup === 'page-one' && plan) {
-    if (!engagement.quote) engagement.quote = 'Setup from $2,500, because a negative result is on page one';
-    if (!engagement.checkout_url && plan.checkout_url_with_setup) engagement.checkout_url = plan.checkout_url_with_setup;
-  }
-  if (rec.setup === 'none' && !engagement.quote) engagement.quote = 'No setup fee: the negatives are past page one';
   return { report: { ...r, engagement }, recommendation: { ...rec, chosen_by: 'rules' }, notes };
 }
 
@@ -787,7 +783,7 @@ export async function renderReport(input, opts = {}) {
     'report.html': withScreenLayout(Mustache.render(read('templates/report.html.mustache'), view)),
     'email-report.html': emailHtml('email-report.html.mustache', view),
     'email-report.txt': text('email-report.txt.mustache', view),
-    'email-subject.txt': `Your private audit for ${displayName(r.subject.name)} is ready\n`,
+    'email-subject.txt': `${r.correction?.note ? 'Corrected: your' : 'Your'} private audit for ${displayName(r.subject.name)} is ready\n`,
   };
   if (opts.pdf) files['report.pdf'] = await htmlToPdf(files['report.html'], r.report_id);
   if (opts.view) files['view.json'] = `${JSON.stringify({ ...view, font_face_css: '', logo_svg: '' }, null, 2)}\n`;

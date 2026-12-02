@@ -18,7 +18,7 @@ Every audit report recommends one plan, chosen the same way every time from the 
 
 ## The rules, in order (the first match wins)
 
-Version 1.1 (30 Nov 2026) adds R9a. Everything else is unchanged from 1.0.
+Version 1.2 (2 Dec 2026): R8b recommends Repair Core instead of Repair Intro with a page-one setup, because Repair Intro no longer has a setup fee and anything harmful on page one gets Core. Version 1.1 (30 Nov 2026) added R9a.
 
 | Rule | When | Plan |
 |---|---|---|
@@ -30,7 +30,7 @@ Version 1.1 (30 Nov 2026) adds R9a. Everything else is unchanged from 1.0.
 | R6 | 4+ negative pages on page one, or 2+ serious findings | **Repair Plus** |
 | R7 | 2+ negative pages on page one, or any serious finding, or a negative in the top three | **Repair Core** |
 | R8a | Negatives exist, but none on page one | **Repair Intro**, no setup fee |
-| R8b | One negative page on page one, below the top three, not serious | **Repair Intro**, with the page-one setup (from $2,500) |
+| R8b | One negative page on page one, below the top three, not serious | **Repair Core** (rules v1.2; was Repair Intro with a page-one setup) |
 | R9a | Nothing negative about them, but bad press about a **different person or business with the same name** is on page one for their name (rules v1.1). The page must show the name (a different first name is not a look-alike), and results from our `site:` sweeps don't count | **Build Pro** when it's 2+ pages or one is in the top three; otherwise **Build Starter**. The report says plainly it isn't about them and can't be removed by them; their own pages can outrank it |
 | R9 | Nothing negative, and Visibility under 40, or under 70 with presence gaps | **Build Starter** |
 | R10 | Nothing negative, and a strong presence | **Protect Managed**, labelled optional. The report says no work is needed |
@@ -38,7 +38,7 @@ Version 1.1 (30 Nov 2026) adds R9a. Everything else is unchanged from 1.0.
 **Why these thresholds**
 - Page-one negatives drive what people see, so they size the Repair tier.
 - A serious finding (court record, regulator, fraud allegation) or a negative in the top three moves a case up at least to Core, whatever the count.
-- R8b uses the Repair Intro plan exactly as it is sold today: $498 every 29 days, with setup by severity.
+- Repair Intro is $497 a month with no setup fee (2 Dec 2026); it is only recommended when nothing harmful is on page one (R8a).
 - R9 and R10 follow the Final Handoff routing:
   - clean but thin → Build;
   - clean and strong → no work, or optional Protect.

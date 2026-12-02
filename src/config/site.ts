@@ -55,7 +55,7 @@ export const DECISIONS = {
   // One switch for every buy button: the pricing page, /plans.json, reports and emails.
   // On (Cody, 2 Dec 2026): checkout runs on Commas (links in src/data/pricing.ts).
   checkoutLive: true,
-  showPrices: true, // Cody, 29 Nov 2026: intro $498 kept; ladder approved (see src/data/pricing.ts)
+  showPrices: true, // Cody: ladder approved 29 Nov 2026; monthly billing, Intro $497 and setups revised 2 Dec 2026 (see src/data/pricing.ts)
   /**
    * Crisis figures (from $10,000 per project). Only check:copy reads this:
    * off makes the check fail if Crisis figures appear.

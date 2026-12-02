@@ -119,8 +119,8 @@ await check('plan offers: recommended + upgrade + protection, each with its own 
     assert(html.includes(label), `missing offer button "${label}"`);
     assert(html.includes(url), `missing checkout link ${url}`);
   }
-  assert(html.includes('+$1,250 every 28 days over Repair Core'), 'upgrade difference missing');
-  assert(html.includes('Together with Repair Core: $2,997 every 28 days'), 'protection total missing');
+  assert(html.includes('+$1,250/mo over Repair Core'), 'upgrade difference missing');
+  assert(html.includes('Together with Repair Core: $2,997/mo'), 'protection total missing');
   const mail = files['email-report.html'].replace(/&#x2F;/g, '/');
   assert(mail.includes('Start Repair Core') && mail.includes('Upgrade to Repair Plus') && mail.includes('Add Protect Managed'), 'email offers missing');
   assert(files['email-report.txt'].includes('Upgrade to Repair Plus: https://checkout.example.com/pmb/upgrade'), 'text email offers missing');
@@ -146,7 +146,7 @@ await check('plan offers: defaults, apply-only upgrade, reply fallback, referenc
   assert(hosts.errors.some((e) => /checkout_hosts/.test(e)), 'checkout host allowlist not enforced');
 });
 
-await check('plan rules v1.1: each rule picks the right plan', () => {
+await check('plan rules v1.2: each rule picks the right plan', () => {
   const pick = (mut) => { const r = clone(business); mut(r); return recommendPlan(r); };
   const neg = (r, ids) => { for (const x of r.results) if (x.match === 'confirmed' && x.classification === 'negative' && !ids.includes(x.id)) x.classification = 'neutral'; r.findings = r.findings.filter((f) => f.evidence.every((id) => ids.includes(id))); r.plan.routes = [{ route: 'repair', reason: 'x' }]; };
   // Samples
@@ -167,12 +167,12 @@ await check('plan rules v1.1: each rule picks the right plan', () => {
   // R5 intensive: three serious findings
   rec = pick((r) => { r.findings[1].severity = 'high'; r.findings[2].severity = 'high'; });
   assert(rec.rule === 'R5' && rec.plan === 'Repair Intensive', 'R5');
-  // R8b intro with setup: one page-one negative, below the top three, not serious
+  // R8b (rules v1.2): one page-one negative, below the top three, not serious: Repair Core
   rec = pick((r) => { neg(r, ['r7']); r.findings = [{ ...r.findings.find((f) => f.id === 'f3') ?? business.findings[2], severity: 'medium' }]; });
-  assert(rec.rule === 'R8b' && rec.plan === 'Repair Intro' && rec.setup === 'page-one', 'R8b: ' + JSON.stringify(rec));
+  assert(rec.rule === 'R8b' && rec.plan === 'Repair Core', 'R8b: ' + JSON.stringify(rec));
   // R8a intro, negatives only past page one
   rec = pick((r) => { neg(r, ['r7']); r.results.find((x) => x.id === 'r7').position = 14; r.findings = []; });
-  assert(rec.rule === 'R8a' && rec.setup === 'none', 'R8a: ' + JSON.stringify(rec));
+  assert(rec.rule === 'R8a' && rec.plan === 'Repair Intro', 'R8a: ' + JSON.stringify(rec));
   // R9 build: clean and thin
   const noLookalikes = (r) => { for (const x of r.results) if (x.match === 'not_you') delete x.classification; };
   rec = pick((r) => { neg(r, []); r.findings = []; noLookalikes(r); });
@@ -184,7 +184,7 @@ await check('plan rules v1.1: each rule picks the right plan', () => {
 
 await check('report shows why the plan was chosen; strategist override needs a reason', async () => {
   const { files } = await renderReport(business);
-  assert(files['report.html'].includes('Why we recommend Repair Core:') && files['report.html'].includes('Chosen by PMB plan rules v1.1'), 'reason or rules note missing');
+  assert(files['report.html'].includes('Why we recommend Repair Core:') && files['report.html'].includes('Chosen by PMB plan rules v1.2'), 'reason or rules note missing');
   assert(files['email-report.txt'].includes('Why we chose this:'), 'reason missing in text email');
   const r = clone(business); r.engagement = { plan_name: 'Repair Plus' };
   const w = await renderReport(r);

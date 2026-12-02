@@ -86,6 +86,7 @@ a { color: #0868e8; }
     </tr></table>
   </td></tr>
 
+  {{#correction.show}}<tr><td class="pad" style="padding-top:16px"><p class="small" style="margin:0;padding:8px 12px;border-radius:8px;background:#fdf5e4;color:#5c3d00;font-weight:600">Corrected report. It replaces the one we sent earlier: {{correction.note}}</p></td></tr>{{/correction.show}}
   {{#is_sample}}<tr><td class="pad" style="padding-top:16px"><p class="small" style="margin:0;padding:6px 10px;border-radius:8px;background:#fdf5e4;color:#8a5a00;font-weight:600">Sample email with fictional data. Not a real audit.</p></td></tr>{{/is_sample}}
   <tr><td class="pad" style="padding-top:26px">
     <p class="p">{{greeting}}</p>

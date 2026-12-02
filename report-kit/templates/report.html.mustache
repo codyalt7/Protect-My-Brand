@@ -321,6 +321,7 @@ tr { break-inside: avoid; }
   <div class="logo">{{{logo_svg}}}</div>
   <div class="right">{{#is_sample}}<span class="sample">Sample · fictional data</span>{{/is_sample}}<b>Private audit report</b><span>{{meta.date_label}} · Report {{meta.report_id}}</span></div>
 </header>
+{{#correction.show}}<p class="correction" style="margin:14px 0 0;padding:10px 14px;border-radius:8px;background:#fdf5e4;color:#5c3d00;font-weight:600">Corrected report. It replaces the one we sent earlier: {{correction.note}}</p>{{/correction.show}}
 
 <section class="title">
   <p class="eyebrow">{{meta.audit_type_label}}</p>

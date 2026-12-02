@@ -150,7 +150,7 @@ These Whop facts come from the official `@whop/sdk` 2.8.1. See [`docs/flows.md`]
    - For each plan option in a report, the backend creates a Whop checkout configuration with `metadata: { report_id, plan, role }` and a `redirect_url`.
    - It passes the `purchase_url` as `engagement.checkout_url`, `upgrade_checkout_url` or `protect_checkout_url`.
    - Whop copies that metadata onto the payment and membership, so every purchase links back to the audit.
-3. **Repair Intro with a setup fee.** Under rule R8b, use a variant whose first charge includes the page-one setup ($2,998, then $498 every 29 days). Pass it as `engagement.checkout_url`, or set it as `checkoutUrlWithSetup` on the plan.
+3. **Repair Intro has no setup fee** (2 Dec 2026). Rule R8b now recommends Repair Core, so no setup variant is needed.
 4. **Protect add-on and upsells.** Whop's API has no order bumps or one-click upsells, so we handle them ourselves:
    - the report and email offer the next tier and Protect Managed, each with its own checkout;
    - a combined variant (plan plus Protect Managed) can be set as `bundleCheckoutUrl`;

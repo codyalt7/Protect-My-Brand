@@ -16,7 +16,7 @@ src/config/site.ts). Nothing on the page promises more than those files do.
 | Brand | Protect My Brand |
 | Front-end offer | Free Digital Presence & Reputation Audit: real Google results for the name, what AI assistants say (Google AI Overview, ChatGPT), every result labeled yours / not you / harmful, the route for each harmful result, a recommended plan |
 | Delivery | Usually under 10 minutes (was "about 20" until 2 Dec 2026), by email, private. No sales call. "If we do not find a real problem, we will tell you." |
-| Back-end offer | Repair Intro $498 every 28 days (setup $0 for light cases, from $2,500 when negative results are on page one); Core $2,500, Plus $3,750, Intensive $5,625 every 28 days; Private $7,500–$25,000 by application. No minimum term, cancel anytime. |
+| Back-end offer | Repair Intro $497 a month, no setup (lighter cases; page-one harm goes to Repair Core); Core $2,500, Plus $3,750, Intensive $5,625 a month, no setup (billed monthly from 2 Dec 2026); Private $7,500–$25,000 by application. No minimum term, cancel anytime. |
 | Guarantees (live, terms shown on the page) | Removal: "If we take your case, it comes down, or you don't pay for it" (accepted results, 30 days). Repair: "Off page one in 60 days, or your money back" (named results and searches). |
 | Proof (live) | 2,500+ harmful results removed or moved off page one; 99% completion on accepted removals; 96% of clients see a result move within 14 days |
 | What we never do | Fake reviews, fake takedown notices, invented court orders |
@@ -62,7 +62,7 @@ src/config/site.ts). Nothing on the page promises more than those files do.
 ### Value sale
 12. **USP:** the only offer that shows you every result, what AI says, and the route for each, verified and free, before you pay; then works it with written guarantees.
 13. **Features:** odds (verified results, right route, guarantee), outcome (your work and your side on page one; accurate AI answers), effort (we file and publish, you approve in writing), time (96% see a result move in 14 days).
-14. **Anchoring:** $498 every 28 days to start, next to a lost job offer, a lost client, another year of explaining it.
+14. **Anchoring:** $497 a month to start, next to a lost job offer, a lost client, another year of explaining it.
 
 ### Impulse sale
 15. **Risk reversal:** free and private audit; no sales call; "if we do not find a real problem, we will tell you"; removal and repair guarantees with terms; no fake reviews or notices.
@@ -101,7 +101,7 @@ sources). What the page uses from it:
   words for the FAQ (NN/G); price easy to find, value first (NN/G, CXL); long page for a cold,
   high-consideration offer (CXL).
 - **Compliance applied:** guarantee terms beside every guarantee (16 CFR 239.3); setup fee and
-  "13 payments a year" stated with the price (no drip pricing); the only scarcity is the real
+  "billed monthly" stated with the price (no drip pricing); the only scarcity is the real
   intake limit (FTC dark patterns report, 2022); no testimonials until real ones exist with
   consent (16 CFR 255, 16 CFR 465).
 

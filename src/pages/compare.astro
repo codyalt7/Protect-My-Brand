@@ -30,7 +30,7 @@ const noteOf = (c: Claim) => {
 const claim = (p: Provider, f: Claim['feature']) => p.claims.find((c) => c.feature === f)!;
 const numbered = new Map(order.map((p) => [p.key, Object.fromEntries(FEATURES.map((f) => [f.key, noteOf(claim(p, f.key))]))]));
 const isPrice = (t: string) => /^(From )?\$/.test(t);
-// "From $498 every 29 days" -> { pre: "From", amount: "$498", post: "every 29 days" }
+// "From $497/mo" -> { pre: "From", amount: "$497", post: "/mo" }
 const priceParts = (t: string) => {
   const m = t.match(/^(From )?(\$[\d,]+\+?)(.*)$/);
   return m ? { pre: (m[1] || '').trim(), amount: m[2], post: m[3].trim() } : null;

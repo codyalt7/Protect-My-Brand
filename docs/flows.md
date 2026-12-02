@@ -26,20 +26,21 @@ booking tool ──> /api/booking ──┘
 
 - **Checkout links:** one Commas checkout link per plan, created in Branden's Commas account (`commas.com/checkout/<id>`) to match `src/data/pricing.ts`. They go into each plan's `checkoutUrl`. The site shows "Start this plan" buttons only for plans with a link, and only once Cody switches them on.
 - **Links in place (30 Nov 2026, matched to the Commas dashboard by link ID), hidden until `DECISIONS.checkoutLive` is on:**
-  | Plan | Link ID | Commas setup | Matches pricing? |
+  | Plan | Link ID | Commas setting from 2 Dec 2026 (monthly) | Was (to 2 Dec 2026) |
 |---|---|---|---|
-  | Repair Intro | `Mr5qR41Hg3hgzK` | $498 every 28 days | Yes |
-  | Repair Intro + page-one setup | `XJnL8pDuGEcJb` | $498 every 28 days + $2,500 initial fee | Yes (per Cody; the old `JolZlqeueBhkM` product is not used) |
-  | Repair Core | `j3LRW5g8DztYiU1m` | $2,500 every 28 days | Yes |
-  | Repair Plus | `DgPNBHYKf6IoMa` | $3,750 every 28 days | Yes |
-  | Repair Intensive | `ZLp4Eh92kObwLv` | $5,625 every 28 days | Yes |
-  | Build Starter | `Kp5j8tAZUk8B379Z` | $497 every 28 days + $1,500 setup | Yes |
-  | Build Pro | `Rz5qw0iFBrvNBNaW` | $997 every 28 days + $3,500 setup | Yes |
-  | Build Authority | `5D1pXXC67aa10Vll` | $1,997 every 28 days + $7,500 setup | Yes |
-  | Protect Managed | `v3DQLurjecuF6tg` | $497 every 28 days | Yes |
-  | Protect Plus | `EjGqmtLOCV56pr8BN` | $997 every 28 days | Yes |
-  | Protect Executive | `3AO648wdHbg2D5iCj` | $1,497 every 28 days | Yes |
-  All links are `https://commas.com/checkout/<id>`. **Billing cycle (Cody, 30 Nov 2026): every recurring plan bills every 28 days**; the site, terms, reports, emails and `llms.txt` say so. All 11 plans match Commas: names, prices, 28-day cycle, setup fees and link IDs (checked against the product catalog, 30 Nov 2026). Turning `checkoutLive` on is Cody's call.
+  | Repair Intro | `Mr5qR41Hg3hgzK` | $497 a month, no setup | $498 every 28 days |
+  | Repair Intro + page-one setup | `XJnL8pDuGEcJb` | **Retire** (page-one cases go to Repair Core, plan rules v1.2) | $498 every 28 days + $2,500 initial fee |
+  | One-time setup product | `ZLmx88cglRCPY` | **Retire** | one-time setup |
+  | Repair Core | `j3LRW5g8DztYiU1m` | $2,500 a month, no setup | $2,500 every 28 days |
+  | Repair Plus | `DgPNBHYKf6IoMa` | $3,750 a month, no setup | $3,750 every 28 days |
+  | Repair Intensive | `ZLp4Eh92kObwLv` | $5,625 a month, no setup | $5,625 every 28 days |
+  | Build Starter | `Kp5j8tAZUk8B379Z` | $497 a month, no setup | $497 every 28 days + $1,500 setup |
+  | Build Pro | `Rz5qw0iFBrvNBNaW` | $997 a month + $1,000 setup on the first payment | $997 every 28 days + $3,500 setup |
+  | Build Authority | `5D1pXXC67aa10Vll` | $1,997 a month + $2,500 setup on the first payment | $1,997 every 28 days + $7,500 setup |
+  | Protect Managed | `v3DQLurjecuF6tg` | $497 a month, no setup | $497 every 28 days |
+  | Protect Plus | `EjGqmtLOCV56pr8BN` | $997 a month, no setup | $997 every 28 days |
+  | Protect Executive | `3AO648wdHbg2D5iCj` | $1,497 a month, no setup | $1,497 every 28 days |
+  All links are `https://commas.com/checkout/<id>`. **Billing cycle (Cody, 2 Dec 2026): every recurring plan bills monthly** (was every 28 days from 30 Nov 2026); the site, terms, reports, emails and `llms.txt` say so. Cody is updating the Commas products to the settings above; customers who started on the 28-day cycle keep it. Owner + Business (from $4,497 a month) and Repair Private have no checkout link: they are quoted per case.
 - **Payment notifications:** Commas publishes no developer webhooks that we could find. Its Zapier integration offers instant triggers (disputes, failed payments, manual transactions). Branden's backend records Commas payments by hand from the Commas dashboard (`tools/billing/lifecycle_event.js`).
 - **Purchase emails:** the welcome email, team alert and Protect offer need a purchase event. Options are a Zapier "Commas → webhook" step posting to a signed endpoint on this site (to build once the trigger's fields are known), or a manual "mark as purchased" step.
 

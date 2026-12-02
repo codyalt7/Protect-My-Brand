@@ -74,7 +74,7 @@ await check('scan-complete: a valid report is scored, saved privately and handed
   assert(email.includes('https://sandbox.whop.com/checkout/plan_3Gf1ltmZsYWKe'), 'Repair Core checkout link missing from the email');
   assert(email.includes('1000 Biscayne Boulevard'), 'mailing address missing');
   const [name, data, , id] = sent[0];
-  assert(name === 'pmb/report.ready' && id === 'report-SAMPLE-B-2207' && data.plan_checkout_url.includes('plan_3Gf1ltmZsYWKe') && data.plan_price === '$2,500 every 28 days', JSON.stringify(data).slice(0, 400));
+  assert(name === 'pmb/report.ready' && id === 'report-SAMPLE-B-2207' && data.plan_checkout_url.includes('plan_3Gf1ltmZsYWKe') && data.plan_price === '$2,500/mo', JSON.stringify(data).slice(0, 400));
 });
 
 await check('scan-complete: refuses unsigned or invalid reports, and never re-sends a delivered one', async () => {

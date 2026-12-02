@@ -5,7 +5,7 @@
 
 import { computeScore, isLookalike } from './score.mjs';
 
-export const RULES_VERSION = '1.1';
+export const RULES_VERSION = '1.2';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const pageOne = (x) => x.result_type === 'ai_overview' || (x.position != null && x.position <= 10);
@@ -40,8 +40,7 @@ export function signals(r) {
 }
 
 /**
- * Returns { rule, plan, reason, setup, finding_ids } or { rule: 'clarify', plan: null, reason }.
- * `setup` is 'page-one' when Repair Intro's page-one setup fee applies.
+ * Returns { rule, plan, reason, finding_ids } or { rule: 'clarify', plan: null, reason }.
  */
 export function recommendPlan(r) {
   const s = signals(r);
@@ -73,8 +72,8 @@ export function recommendPlan(r) {
       const where = s.top3 ? ` ${s.top3 === 1 ? 'One sits' : `${s.top3} sit`} in the top three results for ${nm}.` : '';
       return { rule: 'R7', plan: 'Repair Core', reason: `${pages[0].toUpperCase()}${pages.slice(1)} ${s.negPages === 1 ? 'is' : 'are'} on page one${serious}.${where} Repair Core handles removal requests where they qualify and suppression where they do not, with monthly progress reports.`, finding_ids: s.negFindingIds };
     }
-    if (s.offPageOnly) return { rule: 'R8a', plan: 'Repair Intro', setup: 'none', reason: 'The negative results we found are past page one. Repair Intro keeps them there and builds positive results, with no setup fee.', finding_ids: s.negFindingIds };
-    return { rule: 'R8b', plan: 'Repair Intro', setup: 'page-one', reason: 'One negative result is on page one, below the top three. Repair Intro handles a light case like this; the page-one setup fee applies.', finding_ids: s.negFindingIds };
+    if (s.offPageOnly) return { rule: 'R8a', plan: 'Repair Intro', reason: 'The negative results we found are past page one. Repair Intro keeps them there and builds positive results, with no setup fee.', finding_ids: s.negFindingIds };
+    return { rule: 'R8b', plan: 'Repair Core', reason: 'One negative result is on page one, below the top three. Anything harmful on page one needs Repair Core: removal requests where they qualify and suppression where they do not, with monthly progress reports.', finding_ids: s.negFindingIds };
   }
   // R9a. Nothing harmful about them, but someone else's bad press shows up for their
   // name. It can't be removed by them (it isn't about them); pages that are clearly

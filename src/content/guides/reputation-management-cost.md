@@ -7,7 +7,7 @@ updated: 2026-11-30
 draft: false
 faqs:
   - q: "How much does online reputation management cost?"
-    a: "It depends on how many harmful results there are, where they rank, how many searches need work and how much content has to be built. Most providers charge a monthly fee, sometimes with a setup fee. At Protect My Brand, Repair starts at $498 every 28 days with setup set by severity, Build at $497 a month plus $1,500 setup, and Protect at $497 a month."
+    a: "It depends on how many harmful results there are, where they rank, how many searches need work and how much content has to be built. Most providers charge a monthly fee, sometimes with a setup fee. At Protect My Brand, Repair starts at $497 a month, Build at $497 a month and Protect at $497 a month, all with no setup fee on the starting plans and no contract."
   - q: "Why do reputation management companies charge monthly?"
     a: "Search results keep changing, and new pages take months to earn a place. A monthly fee pays for steady publishing, requests, monitoring and reporting. It also lets you stop if the work is not showing progress, as long as there is no long minimum term."
   - q: "Can I remove negative search results myself for free?"
@@ -27,7 +27,7 @@ sources:
 
 ## The short answer
 
-Online reputation management is usually billed monthly, sometimes with a one-time setup fee. The figure depends on what shows up when people search you and how hard it is to change. At Protect My Brand, Repair starts at $498 every 28 days (setup is $0 for light cases and from $2,500 when negative results are on page one), Build starts at $497 every 28 days plus $1,500 setup, and Protect starts at $497 every 28 days.
+Online reputation management is usually billed monthly, sometimes with a one-time setup fee. The figure depends on what shows up when people search you and how hard it is to change. At Protect My Brand, Repair starts at $497 a month, Build at $497 a month and Protect at $497 a month, with no setup fee on the starting plans and no contract: you can cancel by email anytime.
 
 ## What drives the price
 
@@ -78,20 +78,20 @@ These are our published starting prices. Every plan below has no minimum term, a
 
 | Plan | Price | Setup | Best for |
 |---|---|---|---|
-| Repair Intro | $498 every 28 days | $0 for light cases; from $2,500 when negative results are on page one | Getting started, and lighter cases |
-| Repair Core | $2,500 every 28 days | No setup fee | Harmful results on page one |
-| Repair Plus | $3,750 every 28 days | No setup fee | Problems across several searches |
-| Repair Intensive | $5,625 every 28 days | No setup fee | Heavier cases that need closer review |
-| Repair Private | $7,500–$25,000 one-time setup | Then a fee every 28 days, set by the severity of the case, in your written proposal | High-profile, heavier or multi-name cases, by application |
-| Build Starter | $497 every 28 days | $1,500 setup | A business or person with little or no presence |
-| Build Pro | $997 every 28 days | $3,500 setup | Growing businesses and creators who need more reach |
-| Build Authority | $1,997 every 28 days | $7,500 setup | Established brands and public figures building authority |
-| Protect Managed | $497 every 28 days | Setup, if any, quoted after your audit | One person or one business |
-| Protect Plus | $997 every 28 days | Setup, if any, quoted after your audit | More search terms or reviews to watch |
-| Protect Executive | $1,497 every 28 days | Setup, if any, quoted after your audit | Executives and public figures who need a closer watch |
-| Owner + Business | From $4,500 one-time setup | Then a fee every 28 days, set by the severity of both cases, quoted after your audits | Business owners whose own name and business name both need work |
+| Repair Intro | $497 a month | No setup fee | Getting started, and lighter cases |
+| Repair Core | $2,500 a month | No setup fee | Harmful results on page one |
+| Repair Plus | $3,750 a month | No setup fee | Problems across several searches |
+| Repair Intensive | $5,625 a month | No setup fee | Heavier cases that need closer review |
+| Repair Private | $7,500–$25,000 one-time setup | Then a monthly fee, set by the severity of the case, in your written proposal | High-profile, heavier or multi-name cases (by application) |
+| Build Starter | $497 a month | No setup fee | A business or person with little or no presence |
+| Build Pro | $997 a month | $1,000 setup | Growing businesses and creators who need more reach |
+| Build Authority | $1,997 a month | $2,500 setup | Established brands and public figures building authority |
+| Protect Managed | $497 a month | No setup fee | One person or one business |
+| Protect Plus | $997 a month | No setup fee | More search terms or reviews to watch |
+| Protect Executive | $1,497 a month | No setup fee | Executives and public figures who need a closer watch |
+| Owner + Business | From $4,497 a month | No setup fee; heavier cases are quoted after both audits | Business owners whose own name and business name both need work |
 
-Every recurring plan bills every 28 days, which comes to 13 charges a year. Setup fees are charged once, at the start. Repair Private is by application: you apply, we hold a consult call, and you get a written proposal before you pay. Urgent crisis work is quoted per project. Your free audit names the route and the figure for your case.
+Every plan is billed monthly, with no contract: cancel by email anytime, with no notice period and no final invoice. Build Pro and Build Authority have a one-time setup, charged with the first payment. Repair Private is by application: you apply, we hold a consult call, and you get a written proposal before you pay. Urgent crisis work is quoted per project. Your free audit names the route and the figure for your case.
 
 ## Questions to ask before you pay
 
