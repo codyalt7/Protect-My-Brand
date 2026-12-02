@@ -42,11 +42,11 @@ const applySteps = [
 ];
 const perText = (per: string) => (per === '/mo' ? '/mo' : per);
 const faqs: QA[] = [
-  { q: 'Why are plans billed every 28 days?', a: 'Every recurring plan is billed every 28 days from the day you start, so there are 13 charges a year rather than 12. The price shown is what each charge costs, and setup fees are charged once, at the start.' },
+  { q: 'How does billing work?', a: 'Every plan is billed monthly from the day you start, at the price shown. Repair and Protect have no setup fee; Build Pro and Build Authority have a one-time setup, charged with the first payment. There is no contract: cancel by email anytime, with no notice period and no final invoice.' },
   { q: 'Do I have to choose a plan before the audit?', a: 'No. Start with the free audit. Your report recommends a route and the plan that fits, before you pay anything. Repair Private is the exception: it is by application, with a consult call.' },
   { q: 'Is there a contract?', a: 'No long-term contract. There is no long-term contract, and you can cancel anytime.' },
-  { q: 'I own a business. Do I need two plans?', a: 'No. Owner + Business covers cleanup and monitoring for your own name and the business name in one plan. Setup starts at $4,500, then a fee every 28 days set by what the audits find. It starts with two free audits, one for you and one for the business, so each name gets its own findings and you see the figure before you pay.' },
-  { q: 'How does Repair Private work?', a: 'Repair Private is by application. Apply first; if your case is a fit, we book a consult call. You then get a written proposal before you pay anything: a one-time setup fee of $7,500 to $25,000, then a fee every 28 days set by the severity of the case.' },
+  { q: 'I own a business. Do I need two plans?', a: 'No. Owner + Business covers cleanup and monitoring for your own name and the business name in one plan. It starts at $4,497 a month, with no setup fee; heavier cases are quoted after the audits. It starts with two free audits, one for you and one for the business, so each name gets its own findings and you see the figure before you pay.' },
+  { q: 'How does Repair Private work?', a: 'Repair Private is by application. Apply first; if your case is a fit, we book a consult call. You then get a written proposal before you pay anything: a one-time setup fee of $7,500 to $25,000, then a monthly fee set by the severity of the case.' },
 ];
 ---
 <Base
@@ -60,7 +60,8 @@ const faqs: QA[] = [
     <div class="container">
       <p class="eyebrow">Pricing</p>
       <h1>Clear starting prices. Your figure after the audit.</h1>
-      <p class="lede">Start with the free audit. It names the route and the figure for your case before you pay. No long-term contract.</p>
+      <p class="lede">Start with the free audit. It names the route and the figure for your case before you pay. Billed monthly, with no setup fee on Repair or Protect.</p>
+      <p class="terms-line"><b>No contract.</b> Cancel by email anytime: no notice period, no final invoice.</p>
       <div class="actions"><a class="btn btn--primary" href="/free-scan" data-scan-trigger>{SITE.cta} <Icon name="arrow" class="arrow" /></a><span class="small muted">{SITE.promise}</span></div>
     </div>
   </section>
@@ -104,7 +105,7 @@ const faqs: QA[] = [
                     <h3>{p.name}</h3>
                     {p.intro && <span class="plan-flag">Intro</span>}
                   </header>
-                  <p class="plan-card-price"><span class="plan-amt">{p.price}</span> <span class:list={['plan-per', p.per !== '/mo' && 'plan-per--long']}>{perText(p.per)}</span></p>
+                  <p class="plan-card-price"><span class="plan-amt">{p.price}</span>{p.per === '/mo' ? '' : ' '}<span class:list={['plan-per', p.per !== '/mo' && 'plan-per--long']}>{perText(p.per)}</span></p>
                   <p class="plan-card-setup">{p.setup}</p>
                   {p.bestFor && <p class="plan-card-best"><b>Best for:</b> {p.bestFor}</p>}
                 </div>
@@ -127,7 +128,7 @@ const faqs: QA[] = [
               <div class="plan-apply-main">
                 <span class="plan-flag plan-flag--apply">By application</span>
                 <h3 id={`plan-${p.name.replace(/\W+/g, '-').toLowerCase()}`}>{p.name}</h3>
-                <p class="plan-card-price"><span class="plan-amt">{p.price}</span> <span class="plan-per">{perText(p.per)}</span></p>
+                <p class="plan-card-price"><span class="plan-amt">{p.price}</span>{p.per === '/mo' ? '' : ' '}<span class="plan-per">{perText(p.per)}</span></p>
                 <p class="plan-card-setup">{p.setup}</p>
                 <p class="plan-apply-scope">{p.scope}</p>
                 <ul class="plan-card-terms" aria-label="Billing terms">

@@ -93,7 +93,7 @@ export const readyFocusRows = () => SERVICE_FOCUS.filter((row) => row.ready);
 // 2. /compare provider table
 // ---------------------------------------------------------------------------
 export type Claim = {
-  feature: 'focus' | 'price' | 'intake';
+  feature: 'focus' | 'price' | 'intake' | 'terms';
   text: string;
   scope?: string;
   source: string;
@@ -122,7 +122,7 @@ const PMB_SITE = 'https://www.protectmybrand.com';
 function pmbPrice(): Claim {
   const repair = publicPlans('repair').find((p) => !p.custom);
   return repair
-    ? v('price', `From ${repair.price} ${repair.per === '/mo' ? 'a month' : repair.per}`, `${PMB_SITE}/pricing`, `${repair.name}; setup by severity. Scopes differ between providers`)
+    ? v('price', `From ${repair.price} ${repair.per === '/mo' ? 'a month' : repair.per}`, `${PMB_SITE}/pricing`, `${repair.name}; ${/no setup/i.test(repair.setup) ? 'no setup fee' : repair.setup.toLowerCase()}. Scopes differ between providers`)
     : v('price', 'Quoted after your audit', `${PMB_SITE}/free-scan`, 'In writing, before you pay');
 }
 
@@ -136,6 +136,7 @@ export const PROVIDERS: Provider[] = [
       v('focus', 'Personal and business reputation, presence, and monitoring', `${PMB_SITE}/`),
       pmbPrice(),
       v('intake', 'Free audit of actual search results', `${PMB_SITE}/free-scan`, 'Private report by email; no sales call required'),
+      v('terms', 'No contract; cancel by email anytime', `${PMB_SITE}/legal/terms`, 'No notice period and no final invoice; billing stops at the end of the current period'),
     ],
   },
   {
@@ -147,6 +148,7 @@ export const PROVIDERS: Provider[] = [
       v('focus', 'Repair, suppression, crisis, and AI reputation', 'https://reputationpros.com/', 'Individuals and businesses'),
       v('price', '$3,000/mo', 'https://reputationpros.com/pricing/', 'Foundation plan, 2 search terms; month to month'),
       v('intake', 'Free 30-minute assessment', 'https://reputationpros.com/', 'Consultation; a free audit is also offered'),
+      v('terms', 'Month to month, with 30 days’ written notice', 'https://reputationpros.com/terms-of-service/', 'Then one full, non-prorated final invoice; fees are non-refundable (terms §13–14)'),
     ],
   },
   {
@@ -158,6 +160,7 @@ export const PROVIDERS: Provider[] = [
       v('focus', 'Search repair, executive and brand reputation, AI', 'https://www.reputationx.com/'),
       v('price', 'From $3,000/mo', 'https://www.reputationx.com/pricing', 'Targeted Suppression; described as a sample investment'),
       v('intake', 'Free assessment', 'https://www.reputationx.com/', 'Plus a free 1–100 RepuScore tool'),
+      v('terms', 'No long-term contract; 30 days’ notice by default', 'https://www.reputationx.com/terms-of-service', 'Outstanding fees are due on termination; the statement of work governs (terms §14)'),
     ],
   },
   {
@@ -169,6 +172,7 @@ export const PROVIDERS: Provider[] = [
       v('focus', 'Personal reputation, executive, business, privacy', 'https://www.reputationdefender.com/'),
       v('price', 'Not listed on its site', 'https://www.reputationdefender.com/solutions', 'Free consultation'),
       v('intake', 'Free instant Report Card', 'https://www.reputationdefender.com/report-card', 'AI-graded; based on a name, not a person'),
+      v('terms', 'Standard engagements run 12 months', 'https://www.reputationdefender.com/vip-services', 'From its VIP services page'),
     ],
   },
   {
@@ -180,6 +184,7 @@ export const PROVIDERS: Provider[] = [
       v('focus', 'Personal and business reputation, removal, AI visibility', 'https://www.netreputation.com/'),
       v('price', 'Not listed on its site', 'https://www.netreputation.com/', 'Free consultation'),
       v('intake', 'Free consultation', 'https://www.netreputation.com/', 'By phone or form'),
+      v('terms', 'Payments are non-cancelable and non-refundable', 'https://www.netreputation.com/terms-of-service/', 'Per its terms of service; term length is not published'),
     ],
   },
   {
@@ -191,6 +196,7 @@ export const PROVIDERS: Provider[] = [
       v('focus', 'Local SEO, listings, and reviews', 'https://www.brightlocal.com/pricing/'),
       v('price', '$31/mo billed annually', 'https://www.brightlocal.com/pricing/', 'Track plan, 1 location; $41/mo billed monthly'),
       v('intake', 'Software free trial', 'https://www.brightlocal.com/pricing/', 'Managed services also offered'),
+      v('terms', 'No minimum term stated', 'https://www.brightlocal.com/pricing/', 'Software; 14-day free trial, monthly or annual billing'),
     ],
   },
   {
@@ -202,6 +208,7 @@ export const PROVIDERS: Provider[] = [
       v('focus', 'Reviews, listings, and reputation analytics for multi-location brands', 'https://reputation.com/'),
       v('price', '$80/location/mo', 'https://reputation.com/pricing/', 'Rep Core plan'),
       v('intake', 'Demo or talk to sales', 'https://reputation.com/pricing/'),
+      v('terms', 'Contract terms not published', 'https://reputation.com/pricing/', 'Software; terms set with sales'),
     ],
   },
 ];
@@ -210,6 +217,7 @@ export const FEATURES: { key: Claim['feature']; label: string }[] = [
   { key: 'focus', label: 'Publicly described focus' },
   { key: 'price', label: 'Published starting price' },
   { key: 'intake', label: 'Audit or first step' },
+  { key: 'terms', label: 'Contract and cancelling' },
 ];
 
 const ageDays = (date: string, today: Date) => (today.getTime() - new Date(`${date}T12:00:00Z`).getTime()) / 86_400_000;

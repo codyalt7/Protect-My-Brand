@@ -86,7 +86,7 @@ const faqs: QA[] = [
       ? `Your report arrives by email, usually in under 10 minutes. ${moved ? moved + ' ' : ''}Results named in your plan come off page one in ${N.repairDays} days, or you get your money back for them.`
       : 'Your report arrives by email, usually in under 10 minutes. Repair work usually takes months. We will not give a date for a result to move.',
   },
-  { q: 'What does it cost?', a: `The audit is free. ${priceLine}${intro ? ' Billing every 28 days means 13 payments a year.' : ''} ${cancel}` },
+  { q: 'What does it cost?', a: `The audit is free. ${priceLine}${intro ? ' Billed monthly, with no setup fee.' : ''} ${cancel}` },
   { q: 'Do I have to get on a sales call?', a: 'No. There is no call, and the form does not ask for a phone number. Book a call only if you want one.' },
 ];
 
@@ -101,7 +101,7 @@ const fails = [
 // Why this over the usual route (USP). "Usual" is drawn from competitors' own published pages (src/data/compare.ts, /compare).
 const versus = [
   { label: 'First step', usual: 'A phone consultation', here: 'A free audit. No call, no phone number.' },
-  { label: 'Price', usual: 'Given after the call; published prices often start around $3,000 a month', here: intro ? `On this page: from ${intro.price} every 28 days` : 'On this page' },
+  { label: 'Price', usual: 'Given after the call; published prices often start around $3,000 a month', here: intro ? `On this page: from ${intro.price} a month` : 'On this page' },
   { label: 'What AI says about you', usual: 'Rarely checked for individuals', here: 'In your free audit, with the pages it cites' },
   { label: 'Same-name results', usual: 'Easy to miss', here: 'Marked “Not you” before any work' },
   { label: 'Guarantee', usual: 'None, or a vague one', here: claimsOn() ? 'Per result, in writing, with terms' : 'Every result named in writing first' },
