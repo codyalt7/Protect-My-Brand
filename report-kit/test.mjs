@@ -6,6 +6,7 @@ import { validateReport, renderReport, renderConfirm, computeCounts, loadPlans }
 import { computeScore } from './score.mjs';
 import { recommendPlan } from './recommend.mjs';
 import { checkReadiness } from './readiness.mjs';
+import { withScreenLayout, SCREEN_MARK } from './screen.mjs';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`./samples/${f}`, import.meta.url), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -261,6 +262,16 @@ await check('readiness: both samples carry everything the report shows; a scan w
   const thin = clone(business); delete thin.ai_answers;
   const c = checkReadiness(thin);
   assert(!c.ready && c.missing.some((m) => m.key === 'ai.assistants') && c.missing.some((m) => m.key === 'ai.overview_text'), JSON.stringify(c.missing));
+});
+
+await check('screen layout: the web report has a viewport tag and the screen layer once; print is untouched; old stored reports get it once', async () => {
+  const html = (await renderReport(clone(personal))).files['report.html'];
+  assert(html.includes('<meta name="viewport" content="width=device-width, initial-scale=1">'), 'viewport tag missing');
+  assert(html.split(SCREEN_MARK).length === 2, 'screen layer missing or added twice');
+  assert(/<style id="pmb-screen-v1">\s*@media screen \{/.test(html), 'screen layer must sit inside @media screen so the PDF is unchanged');
+  assert(withScreenLayout(html) === html, 'adding the layer twice changed the page');
+  const old = html.replace(/<meta name="viewport"[^>]*>\n<style id="pmb-screen-v1">[\s\S]*?<\/style>\n/, '');
+  assert(!old.includes(SCREEN_MARK) && withScreenLayout(old).split(SCREEN_MARK).length === 2, 'a stored report without the layer does not get it');
 });
 
 console.log(failed ? `\n${failed} report-kit check(s) failed` : '\nAll report-kit checks passed');

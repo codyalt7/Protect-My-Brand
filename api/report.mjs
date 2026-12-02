@@ -4,6 +4,7 @@
 import { readReportToken, linkSecret } from '../lib/flows/report.mjs';
 import { supabase } from '../lib/supabase-rest.mjs';
 import { ga4Event } from '../lib/flows/ga4.mjs';
+import { withScreenLayout } from '../report-kit/screen.mjs';
 
 const headers = { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' };
 
@@ -17,7 +18,8 @@ export async function GET(request) {
     // GA4: report opened (bounded, so a slow analytics call never delays the report much).
     const audit = await db.selectOne('audits', { id }, 'submission_id').catch(() => null);
     if (audit?.submission_id) await Promise.race([ga4Event({ db, submissionId: audit.submission_id, name: 'pmb_report_viewed' }), new Promise((r) => setTimeout(r, 1500))]);
-    return new Response(html, { status: 200, headers });
+    // Reports stored before the screen layout existed get it here (margins, type size, phone layout).
+    return new Response(withScreenLayout(html), { status: 200, headers });
   } catch (e) {
     console.error('report', e);
     return new Response('<!doctype html><meta charset="utf-8"><p style="font-family:sans-serif">Something went wrong. Please try again.</p>', { status: 500, headers });

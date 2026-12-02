@@ -486,7 +486,7 @@ tr { break-inside: avoid; }
       <colgroup><col class="c-src"><col class="c-q"><col class="c-pos"><col class="c-pub"><col class="c-cap"><col class="c-m"></colgroup>
       <thead><tr><th>Source</th><th>Query</th><th>Position</th><th>Published</th><th>Captured</th><th>Match</th></tr></thead>
       <tbody>
-        {{#sources}}<tr><td>{{#url}}<a href="{{url}}">{{url_display}}</a>{{/url}}{{^url}}{{title}}{{/url}}{{#publisher}}<br><span class="muted">{{publisher}}</span>{{/publisher}}{{#snippet_only}}<br><span class="muted">Snippet only; page not accessible</span>{{/snippet_only}}</td><td>{{query}}</td><td>{{position_label}}</td><td>{{published_label}}</td><td>{{captured_label}}</td><td>{{match_label}}</td></tr>{{/sources}}
+        {{#sources}}<tr><td>{{#url}}<a href="{{url}}">{{url_display}}</a>{{/url}}{{^url}}{{title}}{{/url}}{{#publisher}}<br><span class="muted">{{publisher}}</span>{{/publisher}}{{#snippet_only}}<br><span class="muted">Snippet only; page not accessible</span>{{/snippet_only}}</td><td data-label="Search">{{query}}</td><td data-label="Position">{{position_label}}</td><td data-label="Published">{{published_label}}</td><td data-label="Captured">{{captured_label}}</td><td data-label="Match">{{match_label}}</td></tr>{{/sources}}
       </tbody>
     </table>
   </article>

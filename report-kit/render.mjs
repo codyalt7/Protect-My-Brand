@@ -18,6 +18,7 @@ import addFormats from 'ajv-formats';
 import juice from 'juice';
 import { computeScore, queryWeight } from './score.mjs';
 import { recommendPlan, RULES_VERSION, signals } from './recommend.mjs';
+import { withScreenLayout } from './screen.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -782,7 +783,7 @@ export async function renderReport(input, opts = {}) {
   warnings.push(...addressCheck(cfg, opts.strict));
   const view = buildReportView(r, { ...opts, fontFaceCss: fontFaceCss(), logoSvg: logoSvg() });
   const files = {
-    'report.html': Mustache.render(read('templates/report.html.mustache'), view),
+    'report.html': withScreenLayout(Mustache.render(read('templates/report.html.mustache'), view)),
     'email-report.html': emailHtml('email-report.html.mustache', view),
     'email-report.txt': text('email-report.txt.mustache', view),
     'email-subject.txt': `Your private audit for ${displayName(r.subject.name)} is ready\n`,
