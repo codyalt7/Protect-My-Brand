@@ -112,7 +112,7 @@ export type Provider = {
   claims: Claim[];
 };
 
-const LIVE = '2026-11-29';
+const LIVE = '2026-12-02'; // every row re-checked on the live pages
 const v = (feature: Claim['feature'], text: string, source: string, scope?: string): Claim =>
   ({ feature, text, scope, source, checked: LIVE, status: 'verified', approved: true });
 
@@ -157,7 +157,7 @@ export const PROVIDERS: Provider[] = [
     claims: [
       v('focus', 'Search repair, executive and brand reputation, AI', 'https://www.reputationx.com/'),
       v('price', 'From $3,000/mo', 'https://www.reputationx.com/pricing', 'Targeted Suppression; described as a sample investment'),
-      v('intake', 'Free assessment', 'https://www.reputationx.com/', 'Plus a free 0–100 RepuScore tool'),
+      v('intake', 'Free assessment', 'https://www.reputationx.com/', 'Plus a free 1–100 RepuScore tool'),
     ],
   },
   {
