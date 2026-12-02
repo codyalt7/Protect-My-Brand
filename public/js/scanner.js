@@ -562,7 +562,8 @@
           submission_id: scan.submissionId,
           scan_session_token: scan.scanSessionToken,
           concerns: scan.concerns || [],
-          ga_client_id: typeof window.PMB_GA_CLIENT_ID === 'function' ? window.PMB_GA_CLIENT_ID() : ''
+          ga_client_id: typeof window.PMB_GA_CLIENT_ID === 'function' ? window.PMB_GA_CLIENT_ID() : '',
+          affiliate: typeof window.PMB_AFFILIATE === 'function' ? window.PMB_AFFILIATE() : null
         })
       }).catch(function () {});
     } catch (_) {}

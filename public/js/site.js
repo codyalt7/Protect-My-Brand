@@ -10,6 +10,29 @@
     }
   } catch (_) {}
 
+  // Affiliate partner links (Glitchy): ?sub1=&sub2=&sub3=&sub4= (affiliate id, offer id,
+  // transaction id, source). Kept in this browser for 30 days, newest link wins, and sent
+  // with the free audit request so a later purchase credits the partner (lib/flows/affiliate.mjs).
+  try {
+    var affParams = new URLSearchParams(window.location.search);
+    var aff = {};
+    ['sub1', 'sub2', 'sub3', 'sub4'].forEach(function (k) {
+      var v = (affParams.get(k) || '').trim();
+      if (v && /^[A-Za-z0-9._~:@-]{1,100}$/.test(v)) aff[k] = v;
+    });
+    if (Object.keys(aff).length) {
+      aff.at = new Date().toISOString();
+      localStorage.setItem('pmbAffiliate', JSON.stringify(aff));
+    }
+  } catch (_) {}
+  window.PMB_AFFILIATE = function () {
+    try {
+      var saved = JSON.parse(localStorage.getItem('pmbAffiliate') || 'null');
+      if (!saved || !saved.at || Date.now() - Date.parse(saved.at) > 30 * 86400000) return null;
+      return saved;
+    } catch (_) { return null; }
+  };
+
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();

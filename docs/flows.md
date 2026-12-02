@@ -192,3 +192,12 @@ Use one **Protect My Brand** organization or team per service. It can be created
 
 Purchases, billing events and scanner notices are logged in `webhook_events` (source `ops` or `scanner`) for the report. **Not connected yet:** Commas purchases (the checkout is Commas, and only Whop purchases are recorded) and Calendly bookings. The report says so until `COMMAS_WEBHOOK_CONNECTED` and `CALENDLY_WEBHOOK_CONNECTED` are set once each is wired.
 
+**Affiliate tracking (Glitchy, 2 Dec 2026):** `lib/flows/affiliate.mjs`.
+1. A partner link lands on any page of the site with `?sub1=&sub2=&sub3=&sub4=` (affiliate id, offer id, transaction id, source). `public/js/site.js` keeps them in the visitor's browser for 30 days; the newest link wins; values outside `A-Z a-z 0-9 . _ ~ : @ -` are ignored.
+2. The free audit request sends them to `/api/lead`, which saves them with the visitor's email (`webhook_events`, source `affiliate`, type `lead`).
+3. A new purchase by that email within 30 days (`pmb/purchase.completed`, not renewals) calls Glitchy's postback once per payment, filling `{sub1}`-`{sub4}` and `{payout_amount}` (the sale amount in dollars, e.g. `997.00`). A failed call is retried by Inngest; it is never sent twice. The morning report lists affiliate sales and any failed postback.
+
+The postback URL with its security token is the Vercel environment variable **`GLITCHY_POSTBACK_URL`** (Production), the full URL Glitchy gave, placeholders included. It is never committed: this repository is public. Without it nothing is sent. `AFFILIATE_ATTRIBUTION_DAYS` changes the 30-day window.
+
+Purchases reach step 3 through the purchase webhook: Whop today (switched off), Commas once its webhook is connected (pending Commas banking verification). Until then no postback can fire.
+
