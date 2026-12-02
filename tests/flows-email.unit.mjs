@@ -13,7 +13,7 @@ const check = async (name, fn) => { try { await fn(); console.log(`  ok  ${name}
 const assert = (c, m) => { if (!c) throw new Error(m); };
 
 function fakeDb(seed = {}) {
-  const t = { people: [], audits: [], email_events: [], memberships: [], orders: [], ...seed };
+  const t = { people: [], audits: [], email_events: [], memberships: [], orders: [], webhook_events: [], ...seed };
   const by = (table, match) => t[table].find((r) => Object.entries(match).every(([k, v]) => r[k] === v));
   return {
     t,
@@ -159,14 +159,16 @@ await check('lead follow-up: staging test audits get no emails', async () => {
   assert(r.skipped && f.emails().length === 0, JSON.stringify(r));
 });
 
-await check('purchase: alert, welcome, then the Protect offer when the plan offers it', async () => {
+await check('purchase: logged for the morning report (no team email), welcome, then the Protect offer when the plan offers it', async () => {
   assert(PLANS, 'run npm run build first (dist/plans.json)');
   const f = fakeFetch(); const db = fakeDb({ people: [{ id: 'p1', email: 'pat@pmb-test.io', first_name: 'Pat' }], orders: [{ id: 'o1', amount_cents: 250000 }] });
   const r = await purchaseOnboarding({ event: { id: 'ev2', name: 'pmb/purchase.completed', data: { email: 'pat@pmb-test.io', person_id: 'p1', order_id: 'o1', plan_name: 'Repair Core', billing_reason: 'subscription_create', whop_payment_id: 'pay_1' } }, step }, { db, env: ENV, fetchImpl: f });
   const e = f.emails();
-  assert(e.length === 3 && e[0].to[0] === 'team@pmb-test.io' && /Repair Core \$2,500\.00/.test(e[0].subject), e.map((x) => x.subject).join(' | '));
-  assert(e[1].subject.startsWith("You're in: Repair Core") && !e[1].headers, 'welcome wrong');
-  assert(e[2].subject === 'Keep watch once the work is done' && /sandbox\.whop\.com\/checkout\/plan_vHH8ZzfbPaIlY/.test(e[2].html) && e[2].headers['List-Unsubscribe'], 'protect offer wrong');
+  assert(e.length === 2 && !e.some((x) => x.to[0] === 'team@pmb-test.io'), e.map((x) => x.subject).join(' | '));
+  const logged = db.t.webhook_events.find((x) => x.type === 'purchase');
+  assert(logged && logged.source === 'ops' && logged.payload.plan === 'Repair Core' && logged.payload.amount_cents === 250000, JSON.stringify(db.t.webhook_events));
+  assert(e[0].subject.startsWith("You're in: Repair Core") && !e[0].headers, 'welcome wrong');
+  assert(e[1].subject === 'Keep watch once the work is done' && /sandbox\.whop\.com\/checkout\/plan_vHH8ZzfbPaIlY/.test(e[1].html) && e[1].headers['List-Unsubscribe'], 'protect offer wrong');
   assert(r.protectOffer.sent, JSON.stringify(r));
 });
 
@@ -177,27 +179,28 @@ await check('purchase: renewals send nothing; customers who already have Protect
   f = fakeFetch();
   const db = fakeDb({ people: [{ id: 'p1', email: 'pat@pmb-test.io' }], memberships: [{ id: 'm1', person_id: 'p1', plan_name: 'Protect Managed', status: 'active' }] });
   const r2 = await purchaseOnboarding({ event: { id: 'ev4', data: { email: 'pat@pmb-test.io', person_id: 'p1', plan_name: 'Build Pro', billing_reason: 'subscription_create' } }, step }, { db, env: ENV, fetchImpl: f });
-  assert(r2.protectOffer === 'already has Protect' && f.emails().length === 2, JSON.stringify(r2));
+  assert(r2.protectOffer === 'already has Protect' && f.emails().length === 1, JSON.stringify(r2));
   f = fakeFetch();
   const r3 = await purchaseOnboarding({ event: { id: 'ev5', data: { email: 'pat@pmb-test.io', plan_name: 'Protect Plus', billing_reason: 'subscription_create' } }, step }, { db: fakeDb(), env: ENV, fetchImpl: f });
   assert(r3.protectOffer === 'not offered', 'Protect buyer offered Protect');
 });
 
-await check('payment failed: card-update email with Whop recovery link, plus an alert', async () => {
-  const f = fakeFetch();
-  await paymentFailed({ event: { id: 'ev6', data: { email: 'pat@pmb-test.io', plan_name: 'Protect Managed', recovery_url: 'https://whop.com/recover/abc', whop_payment_id: 'pay_2' } }, step }, { db: fakeDb(), env: ENV, fetchImpl: f });
+await check('payment failed: card-update email with Whop recovery link, logged for the morning report', async () => {
+  const f = fakeFetch(); const db = fakeDb();
+  await paymentFailed({ event: { id: 'ev6', data: { email: 'pat@pmb-test.io', plan_name: 'Protect Managed', recovery_url: 'https://whop.com/recover/abc', whop_payment_id: 'pay_2' } }, step }, { db, env: ENV, fetchImpl: f });
   const e = f.emails();
-  assert(e.length === 2 && e[0].html.includes('https://whop.com/recover/abc') && e[1].subject === '[PMB] Payment failed: Protect Managed', e.map((x) => x.subject).join(' | '));
+  assert(e.length === 1 && e[0].html.includes('https://whop.com/recover/abc'), e.map((x) => x.subject).join(' | '));
+  assert(db.t.webhook_events.some((x) => x.type === 'payment_failed' && x.payload.plan === 'Protect Managed'), 'not logged');
 });
 
-await check('refund, dispute and cancellation: alert with the order details; no alert address means no send', async () => {
+await check('refund, dispute and cancellation: logged with the order details for the morning report, no team email', async () => {
   const db = fakeDb({ orders: [{ whop_payment_id: 'pay_3', plan_name: 'Repair Plus', amount_cents: 375000, person_id: 'p1' }], people: [{ id: 'p1', email: 'pat@pmb-test.io' }] });
-  let f = fakeFetch();
+  const f = fakeFetch();
   await billingAlert({ event: { id: 'ev7', name: 'pmb/payment.refunded', data: { whop_payment_id: 'pay_3' } }, step }, { db, env: ENV, fetchImpl: f });
-  assert(/Refund issued: Repair Plus/.test(f.emails()[0].subject) && /pat@pmb-test\.io/.test(f.emails()[0].text), JSON.stringify(f.emails()[0]));
-  f = fakeFetch();
-  const r = await billingAlert({ event: { id: 'ev8', name: 'pmb/payment.disputed', data: { whop_payment_id: 'pay_3' } }, step }, { db, env: { ...ENV, ALERT_EMAIL: '' }, fetchImpl: f });
-  assert(r.skipped === 'no-alert-address' && f.emails().length === 0, JSON.stringify(r));
+  await billingAlert({ event: { id: 'ev8', name: 'pmb/payment.disputed', data: { whop_payment_id: 'pay_3' } }, step }, { db, env: ENV, fetchImpl: f });
+  assert(f.emails().length === 0, 'a billing event emailed the team');
+  const types = db.t.webhook_events.map((x) => `${x.type}:${x.payload.plan}:${x.payload.amount_cents}:${x.payload.email}`).join(',');
+  assert(types === 'refund:Repair Plus:375000:pat@pmb-test.io,dispute:Repair Plus:375000:pat@pmb-test.io', types);
 });
 
 console.log(failed ? `\n${failed} email/flow check(s) failed` : '\nAll email and flow checks passed');

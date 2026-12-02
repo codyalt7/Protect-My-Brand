@@ -183,3 +183,12 @@ Use one **Protect My Brand** organization or team per service. It can be created
 5. Report delivery with Branden (phase 3).
 
 **Registering flows (2 Dec 2026):** a new Inngest function does nothing until the app is registered again: its events are accepted and dropped. The corrected-report email was missed this way. `.github/workflows/inngest-sync.yml` runs `PUT https://www.protectmybrand.com/api/inngest` 2, 4 and 6 minutes after every push to the production branch (Vercel sends this repo no deployment events). By hand: `curl -X PUT https://www.protectmybrand.com/api/inngest` (expects `"Successfully registered"`).
+
+**What reaches the team inbox (2 Dec 2026, Cody):** only scanner errors are emailed when they happen: an audit not delivered after 35 minutes or 2 hours, a report refused or missing data, the scanner out of retries, the AI step failing, the daily spending cap, a missed delivery time, the daily check failing, or the scanner switched off. Everything else goes in the **morning report**, emailed at 7:00 AM Eastern (Inngest function `morning-report`, `lib/flows/morning-report.mjs`):
+- audits in the last 24 hours (requested, delivered, median and slowest time to the customer, any not delivered yet, scores, plans recommended, corrected reports, "None of these are me" answers, held audits);
+- scanner errors (already emailed) and whether the daily check passed;
+- purchases with the total, failed payments, refunds, disputes and cancellations;
+- calls booked.
+
+Purchases, billing events and scanner notices are logged in `webhook_events` (source `ops` or `scanner`) for the report. **Not connected yet:** Commas purchases (the checkout is Commas, and only Whop purchases are recorded) and Calendly bookings. The report says so until `COMMAS_WEBHOOK_CONNECTED` and `CALENDLY_WEBHOOK_CONNECTED` are set once each is wired.
+

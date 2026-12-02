@@ -2,6 +2,7 @@
 // emailed to the team. Needs the shared SCANNER_ALERT_SECRET. See lib/flows/scanner-alert.mjs.
 
 import { handleScannerAlert } from '../lib/flows/scanner-alert.mjs';
+import { supabase } from '../lib/supabase-rest.mjs';
 
 export async function POST(request) {
   const raw = await request.text();
@@ -9,7 +10,9 @@ export async function POST(request) {
   let body = {};
   try { body = JSON.parse(raw || '{}'); } catch { return Response.json({ error: 'invalid json' }, { status: 400 }); }
   try {
-    const { status, body: out } = await handleScannerAlert({ body, headers: Object.fromEntries(request.headers) });
+    let db = null;
+    try { db = supabase(); } catch { db = null; }
+    const { status, body: out } = await handleScannerAlert({ body, headers: Object.fromEntries(request.headers), db });
     return Response.json(out, { status, headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('scanner-alert', e);
