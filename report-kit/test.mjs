@@ -100,7 +100,9 @@ await check('plan offers: recommended + upgrade + protection, each with its own 
 
 await check('plan offers: defaults, apply-only upgrade, reply fallback, reference parameter', async () => {
   let r = clone(business); r.engagement = { plan_name: 'Repair Intensive' };
-  let html = (await renderReport(r, { config: { booking_url: '', apply_url: '' } })).files['report.html'];
+  // A plan without a published checkout link (checkout can be live for the others).
+  const noLink = plans.map((p) => (p.name === 'Repair Intensive' ? { ...p, checkout_url: null } : p));
+  let html = (await renderReport(r, { plans: noLink, config: { booking_url: '', apply_url: '' } })).files['report.html'];
   assert(html.includes('Apply for Repair Private'), 'Intensive should offer Repair Private by application');
   assert(html.includes('Reply to start Repair Intensive'), 'no checkout link should fall back to a reply');
   r = clone(business); r.engagement = { plan_name: 'Repair Core', checkout_url: 'https://checkout.example.com/x' };
