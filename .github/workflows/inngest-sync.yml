@@ -1,0 +1,20 @@
+# After each production deploy, register the site's email flows with Inngest.
+# A new flow (for example the corrected-report email, 2 Dec 2026) does nothing
+# until it is registered: its events are accepted and silently dropped.
+name: Register email flows after deploy
+on: deployment_status
+permissions: {}
+jobs:
+  sync:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      - name: PUT /api/inngest
+        run: |
+          for i in 1 2 3 4; do
+            out=$(curl -sS -X PUT https://www.protectmybrand.com/api/inngest || true)
+            echo "$out"
+            echo "$out" | grep -q '"Successfully registered"' && exit 0
+            sleep 20
+          done
+          exit 1
