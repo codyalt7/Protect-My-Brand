@@ -91,6 +91,22 @@ await check('scan-complete: refuses unsigned or invalid reports, and never re-se
   assert(again.status === 200 && again.body.duplicate && sent.length === 1, 'a delivered report was handed off twice');
 });
 
+await check('scan-complete: a correction replaces a sent report and sends one corrected email, never before the first', async () => {
+  const db = fakeDb(); const sent = [];
+  const early = report(); early.correction = { note: 'The score now counts the FTC order.' };
+  const refused = await handleScanComplete({ ...signed(early), env: ENV, db, send: async (...x) => sent.push(x), fetchImpl: fakeFetch() });
+  assert(refused.status === 409 && sent.length === 0, 'a correction went out before the first report: ' + JSON.stringify(refused.body));
+  await handleScanComplete({ ...signed(report()), env: ENV, db, send: async (...x) => sent.push(x), fetchImpl: fakeFetch() });
+  db.t.reports[0].sent_at = '2026-11-30T00:00:00Z';
+  const fixed = report(); fixed.correction = { note: 'The score now counts the FTC order.' };
+  const r = await handleScanComplete({ ...signed(fixed), env: ENV, db, send: async (...x) => sent.push(x), fetchImpl: fakeFetch() });
+  assert(r.status === 202 && r.body.corrected && sent.length === 2 && sent[1][0] === 'pmb/report.corrected', 'correction not sent: ' + JSON.stringify(r.body) + ' ' + JSON.stringify(sent.map((x) => x[0])));
+  assert(/^Corrected: your private audit/.test(sent[1][1].email_subject), 'subject: ' + sent[1][1].email_subject);
+  const stored = [...db.files.entries()].find(([k]) => k.endsWith('/report.html'))?.[1] ?? '';
+  assert(stored.includes('Corrected report. It replaces the one we sent earlier: The score now counts the FTC order.'), 'stored report has no correction banner');
+  assert(db.t.audits.length === 1 && db.t.audits[0].report.correction, 'the stored audit was not replaced');
+});
+
 await check('scan-complete: says what the scanner left out, alerts the team, and can refuse when required', async () => {
   const thin = report(); delete thin.ai_answers; thin.coverage.find((c) => c.category === 'ai').status = 'not_checked';
   for (const x of thin.results) delete x.snippet;
