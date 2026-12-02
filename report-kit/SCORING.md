@@ -76,6 +76,18 @@ An AI answer means Google's AI Overview for the name, or a ChatGPT or Perplexity
 | A high-severity finding confirmed as theirs on page one | **49** (Needs attention) |
 | A high-severity finding only in checking searches ("name scam", "name lawsuit"), or a medium-severity finding on page one | **84** (Good) |
 
+**Legal matters (v1.2, approved by Cody, 2 Dec 2026)**
+
+Three lawsuits must not score like one. Every legal matter about the person (a lawsuit, court case, judgment, or regulator action such as an FTC or SEC order) lowers the ceiling, wherever it shows up:
+
+| Legal matters | Reputation is at most |
+|---|---|
+| 1 | **69** (Mixed) |
+| 2 | **49** (Needs attention) |
+| 3 or more | **29** (Serious) |
+
+The lowest ceiling that applies wins. A finding that groups several court records counts each record. How serious a legal matter is comes from the dates on its pages, decided by the scanner's code, not by the AI: high within 5 years or undated, medium when older, never lower (it happened). An AI answer (ChatGPT, Perplexity) that repeats a finding counts as page one.
+
 The report shows the formula's number and the cap with its reason, for example: "That alone would give 92, but a serious finding shows on page one of a search for your name, so the score is capped at 49."
 
 **Missing data**

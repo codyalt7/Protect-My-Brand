@@ -1,10 +1,12 @@
-// PMB Reputation Score, method v1.1 (approved by Cody, 2 Dec 2026; v1.0 approved
-// 29 Nov 2026). v1.1 adds the serious-finding caps below.
+// PMB Reputation Score, method v1.2 (approved by Cody, 2 Dec 2026; v1.1 and v1.0
+// approved 2 Dec and 29 Nov 2026). v1.1 added the serious-finding caps; v1.2 adds
+// the legal-matter caps below (every lawsuit, court case or regulator action
+// counts, not only the worst one).
 // Full method and rationale: report-kit/SCORING.md. The score is computed here
 // from the report's own evidence; the scanner never supplies it, so it always
 // reconciles with the results shown in the report.
 
-export const SCORING = { version: '1.1', approved_on: '2026-12-02', approved_by: 'Cody' };
+export const SCORING = { version: '1.2', approved_on: '2026-12-02', approved_by: 'Cody' };
 
 // Words that mark a "checking" search rather than a plain name search.
 export const MODIFIERS = ['review', 'reviews', 'complaint', 'complaints', 'lawsuit', 'lawsuits', 'scam', 'legit', 'fraud', 'arrest', 'arrested', 'mugshot', 'court', 'sued', 'bbb', 'ripoff', 'controversy'];
@@ -64,6 +66,25 @@ export function isLookalike(res, name) {
 }
 
 const SEVERITY_MULT = { high: 1.5, medium: 1, low: 0.75, info: 1 };
+
+// v1.2: a legal matter is a lawsuit, court case, judgment or regulator action
+// (FTC, SEC, an attorney general). Each one counts. A finding that groups
+// several court records counts each record.
+const LEGAL = /\b(lawsuits?|litigation|sued|suing|courts?|plaintiffs?|defendants?|petitioners?|respondents?|judgm?ents?|verdicts?|consent (?:order|decree)|injunction|indict(?:ed|ment)|federal trade commission|ftc|securities and exchange commission|attorney general)\b|\bvs?\.(?=\s)/i;
+const LEGAL_CAPS = { 1: 69, 2: 49 }; // three or more: 29
+export function legalMatters(r) {
+  const byId = new Map(r.results.map((x) => [x.id, x]));
+  let n = 0;
+  for (const f of r.findings) {
+    if (f.severity !== 'high' && f.severity !== 'medium') continue;
+    const rows = f.evidence.map((id) => byId.get(id)).filter(Boolean);
+    const text = `${f.title ?? ''} ${f.summary ?? ''} ${f.label ?? ''}`;
+    if (!(LEGAL.test(text) || /\bSEC\b/.test(text) || rows.some((x) => x.category === 'legal'))) continue;
+    const records = new Set(rows.filter((x) => x.category === 'legal' || /\bvs?\.\s/i.test(x.title ?? '')).map((x) => x.url ?? x.id));
+    n += Math.max(1, records.size);
+  }
+  return n;
+}
 const round1 = (n) => Math.round(n * 10) / 10;
 
 const reputationBand = (s) => (s >= 85 ? 'Strong' : s >= 70 ? 'Good' : s >= 50 ? 'Mixed' : s >= 30 ? 'Needs attention' : 'Serious');
@@ -114,6 +135,15 @@ export function computeScore(r) {
   } else if (highs.length || mediumsSeen) {
     cap = 84;
     capReason = highs.length ? 'a serious finding shows when people search your name with words like scam or lawsuit' : 'a negative finding shows on page one of a search for your name';
+  }
+  // v1.2: every legal matter lowers the ceiling: one 69, two 49, three or more 29.
+  const matters = legalMatters(r);
+  const legalCap = matters ? (LEGAL_CAPS[matters] ?? 29) : null;
+  if (legalCap != null && (cap == null || legalCap < cap)) {
+    cap = legalCap;
+    capReason = matters === 1
+      ? 'a legal matter about you (a lawsuit, court case or regulator action) shows up when people search your name'
+      : `${matters} legal matters about you (lawsuits, court cases or regulator actions) show up when people search your name`;
   }
   const repValue = repScored ? (cap != null ? Math.min(formula, cap) : formula) : null;
   const capped = repScored && cap != null && cap < formula;

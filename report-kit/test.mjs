@@ -3,7 +3,7 @@
 // Needs dist/plans.json: run `npm run build` first. Run: npm run test:report
 import { readFileSync } from 'node:fs';
 import { validateReport, renderReport, renderConfirm, computeCounts, loadPlans } from './render.mjs';
-import { computeScore, isLookalike } from './score.mjs';
+import { computeScore, isLookalike, legalMatters } from './score.mjs';
 import { recommendPlan } from './recommend.mjs';
 import { checkReadiness } from './readiness.mjs';
 import { withScreenLayout, SCREEN_MARK } from './screen.mjs';
@@ -110,6 +110,25 @@ await check('score v1.1 page one: AI answers that repeat a finding count, site s
   assert(!isLookalike(row('Mayor Someone Else found guilty', name), name), 'a different name is not a look-alike');
   assert(!isLookalike(row(`${name} sued in Ohio`, `${name} (site:courtlistener.com)`), name), 'a sweep result is not a look-alike');
   assert(!isLookalike(row(`${name} sued in Ohio`, name, 14), name), 'page two is not a look-alike');
+});
+
+await check('score v1.2: every legal matter lowers the ceiling (one 69, two 49, three or more 29); grouped court records count each', async () => {
+  const base = clone(personal);
+  base.findings = base.findings.filter((f) => !/court|lawsuit|sued|v\./i.test(`${f.title} ${f.summary}`) && !f.evidence.some((id) => base.results.find((x) => x.id === id)?.category === 'legal'));
+  const plain = computeScore(base);
+  const legalRow = base.results.find((x) => x.match === 'confirmed' && x.url);
+  const add = (r, n) => { for (let i = 0; i < n; i++) r.findings.push({ id: `legal${i}`, severity: 'medium', label: 'Reported', title: `Lawsuit number ${i + 1}`, summary: 'It is reported that a lawsuit was filed.', allegation: true, evidence: [legalRow.id], recommended_action: 'Read it.', route: 'repair' }); return r; };
+  const one = computeScore(add(clone(base), 1)); const two = computeScore(add(clone(base), 2)); const three = computeScore(add(clone(base), 3));
+  assert(legalMatters(add(clone(base), 3)) === 3, 'three legal findings count three');
+  assert(one.reputation.value <= 69 && two.reputation.value <= 49 && three.reputation.value <= 29 && three.reputation.band === 'Serious', JSON.stringify([plain.reputation.value, one.reputation.value, two.reputation.value, three.reputation.value]));
+  assert(/3 legal matters about you/.test(three.reputation.cap_reason), three.reputation.cap_reason);
+  // Two court records grouped in one finding count as two matters.
+  const grouped = clone(base);
+  const courtA = { ...legalRow, id: 'rc1', url: 'https://law.example/a', title: 'Example v. Lender Bank', category: 'legal' };
+  const courtB = { ...legalRow, id: 'rc2', url: 'https://law.example/b', title: 'Example v. Brand Co', category: 'legal' };
+  grouped.results.push(courtA, courtB);
+  grouped.findings.push({ id: 'g1', severity: 'high', label: 'Reported', title: 'Two business disputes', summary: 'Court records name you in two disputes.', allegation: true, evidence: ['rc1', 'rc2'], recommended_action: 'Read them.', route: 'repair' });
+  assert(legalMatters(grouped) === 2 && computeScore(grouped).reputation.value <= 49, 'grouped court records: ' + legalMatters(grouped));
 });
 
 await check('plan offers: recommended + upgrade + protection, each with its own checkout', async () => {
