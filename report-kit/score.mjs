@@ -1,9 +1,10 @@
-// PMB Reputation Score, method v1.0 (approved by Cody, 29 Nov 2026).
+// PMB Reputation Score, method v1.1 (approved by Cody, 2 Dec 2026; v1.0 approved
+// 29 Nov 2026). v1.1 adds the serious-finding caps below.
 // Full method and rationale: report-kit/SCORING.md. The score is computed here
 // from the report's own evidence; the scanner never supplies it, so it always
 // reconciles with the results shown in the report.
 
-export const SCORING = { version: '1.0', approved_on: '2026-11-29', approved_by: 'Cody' };
+export const SCORING = { version: '1.1', approved_on: '2026-12-02', approved_by: 'Cody' };
 
 // Words that mark a "checking" search rather than a plain name search.
 export const MODIFIERS = ['review', 'reviews', 'complaint', 'complaints', 'lawsuit', 'lawsuits', 'scam', 'legit', 'fraud', 'arrest', 'arrested', 'mugshot', 'court', 'sued', 'bbb', 'ripoff', 'controversy'];
@@ -56,7 +57,28 @@ export function computeScore(r) {
   }
   const share = total ? Math.min(1, negative / total) : 0;
   const repScored = confirmed.length >= MIN_CONFIRMED;
-  const repValue = repScored ? Math.round(100 * (1 - share)) : null;
+  const formula = repScored ? Math.round(100 * (1 - share)) : null;
+
+  // ---- v1.1 caps: a serious finding people actually see sets a ceiling, so many
+  // neutral pages can't average it away. "Page one" is positions 1-10 of a plain
+  // name search (name, name plus place, workplace or handle) or an AI answer.
+  const byId = new Map(r.results.map((x) => [x.id, x]));
+  const pageOne = (x) => x.result_type === 'ai_overview' || (queryWeight(x.query) === 1 && x.position != null && x.position <= 10);
+  const seen = (f) => f.evidence.some((id) => { const x = byId.get(id); return x && x.match === 'confirmed' && pageOne(x); });
+  const highs = r.findings.filter((f) => f.severity === 'high');
+  const highsSeen = highs.filter(seen).length;
+  const mediumsSeen = r.findings.filter((f) => f.severity === 'medium' && seen(f)).length;
+  let cap = null;
+  let capReason = '';
+  if (highsSeen) {
+    cap = 49;
+    capReason = highsSeen === 1 ? 'a serious finding shows on page one of a search for your name' : `${highsSeen} serious findings show on page one of a search for your name`;
+  } else if (highs.length || mediumsSeen) {
+    cap = 84;
+    capReason = highs.length ? 'a serious finding shows when people search your name with words like scam or lawsuit' : 'a negative finding shows on page one of a search for your name';
+  }
+  const repValue = repScored ? (cap != null ? Math.min(formula, cap) : formula) : null;
+  const capped = repScored && cap != null && cap < formula;
   const unresolvedShare = unresolved / Math.max(1, confirmed.length + unresolved);
   const confidence = confirmed.length >= 8 && unresolvedShare <= 0.15 ? 'High' : confirmed.length >= 4 && unresolvedShare <= 0.3 ? 'Medium' : 'Low';
 
@@ -84,6 +106,10 @@ export function computeScore(r) {
       band: repScored ? reputationBand(repValue) : 'Not scored',
       confidence: repScored ? confidence : '',
       negative_share: Math.round(share * 100),
+      formula,
+      capped,
+      cap: capped ? cap : null,
+      cap_reason: capped ? capReason : '',
       confirmed: confirmed.length,
       negatives: confirmed.filter((x) => x.classification === 'negative').length,
       weighted_total: round1(total),

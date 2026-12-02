@@ -40,7 +40,27 @@ tr { break-inside: avoid; }
 .meta b { color: var(--ink-2); font-weight: 600; }
 
 /* Summary */
-.summary { display: grid; grid-template-columns: 184px 1fr; margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.summary { display: block; margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.summary .counts ul { grid-template-columns: repeat(4, 1fr); }
+.scoreband { display: grid; grid-template-columns: 1.25fr 1fr 1.35fr; margin-top: 14px; border-radius: 14px; overflow: hidden; background: var(--navy); color: #fff; }
+.sb-col { padding: 16px 18px 15px; }
+.sb-col + .sb-col { border-left: 1px solid rgba(255,255,255,.12); }
+.sb-k { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #9fb0c6; }
+.sb-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.sb-v { line-height: 1; }
+.sb-v b { font-size: 52px; font-weight: 800; letter-spacing: -0.04em; }
+.sb-v.vis b { font-size: 36px; }
+.sb-v span { margin-left: 3px; font-size: 13px; color: #9fb0c6; }
+.sb-band { margin-bottom: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; color: var(--navy); white-space: nowrap; }
+.sb-mean { margin-top: 9px; font-size: 12px; line-height: 1.45; color: #e8eef6; }
+.sb-conf { margin-top: 5px; font-size: 10px; color: #9fb0c6; }
+.sb-counts ul { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; margin-top: 10px; }
+.sb-counts li { display: flex; flex-direction: column; gap: 2px; }
+.sb-counts li b { font-size: 21px; font-weight: 750; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.sb-counts li span { font-size: 10px; color: #9fb0c6; }
+.sb-counts li.c-neg b { color: #ffb4a8; }
+.sb-counts li.c-pos b { color: #9fe0bd; }
+
 .counts { background: var(--navy); color: #fff; padding: 14px 16px 16px; }
 .counts .score { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.16); }
 .score-k { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #9fb0c6; }
@@ -54,6 +74,17 @@ tr { break-inside: avoid; }
 .score-conf { margin-top: 4px; font-size: 10px; color: #9fb0c6; }
 .score-vis { margin-top: 8px; font-size: 11px; color: #c9d4e3; }
 .score-vis b { color: #fff; font-size: 13px; }
+.score-v b.colored { font-size: 46px; }
+.meter { display: flex; height: 8px; margin-top: 9px; border-radius: 999px; overflow: hidden; background: #233a57; }
+.meter i { display: block; height: 100%; border-radius: 999px; }
+.score-mean { margin-top: 8px; font-size: 11px; line-height: 1.45; color: #e8eef6; }
+.worst { margin-top: 9px; padding: 8px 10px; border-radius: 8px; background: #fff; border: 1px solid #f5c9c3; }
+.worst-k { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--error); }
+.worst-t { margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--navy); }
+.worst-w { margin-top: 1px; font-size: 11px; color: var(--slate); }
+.inc { margin: 4px 0 0; padding-left: 16px; }
+.inc li { margin-top: 2px; }
+.more { margin-top: 4px; font-size: 11px; color: var(--slate); }
 .counts ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
 .counts li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 10.5px; color: #c9d4e3; }
 .counts li b { font-size: 13px; color: #fff; font-variant-numeric: tabular-nums; }
@@ -273,6 +304,15 @@ tr { break-inside: avoid; }
 .next-btn { display: inline-block; padding: 9px 16px; border-radius: 9px; background: #fff; color: var(--navy) !important; font-size: 12.5px; font-weight: 700; text-decoration: none !important; }
 .next .extra { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.16); }
 .method { margin-top: 14px; font-size: 10px; color: var(--slate); }
+/* Phones: every side-by-side block stacks. */
+@media (max-width: 760px) {
+  .scoreband, .bottom, .top, .top.c2, .two, .shots, .offers, .offers.c2, .nsteps, .steps { grid-template-columns: minmax(0, 1fr); }
+  .sb-col + .sb-col { border-left: 0; border-top: 1px solid rgba(255,255,255,.12); }
+  .sb-counts ul, .summary .counts ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .routes li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .guide-tags { grid-template-columns: minmax(0, 1fr); }
+  .bl-cta { padding: 14px 18px 16px; }
+}
 </style>
 </head>
 <body>
@@ -288,21 +328,32 @@ tr { break-inside: avoid; }
   <p class="meta"><b>{{meta.searches_run}} searches</b> on {{meta.engine}}{{#meta.geo}} · {{meta.geo}}{{/meta.geo}}{{#meta.locale}} · {{meta.locale}}{{/meta.locale}}{{#meta.device_label}} · {{meta.device_label}}{{/meta.device_label}} · completed {{meta.completed_label}}</p>
 </section>
 
-<section class="summary avoid">
-  <div class="counts">
-    {{#score.show}}
-    <div class="score">
-      <p class="score-k">Reputation score</p>
-      {{#score.rep_scored}}<p class="score-v"><b>{{score.rep_value}}</b><span>/100</span></p>
-      <p class="score-band band-{{score.rep_band_class}}">{{score.rep_band}}</p><p class="score-conf">{{score.rep_confidence}} confidence</p>{{/score.rep_scored}}
-      {{^score.rep_scored}}<p class="score-band">Not scored: too few verified results</p>{{/score.rep_scored}}
-      <p class="score-vis">Visibility <b>{{score.vis_value}}</b>/100 · {{score.vis_band}}</p>
-    </div>
-    {{/score.show}}
-    <ul>
-      {{#counts}}<li class="{{cls}}"><span>{{label}}</span><b>{{n}}</b></li>{{/counts}}
-    </ul>
+{{#score.show}}
+<section class="scoreband avoid">
+  <div class="sb-col">
+    <p class="sb-k">Reputation score</p>
+    {{#score.rep_scored}}<div class="sb-row"><p class="sb-v"><b style="color:{{score.rep_color}}">{{score.rep_value}}</b><span>/100</span></p><span class="sb-band" style="background:{{score.rep_color}}">{{score.rep_band}}</span></div>
+    <div class="meter"><i style="width:{{score.rep_meter}}%;background:{{score.rep_color}}"></i></div>
+    <p class="sb-mean">{{score.rep_meaning}}</p>
+    <p class="sb-conf">{{score.rep_confidence}} confidence</p>{{/score.rep_scored}}
+    {{^score.rep_scored}}<div class="sb-row"><p class="sb-v"><b style="color:#9fb0c6">–</b></p><span class="sb-band" style="background:#c9d4e3">Not scored: too few verified results</span></div>
+    <p class="sb-mean">{{score.rep_meaning}}</p>{{/score.rep_scored}}
   </div>
+  <div class="sb-col">
+    <p class="sb-k">Visibility</p>
+    <div class="sb-row"><p class="sb-v vis"><b style="color:{{score.vis_color}}">{{score.vis_value}}</b><span>/100</span></p><span class="sb-band" style="background:{{score.vis_color}}">{{score.vis_band}}</span></div>
+    <div class="meter"><i style="width:{{score.vis_meter}}%;background:{{score.vis_color}}"></i></div>
+    <p class="sb-mean">{{score.vis_meaning}}</p>
+  </div>
+  <div class="sb-col sb-counts">
+    <p class="sb-k">What the searches found</p>
+    <ul>{{#counts}}<li class="{{cls}}"><b>{{n}}</b><span>{{label}}</span></li>{{/counts}}</ul>
+  </div>
+</section>
+{{/score.show}}
+
+<section class="summary avoid">
+  {{^score.show}}<div class="counts"><ul>{{#counts}}<li class="{{cls}}"><span>{{label}}</span><b>{{n}}</b></li>{{/counts}}</ul></div>{{/score.show}}
   <div class="summary-body">
     <p class="eyebrow">Summary</p>
     <h2>{{summary.headline}}</h2>
@@ -318,6 +369,7 @@ tr { break-inside: avoid; }
     <p class="eyebrow">The bottom line</p>
     <h2>{{bottom.headline}}</h2>
     <p>{{bottom.text}}</p>
+    {{#bottom.worst}}<div class="worst"><p class="worst-k">The worst</p><p class="worst-t">“{{title}}”</p><p class="worst-w">{{where}}{{#site}} · {{site}}{{/site}}</p></div>{{/bottom.worst}}
   </div>
   {{#bottom.plan}}<div class="bl-cta">
     <p class="bl-k">Recommended</p>
@@ -404,12 +456,12 @@ tr { break-inside: avoid; }
   <div class="card">
     <h3>Identity check</h3>
     <p class="none">{{identity.confirmed}} results confirmed as yours. Same-name results are listed here and never counted against you.</p>
-    {{#identity.has_not_you}}<ul>{{#identity.not_you}}<li><b>Not you:</b> {{label}}</li>{{/identity.not_you}}</ul>{{/identity.has_not_you}}
+    {{#identity.has_not_you}}<ul>{{#identity.not_you}}<li><b>Not you:</b> {{label}}</li>{{/identity.not_you}}</ul>{{#identity.not_you_more}}<p class="more">{{identity.not_you_more}}</p>{{/identity.not_you_more}}{{/identity.has_not_you}}
     {{#identity.lookalikes.length}}<div class="lookalike avoid">
       <p><b>Not you, but people can mistake it for you.</b> These pages are about someone else with your name, and they show up on page one when people search you. They aren't counted against you, and they can't be removed on your behalf. Pages and profiles that are clearly yours can rank above them.</p>
       <ul>{{#identity.lookalikes}}<li>{{#url}}<a href="{{url}}">{{title}}</a>{{/url}}{{^url}}{{title}}{{/url}} · {{where}}</li>{{/identity.lookalikes}}</ul>
     </div>{{/identity.lookalikes.length}}
-    {{#identity.has_unresolved}}<ul>{{#identity.unresolved}}<li><b>Unresolved:</b> {{label}}</li>{{/identity.unresolved}}</ul>{{/identity.has_unresolved}}
+    {{#identity.has_unresolved}}<ul>{{#identity.unresolved}}<li><b>Unresolved:</b> {{label}}</li>{{/identity.unresolved}}</ul>{{#identity.unresolved_more}}<p class="more">{{identity.unresolved_more}}</p>{{/identity.unresolved_more}}{{/identity.has_unresolved}}
   </div>
 </section>
 
@@ -527,7 +579,7 @@ tr { break-inside: avoid; }
       <p class="offer-price">{{price_label}}</p>
       <p class="offer-setup">{{setup}}</p>
       {{#quote}}<p class="offer-quote">For your case: <b>{{quote}}</b></p>{{/quote}}
-      <p class="offer-why">{{#featured}}<b>Includes:</b> {{/featured}}{{why}}</p>
+      {{#featured}}<div class="offer-why"><b>Includes:</b><ul class="inc">{{#includes}}<li>{{.}}</li>{{/includes}}</ul></div>{{/featured}}{{^featured}}<p class="offer-why">{{why}}</p>{{/featured}}
       {{#note}}<p class="offer-note">{{note}}</p>{{/note}}
       <a class="offer-btn" href="{{cta_url}}">{{cta_label}} →</a>
       <p class="offer-terms">{{cta_note}}</p>

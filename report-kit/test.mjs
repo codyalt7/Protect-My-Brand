@@ -61,17 +61,18 @@ await check('clean audit says so; business profile shows only for businesses', a
   assert(files['email-report.txt'].includes('No negative results identified'), 'clean statement missing in text email');
 });
 
-await check('score v1.0: computed from evidence, kept apart, shown with its working', async () => {
+await check('score v1.1: computed from evidence, capped by serious findings people see, kept apart, shown with its working', async () => {
   const p = computeScore(personal);
-  assert(p.reputation.value === 58 && p.reputation.band === 'Mixed' && p.reputation.confidence === 'High', JSON.stringify(p.reputation));
+  // The 2025 appeals opinion (high) ranks #2 for the name: the formula gives 58, the cap 49.
+  assert(p.reputation.value === 49 && p.reputation.band === 'Needs attention' && p.reputation.formula === 58 && p.reputation.capped && p.reputation.confidence === 'High', JSON.stringify(p.reputation));
   assert(p.visibility.value === 63 && p.visibility.possible === 80, JSON.stringify(p.visibility));
   const b = computeScore(business);
   assert(b.reputation.value === 49 && b.reputation.band === 'Needs attention', JSON.stringify(b.reputation));
   assert(b.visibility.value === 30 && b.visibility.band === 'Thin', JSON.stringify(b.visibility));
   const { files } = await renderReport(personal);
-  assert(/58<\/b><span>\/100/.test(files['report.html']), 'reputation score not on page 1');
+  assert(/49<\/b><span>\/100/.test(files['report.html']), 'reputation score not on page 1');
   assert(files['report.html'].includes('How your scores are calculated'), 'score working missing');
-  assert(/Reputation score: 58\/100/.test(files['email-report.txt']), 'score missing from text email');
+  assert(/Reputation score: 49\/100/.test(files['email-report.txt']), 'score missing from text email');
   // Absent online is never scored as a risk.
   const thin = clone(business);
   thin.results = thin.results.filter((x) => ['r1', 'r4', 'r6'].includes(x.id));

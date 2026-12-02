@@ -3,21 +3,25 @@
 Your private audit for {{meta.subject_name}} is ready.
 {{meta.searches_run}} searches on {{meta.engine}}, completed {{meta.completed_label}}.
 
-{{summary.headline}}
-{{summary.text}}
+{{#score.show}}Reputation score: {{#score.rep_scored}}{{score.rep_value}}/100 ({{score.rep_band}}){{/score.rep_scored}}{{^score.rep_scored}}not scored{{/score.rep_scored}}
+{{score.rep_meaning}}
+Visibility: {{score.vis_value}}/100 ({{score.vis_band}}). {{score.vis_meaning}}
 
-{{#bottom.show}}THE BOTTOM LINE
+{{/score.show}}{{#bottom.show}}THE BOTTOM LINE
 {{bottom.headline}}
 {{bottom.text}}
-{{#bottom.plan}}Recommended: {{bottom.plan}}
+{{#bottom.worst}}The worst: "{{title}}", {{where}}{{#site}} ({{site}}){{/site}}
+{{/bottom.worst}}{{#report_url}}Open your full report: {{report_url}}
+{{/report_url}}{{#bottom.plan}}Recommended: {{bottom.plan}}
 {{bottom.cta_label}}: {{bottom.cta_url}}
 {{#bottom.call_label}}{{bottom.call_label}}: {{bottom.call_url}}
 {{/bottom.call_label}}{{/bottom.plan}}{{#trust.show}}{{trust.label}}
 {{/trust.show}}
-{{/bottom.show}}{{#score.show}}Reputation score: {{#score.rep_scored}}{{score.rep_value}}/100 ({{score.rep_band}}){{/score.rep_scored}}{{^score.rep_scored}}not scored (too few verified results){{/score.rep_scored}}
-Visibility: {{score.vis_value}}/100 ({{score.vis_band}})
+{{/bottom.show}}WHAT WE FOUND
+{{summary.headline}}
+{{summary.text}}
 
-{{/score.show}}{{#counts}}{{label}}: {{n}}
+{{#counts}}{{label}}: {{n}}
 {{/counts}}
 {{#clean}}
 No negative results identified within the searches performed.
@@ -27,9 +31,9 @@ TOP FINDINGS
 {{#top}}
 - [{{severity_label}}] {{title}}
 {{#impact}}  {{impact}}
-{{/impact}}{{#has_removal}}  Can it be removed? {{removal_label}}.
-{{/has_removal}}{{#first_source.url}}  Source: {{first_source.url}}
-{{/first_source.url}}{{/top}}
+{{/impact}}{{#first_source.url}}  Where people see it: {{first_source.position_label}} for "{{first_source.query}}" ({{first_source.url}})
+{{/first_source.url}}{{#has_removal}}  Can it be removed? {{removal_label}}.{{#removal_note}} {{removal_note}}{{/removal_note}}
+{{/has_removal}}{{/top}}
 {{/has_top}}
 RECOMMENDED NEXT STEP
 {{#plan.routes}}- {{route_label}}: {{reason}}
@@ -42,12 +46,12 @@ WHAT HAPPENS NEXT
 {{tag}}: {{plan_name}} ({{price_label}})
 {{#quote}}For your case: {{quote}}
 {{/quote}}{{#reason}}Why we chose this: {{reason}}
-{{/reason}}{{why}}
+{{/reason}}Includes: {{#includes}}{{.}}; {{/includes}}{{^includes}}{{why}}{{/includes}}
 {{#note}}{{note}}
 {{/note}}{{cta_label}}: {{cta_url}}
 {{/engagement.options}}
 
-{{/engagement.show}}{{#report_url}}Open your private report: {{report_url}}{{#report_expires}} (expires {{report_expires}}){{/report_expires}}
+{{/engagement.show}}{{#report_url}}Open your full report: {{report_url}}{{#report_expires}} (expires {{report_expires}}){{/report_expires}}
 {{/report_url}}{{^report_url}}Your full report is attached as a PDF, with every source linked and dated.
 {{/report_url}}
 {{#clarify.show}}Before we recommend a plan: {{clarify.reason}}

@@ -16,7 +16,7 @@ import Mustache from 'mustache';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import juice from 'juice';
-import { computeScore } from './score.mjs';
+import { computeScore, queryWeight } from './score.mjs';
 import { recommendPlan, RULES_VERSION, signals } from './recommend.mjs';
 import { createRequire } from 'node:module';
 
@@ -82,6 +82,68 @@ const urlDisplay = (url) => {
 };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const listText = (items) => items.join('; ');
+
+// ---------- Presentation: the scanner's words, made readable ----------
+const titleWords = (s) => s.replace(/(^|[\s\-'’(])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+/** "branden condy" or "BRANDEN CONDY" -> "Branden Condy"; mixed case is kept as typed. */
+export const displayName = (s) => { const t = String(s ?? '').trim(); return t && (t === t.toLowerCase() || t === t.toUpperCase()) ? titleWords(t.toLowerCase()) : t; };
+const displayPlace = (s) => String(s ?? '').split(',').map((part) => { const t = part.trim(); return /^[A-Za-z]{2}$/.test(t) ? t.toUpperCase() : displayName(t); }).filter(Boolean).join(', ');
+/** AI answers arrive as markdown, with images, footnote links and Google's highlight markers. */
+export function cleanAiText(s) {
+  return String(s ?? '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\(\s*\[[^\]]*\]\(https?:[^)]*\)\s*\)/g, '')
+    .replace(/\[\[?\d+\]?\]\(https?:[^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\(https?:[^)]*\)/g, '$1')
+    .replace(/\[\d+\]/g, '')
+    .replace(/\[Highlight (?:start|end)\]/gi, '')
+    .replace(/\[[^\]]*\]\([^)]*$/g, '')
+    .replace(/\[\s*\]/g, '')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/\*\*|__|`/g, '')
+    .replace(/(^|\s)#{1,6}\s+/g, '$1')
+    .replace(/\s+([.,;:])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+/** '"jane doe" (arrested OR mugshot OR DUI)' -> 'jane doe arrested'. Site filters are dropped. */
+export function humanQuery(q) {
+  return String(q ?? '')
+    .replace(/\((?:\s*(?:OR\s+)?site:\S+?)+\s*\)/gi, ' ')
+    .replace(/site:\S+/gi, ' ')
+    .replace(/\(([^()]*)\)/g, (m, inner) => inner.split(/\s+OR\s+/i)[0])
+    .replace(/["“”]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+const CONCERNS = { bad_reviews: 'Bad reviews', arrest_court: 'Arrests or court records', old_news: 'Old news articles', explicit_content: 'Explicit or private content', negative_articles: 'Negative articles' };
+const concernLabel = (c) => { const t = String(c ?? '').trim(); return CONCERNS[t] ?? (/^[a-z]+(?:_[a-z]+)+$/.test(t) ? t.replace(/_/g, ' ') : t); };
+const SEARCH_FAMILY = {
+  name: 'Your name', name_quoted: 'Your exact name', name_city: 'Your name with your city', name_state: 'Your name with your state', name_page2: 'Page two of your name',
+  business: 'Your name with your workplace', handle: 'Your name with your handle', founder: 'Founder and owner searches', site_employee: 'Employee review sites',
+  scam: 'Scam searches', sweep_scam: 'Scam searches', sweep_scam_quoted: 'Scam searches', reviews: 'Reviews and complaints', sweep_complaints: 'Reviews and complaints', sweep_complaints_quoted: 'Reviews and complaints',
+  reddit: 'Reddit', court: 'Court and lawsuit searches', site_court: 'Court record sites', sweep_arrest: 'Arrest searches', sweep_arrest_quoted: 'Arrest searches',
+  sweep_exposed: 'Controversy searches', sweep_exposed_quoted: 'Controversy searches', news_web: 'News', google_news: 'Google News', site_complaints: 'Complaint sites', site_directories: 'Directories and profiles',
+};
+const NOT_CHECKED_REASON = { provider_status: 'the search service did not answer', transport: 'the search service did not answer', deadline: 'out of time', already_spent: 'skipped', missing_credentials: 'not run' };
+/** "sweep_arrest: provider_status" -> "Arrest searches: the search service did not answer". */
+function notCheckedLabel(item) {
+  const m = String(item).match(/^([a-z0-9_]+): ([a-z_]+)$/);
+  if (!m) return humanQuery(item);
+  return `${SEARCH_FAMILY[m[1]] ?? m[1].replace(/_/g, ' ')}: ${NOT_CHECKED_REASON[m[2]] ?? m[2].replace(/_/g, ' ')}`;
+}
+const normKey = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const uniqueBy = (items, key) => { const seen = new Set(); return items.filter((x) => { const k = key(x); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
+const clip = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : t; };
+/** A plan's scope can point at the tier below ("Plus, with a tighter review cadence"): spell it out. */
+function includesOf(plan, plans, depth = 0) {
+  const scope = String(plan?.scope ?? '').trim();
+  const m = scope.match(/^([A-Z][A-Za-z]+),\s*(?:plus\s+|with\s+)?(.+)$/);
+  const base = m && depth < 4 ? plans.find((p) => p !== plan && p.service === plan.service && p.name.split(' ').pop() === m[1]) : null;
+  const tidy = (t) => t.charAt(0).toUpperCase() + t.slice(1).replace(/\.$/, '');
+  if (base) return [...includesOf(base, plans, depth + 1), tidy(m[2].replace(/^with\s+/, ''))];
+  return scope.includes('.') ? [tidy(scope)] : scope.split(/,\s*(?![^()]*\))/).map((t) => tidy(t.trim())).filter(Boolean);
+}
 
 // ---------- Validation ----------
 const ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -225,7 +287,7 @@ function sourceRow(res) {
     url_display: res.url ? urlDisplay(res.url) : '',
     host: res.url ? host(res.url) : '',
     publisher: res.publisher ?? '',
-    query: res.query,
+    query: humanQuery(res.query),
     position_label: res.result_type === 'ai_overview' ? 'AI answer' : res.position ? `#${res.position}` : 'Not measured',
     published_label: res.published_at ? dayLabel(res.published_at) : 'Not stated',
     captured_label: shortTime(res.captured_at),
@@ -293,9 +355,34 @@ function bottomLineView(r, cfg, engagement, advisor) {
     headline = 'Nothing harmful was found, and your search results look strong.';
     text = 'No work is needed. Protect is optional, to catch a new issue the day it appears.';
   }
+  // The single worst thing on page one, quoted, with where it ranks.
+  let worst = null;
+  if (s.negatives) {
+    const byId = new Map(r.results.map((x) => [x.id, x]));
+    // Most serious first; among equals, what people see on a plain name search
+    // (no "scam" or "lawsuit" added), then the highest position.
+    const seenRank = (x) => [queryWeight(x.query) === 1 ? 0 : 1, x.result_type === 'ai_overview' ? 0 : x.position ?? 99];
+    const candidates = [];
+    for (const f of r.findings) {
+      for (const id of f.evidence) {
+        const x = byId.get(id);
+        if (x && x.match === 'confirmed' && (x.result_type === 'ai_overview' || x.position != null)) candidates.push({ f, x, rank: [SEVERITY_ORDER[f.severity], ...seenRank(x)] });
+      }
+    }
+    candidates.sort((a, b) => a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1] || a.rank[2] - b.rank[2]);
+    for (const { f, x: row } of candidates.slice(0, 1)) {
+      worst = {
+        title: String(row.result_type === 'ai_overview' ? f.title : row.title).replace(/^["“”'\s]+|["“”'\s]+$/g, '').replace(/\s*\.\.\.$|…$/, '…'),
+        where: row.result_type === 'ai_overview' ? `in Google’s AI answer for “${humanQuery(row.query)}”` : `#${row.position} when someone searches “${humanQuery(row.query)}”`,
+        site: row.url ? host(row.url) : '',
+        url: row.url ?? '',
+      };
+      break;
+    }
+  }
   const first = engagement.show ? engagement.first : null;
   return {
-    show: true, tone, headline, text,
+    show: true, tone, headline, text, worst, has_worst: !!worst,
     plan: first ? first.plan_name : '',
     cta_label: first ? first.cta_label : '',
     cta_url: first ? first.cta_url : '',
@@ -331,8 +418,30 @@ function scoreView(r, cfg) {
       ? (r.subject.audit_type === 'business' ? 'Business Profile status unknown, so it is left out.' : 'Business Profile does not apply to a personal audit, so it is left out.')
       : `Google Business Profile: ${vis.gbp_pts} of 20.`,
   ].filter(Boolean);
+  const nm = r.subject.audit_type === 'business' ? 'your business' : 'your name';
+  const BAND_COLOR = { Strong: '#3dd68c', Good: '#3dd68c', Mixed: '#f5b544', 'Needs attention': '#ff7a66', Serious: '#ff5a4f' };
+  const REP_MEANING = {
+    Serious: `Serious problems show up when people search ${nm}. Anyone who looks you up can read them before they ever talk to you.`,
+    'Needs attention': `Serious problems show up when people search ${nm}. Anyone who looks you up can read them before they ever talk to you.`,
+    Mixed: `Negative results sit right next to the good ones when people search ${nm}.`,
+    Good: `Mostly positive, but a negative result still shows up when people search ${nm}.`,
+    Strong: `What people find when they search ${nm} is mostly positive or neutral.`,
+  };
+  const visColor = vis.value >= 70 ? '#3dd68c' : vis.value >= 40 ? '#f5b544' : '#ff7a66';
+  const visMeaning = vis.value >= 70 ? 'Most of what people find is yours.'
+    : vis.value >= 40 ? 'Some of what people find is yours, but other sites still decide much of what they read.'
+    : 'Little of what people find is yours, so other sites decide what they read about you.';
+  const meter = (v) => Math.max(3, Math.min(100, Math.round(v)));
   return {
     show: true,
+    rep_color: rep.scored ? BAND_COLOR[rep.band] ?? '#9fb0c6' : '#9fb0c6',
+    rep_meter: rep.scored ? meter(rep.value) : 0,
+    rep_meter_rest: rep.scored ? 100 - meter(rep.value) : 100,
+    rep_meaning: rep.scored ? REP_MEANING[rep.band] ?? '' : 'Too few results could be confirmed as yours to score your reputation. Being absent online is never scored as a risk.',
+    vis_color: visColor,
+    vis_meter: meter(vis.value),
+    vis_meter_rest: 100 - meter(vis.value),
+    vis_meaning: visMeaning,
     version: s.version,
     approved_label: dateLabel(`${s.approved_on}T12:00:00Z`),
     rep_scored: rep.scored,
@@ -341,7 +450,7 @@ function scoreView(r, cfg) {
     rep_band_class: rep.scored ? rep.band.toLowerCase().replace(/\s+/g, '-') : 'not-scored',
     rep_confidence: rep.confidence,
     rep_explain: rep.scored
-      ? `${rep.negative_share}% of what people see about you is negative, after weighting each of the ${rep.confirmed} results confirmed as yours by where it ranks, which search it came from, and how serious it is. Reputation score: 100 − ${rep.negative_share} = ${rep.value}. Confidence is ${rep.confidence.toLowerCase()}.`
+      ? `${rep.negative_share}% of what people see about you is negative, after weighting each of the ${rep.confirmed} results confirmed as yours by where it ranks, which search it came from, and how serious it is. ${rep.capped ? `That alone would give ${rep.formula}, but ${rep.cap_reason}, so the score is capped at ${rep.cap}.` : `Reputation score: 100 − ${rep.negative_share} = ${rep.value}.`} Confidence is ${rep.confidence.toLowerCase()}.`
       : `Fewer than 3 results could be confirmed as yours, so reputation is not scored. Being absent online is never scored as a risk.`,
     vis_value: vis.value,
     vis_band: vis.band,
@@ -377,7 +486,7 @@ function engagementView(r, plans, cfg, applyUrl, addOnName, rec) {
   const addOn = plan.offers_protect && plans.find((p) => p.name === addOnName);
   const options = [{
     tag: rec?.optional ? 'Optional' : 'Recommended for you', featured: true, plan_name: plan.name, price_label: priceLabel(plan), setup: plan.setup,
-    quote: e.quote ?? '', why: plan.scope, note: e.note ?? '', terms: [plan.cadence, plan.minimum_term, plan.cancellation].join(' · '),
+    quote: e.quote ?? '', why: plan.scope, includes: includesOf(plan, plans), note: e.note ?? '', terms: [plan.cadence, plan.minimum_term, plan.cancellation].join(' · '),
     reason: rec?.chosen_by === 'strategist' ? (e.override_reason ?? '') : (rec?.plan === plan.name ? rec.reason : ''),
     chosen_by: rec?.chosen_by === 'strategist' ? 'Chosen by your strategist' : `Chosen by PMB plan rules v${RULES_VERSION} from the findings above`,
     cta_label: main.label, cta_url: main.url, cta_note: main.note,
@@ -387,7 +496,7 @@ function engagementView(r, plans, cfg, applyUrl, addOnName, rec) {
     const diff = recurring(up) != null && recurring(plan) != null && up.per === plan.per ? `+${money(recurring(up) - recurring(plan))}${perLabel(plan)} over ${plan.name}` : '';
     options.push({
       tag: 'Upgrade', featured: false, plan_name: up.name, price_label: priceLabel(up), setup: up.setup, quote: '',
-      why: `${up.best_for ? `${up.best_for}. ` : ''}${up.scope}.`, note: diff, terms: [up.cadence, up.cancellation].join(' · '),
+      why: `${up.best_for ? `${up.best_for}. ` : ''}${String(up.scope).replace(/\.$/, '')}.`, note: diff, terms: [up.cadence, up.cancellation].join(' · '),
       cta_label: cta.label, cta_url: cta.url, cta_note: cta.note,
     });
   }
@@ -453,8 +562,8 @@ export function buildReportView(r, opts = {}) {
       title: res.title,
       url: isAi ? '' : res.url ?? '',
       is_ai: isAi,
-      ai_text: ai?.answer_excerpt ?? '',
-      ai_sources: (ai?.citations ?? []).slice(0, 4).map(sourceChip),
+      ai_text: cleanAiText(ai?.answer_excerpt),
+      ai_sources: uniqueBy((ai?.citations ?? []).map(sourceChip), (c) => c.label).slice(0, 4),
       site_name: name,
       ...siteIcon(name),
       crumb: res.url && !isAi ? breadcrumb(res.url) : '',
@@ -473,7 +582,12 @@ export function buildReportView(r, opts = {}) {
     };
   });
   const snapCaptured = r.snapshot.rows.map((id) => byId.get(id)?.captured_at).filter(Boolean).sort()[0];
-  const subjectName = r.subject.name;
+  const subjectName = displayName(r.subject.name);
+  const notYou = uniqueBy((r.identity?.not_you ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())), (x) => normKey(x.label));
+  const unresolved = uniqueBy((r.identity?.unresolved ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())), (x) => normKey(x.label));
+  const working = uniqueBy(r.working ?? [], (x) => normKey(x.title)).map((x) => ({ ...x, title: clip(x.title, 110), text: clip(x.text, 200) }));
+  const notVerified = uniqueBy((r.not_verified ?? []).filter((t) => !/^ai overview$/i.test(String(t).trim())), normKey);
+  const notChecked = (r.not_checked ?? []).filter((t) => !/checked, no results$/i.test(t)).map(notCheckedLabel);
   const applyUrl = cfg.apply_url || cfg.booking_url || `mailto:${cfg.email}?subject=${encodeURIComponent('Repair Private application')}`;
   const view = {
     is_sample: /^SAMPLE-/.test(r.report_id),
@@ -488,7 +602,7 @@ export function buildReportView(r, opts = {}) {
       completed_label: dateTimeLabel(r.search.completed_at),
       searches_run: r.search.searches_run,
       engine: r.search.engine ?? 'Google',
-      geo: r.search.geo ?? '',
+      geo: displayPlace(r.search.geo),
       locale: r.search.locale ?? '',
       device_label: DEVICE[r.search.device] ?? '',
       queries_count: r.search.queries.length,
@@ -500,29 +614,33 @@ export function buildReportView(r, opts = {}) {
     counts_row2: [counts[2], counts[3], counts[5]],
     clean: c.negative === 0,
     summary: r.summary,
-    concern: r.concern ?? '',
+    concern: concernLabel(r.concern),
     has_top: findingView.some((f) => f.severity !== 'info'),
     top: findingView.filter((f) => f.severity !== 'info').slice(0, 3),
     top_cols: `c${Math.min(3, findingView.filter((f) => f.severity !== 'info').length)}`,
     snapshot: {
       query: r.snapshot.query, rows: snapshotRows, note: r.snapshot.note ?? '', captured_label: dateTimeLabel(snapCaptured),
       // Where the search was run, so the reader knows which results page this is.
-      where_label: [r.search?.engine ?? 'Google', r.search?.device ? r.search.device[0].toUpperCase() + r.search.device.slice(1) : '', r.search?.geo ?? ''].filter(Boolean).join(' · '),
+      where_label: [r.search?.engine ?? 'Google', r.search?.device ? r.search.device[0].toUpperCase() + r.search.device.slice(1) : '', displayPlace(r.search?.geo)].filter(Boolean).join(' · '),
     },
     findings: findingView,
     findings_count: plural(findingView.length, 'finding', 'findings'),
-    has_working: !!r.working?.length,
-    working: r.working ?? [],
-    first_working: r.working?.[0] ?? null,
+    has_working: !!working.length,
+    working,
+    working_count: working.length,
+    working_label: plural(working.length, 'positive page', 'positive pages'),
+    first_working: working[0] ?? null,
     identity: {
       confirmed: c.confirmed,
       lookalikes: r.results.filter((x) => x.match === 'not_you' && x.classification === 'negative' && (x.result_type === 'ai_overview' || (x.position != null && x.position <= 10)))
         .filter((x, i, all) => all.findIndex((y) => (y.url ?? y.id) === (x.url ?? x.id)) === i)
-        .map((x) => ({ title: x.title, url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [x.position ? `#${x.position}` : '', `for “${String(x.query).replace(/^"(.*)"$/, '$1')}”`].filter(Boolean).join(' ') })),
-      has_not_you: !!r.identity?.not_you?.length,
-      not_you: r.identity?.not_you ?? [],
-      has_unresolved: !!r.identity?.unresolved?.length,
-      unresolved: r.identity?.unresolved ?? [],
+        .map((x) => ({ title: x.title, url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [x.position ? `#${x.position}` : '', `for “${humanQuery(x.query)}”`].filter(Boolean).join(' ') })),
+      has_not_you: !!notYou.length,
+      not_you: notYou.slice(0, 8),
+      not_you_more: notYou.length > 8 ? `and ${notYou.length - 8} more` : '',
+      has_unresolved: !!unresolved.length,
+      unresolved: unresolved.slice(0, 8),
+      unresolved_more: unresolved.length > 8 ? `and ${unresolved.length - 8} more, listed under Coverage and limits` : '',
     },
     has_presence: !!r.presence?.length,
     presence: (r.presence ?? []).map((p) => ({ ...p, status_label: PRESENCE[p.status], url_display: p.url ? urlDisplay(p.url) : '', note: p.note ?? '' })),
@@ -543,6 +661,7 @@ export function buildReportView(r, opts = {}) {
       show: !!r.ai_answers?.length,
       items: (r.ai_answers ?? []).map((a) => ({
         ...a,
+        answer_excerpt: cleanAiText(a.answer_excerpt),
         model: a.model ?? '',
         note: a.note ?? '',
         kind: assistantKind(a.assistant),
@@ -550,14 +669,14 @@ export function buildReportView(r, opts = {}) {
         captured_label: dateTimeLabel(a.captured_at),
         assessment_label: ASSESSMENT[a.assessment],
         has_citations: !!a.citations?.length,
-        citations: (a.citations ?? []).map((u) => ({ url: u, url_display: urlDisplay(u), ...sourceChip(u) })),
+        citations: uniqueBy((a.citations ?? []).map((u) => ({ url: u, url_display: urlDisplay(u), ...sourceChip(u) })), (c) => c.label).slice(0, 8),
       })),
     },
     coverage: r.coverage.map((x) => ({ ...x, category_label: CATEGORY[x.category], status_label: COVERAGE[x.status], note: x.note ?? '' })),
-    has_not_checked: !!r.not_checked?.length,
-    not_checked_text: listText(r.not_checked ?? []),
-    has_not_verified: !!r.not_verified?.length,
-    not_verified_text: listText(r.not_verified ?? []),
+    has_not_checked: !!notChecked.length,
+    not_checked_text: listText(notChecked),
+    has_not_verified: !!notVerified.length,
+    not_verified_text: listText(notVerified.slice(0, 12).map((t) => clip(t, 90))) + (notVerified.length > 12 ? `; and ${notVerified.length - 12} more` : ''),
     plan: {
       routes: r.plan.routes.map((x) => ({
         route_label: ROUTE[x.route],
@@ -585,7 +704,7 @@ export function buildReportView(r, opts = {}) {
     apply_url: applyUrl,
     pricing_url: cfg.pricing_url,
     // Email-only fields
-    greeting: r.subject.audit_type === 'personal' && r.recipient.first_name ? `Hi ${r.recipient.first_name},` : 'Hello,',
+    greeting: r.subject.audit_type === 'personal' && r.recipient.first_name ? `Hi ${displayName(r.recipient.first_name)},` : 'Hello,',
     preheader: `${r.summary.headline} Your private report is ready.`,
     report_url: opts.reportUrl ?? '',
     report_expires: opts.reportExpires ?? '',
@@ -666,7 +785,7 @@ export async function renderReport(input, opts = {}) {
     'report.html': Mustache.render(read('templates/report.html.mustache'), view),
     'email-report.html': emailHtml('email-report.html.mustache', view),
     'email-report.txt': text('email-report.txt.mustache', view),
-    'email-subject.txt': `Your private audit for ${r.subject.name} is ready\n`,
+    'email-subject.txt': `Your private audit for ${displayName(r.subject.name)} is ready\n`,
   };
   if (opts.pdf) files['report.pdf'] = await htmlToPdf(files['report.html'], r.report_id);
   if (opts.view) files['view.json'] = `${JSON.stringify({ ...view, font_face_css: '', logo_svg: '' }, null, 2)}\n`;

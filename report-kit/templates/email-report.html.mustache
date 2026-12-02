@@ -25,8 +25,21 @@ a { color: #0868e8; }
 .count span { font-size: 11px; line-height: 15px; color: #475569; }
 .count.c-neg b { color: #b42318; }
 .count.c-pos b { color: #17714a; }
-.scorebox { padding: 12px 14px; border: 1px solid #c6dbfb; background: #f5f9ff; }
-.scorenum { font-size: 26px; line-height: 32px; color: #071b31; }
+.hero { border-radius: 14px; }
+.hero-cell { padding: 22px 24px 20px; background: #071b31; border-radius: 14px; }
+.hero-k { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #9fb0c6; margin: 0; }
+.hero-num { font-size: 64px; line-height: 64px; font-weight: 800; letter-spacing: -2px; }
+.hero-of { font-size: 18px; line-height: 18px; font-weight: 600; color: #9fb0c6; }
+.hero-band { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 13px; line-height: 16px; font-weight: 800; color: #071b31; }
+.hero-mean { font-size: 15px; line-height: 22px; color: #e8eef6; margin: 12px 0 0; }
+.hero-vis { font-size: 13px; line-height: 18px; color: #c9d4e3; margin: 0; }
+.hero-vis b { color: #ffffff; font-size: 15px; }
+.worst { margin-top: 12px; padding: 10px 12px; background: #ffffff; border-radius: 8px; border: 1px solid #f5c9c3; }
+.worst-k { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #b42318; margin: 0; }
+.worst-t { font-size: 15px; line-height: 21px; font-weight: 700; color: #071b31; margin: 4px 0 0; }
+.worst-w { font-size: 13px; line-height: 19px; color: #475569; margin: 2px 0 0; }
+.inc { margin: 6px 0 0; padding: 0 0 0 18px; }
+.inc li { font-size: 14px; line-height: 21px; color: #1b2a3d; margin: 2px 0 0; }
 .bl { padding: 16px 18px; border-radius: 12px; border-left: 5px solid #475569; background: #f7f9fc; }
 .bl-serious { border-left-color: #b42318; background: #fdf0ee; }
 .bl-warn { border-left-color: #d49b1c; background: #fdf5e4; }
@@ -80,16 +93,36 @@ a { color: #0868e8; }
     <p class="small" style="margin-top:6px">{{meta.searches_run}} searches on {{meta.engine}}, completed {{meta.completed_label}}.</p>
   </td></tr>
 
-  <tr><td class="pad" style="padding-top:18px">
-    <p class="p"><b>{{summary.headline}}</b></p>
-    <p class="p muted" style="margin-top:8px">{{summary.text}}</p>
-  </td></tr>
+  {{#score.show}}<tr><td class="pad" style="padding-top:20px">
+    <table role="presentation" width="100%" class="hero"><tr><td class="hero-cell" bgcolor="#071b31">
+      <p class="hero-k">Your reputation score</p>
+      {{#score.rep_scored}}<table role="presentation" width="100%" style="margin-top:8px"><tr>
+        <td valign="bottom"><span class="hero-num" style="color:{{score.rep_color}}">{{score.rep_value}}</span><span class="hero-of">/100</span></td>
+        <td align="right" valign="bottom"><span class="hero-band" style="background:{{score.rep_color}}">{{score.rep_band}}</span></td>
+      </tr></table>
+      <table role="presentation" width="100%" style="margin-top:14px"><tr>
+        <td height="10" width="{{score.rep_meter}}%" bgcolor="{{score.rep_color}}" style="height:10px;line-height:10px;font-size:0;border-radius:5px 0 0 5px">&nbsp;</td>
+        <td height="10" width="{{score.rep_meter_rest}}%" bgcolor="#233a57" style="height:10px;line-height:10px;font-size:0;border-radius:0 5px 5px 0">&nbsp;</td>
+      </tr></table>{{/score.rep_scored}}
+      <p class="hero-mean">{{score.rep_meaning}}</p>
+      <table role="presentation" width="100%" style="margin-top:16px;border-top:1px solid #233a57"><tr><td style="padding-top:12px">
+        <p class="hero-vis">Visibility <b style="color:{{score.vis_color}}">{{score.vis_value}}</b>/100 · {{score.vis_band}}</p>
+        <p class="hero-vis" style="margin-top:4px">{{score.vis_meaning}}</p>
+      </td></tr></table>
+    </td></tr></table>
+  </td></tr>{{/score.show}}
 
   {{#bottom.show}}<tr><td class="pad" style="padding-top:18px">
     <table role="presentation" width="100%"><tr><td class="bl bl-{{bottom.tone}}">
       <p class="label bl-label">The bottom line</p>
       <p class="bl-h">{{bottom.headline}}</p>
       <p class="p" style="margin-top:6px">{{bottom.text}}</p>
+      {{#bottom.worst}}<div class="worst">
+        <p class="worst-k">The worst</p>
+        <p class="worst-t">“{{title}}”</p>
+        <p class="worst-w">{{where}}{{#site}} · {{site}}{{/site}}</p>
+      </div>{{/bottom.worst}}
+      {{#report_url}}<table role="presentation" style="margin-top:14px"><tr><td class="btn-cell" bgcolor="#071b31" style="border-radius:10px"><a class="btn" href="{{report_url}}" style="background:#071b31">Open your full report</a></td></tr></table>{{/report_url}}
       {{#bottom.plan}}<p class="p" style="margin-top:12px"><b>Recommended: {{bottom.plan}}</b></p>
       <table role="presentation" style="margin-top:10px"><tr><td class="btn-cell" bgcolor="#0868e8"><a class="btn" href="{{bottom.cta_url}}">{{bottom.cta_label}}</a></td></tr></table>
       {{#bottom.call_label}}<p class="small" style="margin-top:10px"><a href="{{bottom.call_url}}">{{bottom.call_label}}</a> if you have questions first.</p>{{/bottom.call_label}}{{/bottom.plan}}
@@ -97,19 +130,18 @@ a { color: #0868e8; }
     </td></tr></table>
   </td></tr>{{/bottom.show}}
 
-  <tr><td class="pad" style="padding-top:18px">
+  <tr><td class="pad" style="padding-top:22px">
+    <p class="label">What we found</p>
+    <p class="p" style="margin-top:8px"><b>{{summary.headline}}</b></p>
+    <p class="p muted" style="margin-top:6px">{{summary.text}}</p>
+  </td></tr>
+
+  <tr><td class="pad" style="padding-top:16px">
     <table role="presentation" width="100%">
       <tr>{{#counts_row1}}<td class="count {{cls}}"><b>{{n}}</b><span>{{label}}</span></td>{{/counts_row1}}</tr>
       <tr>{{#counts_row2}}<td class="count {{cls}}"><b>{{n}}</b><span>{{label}}</span></td>{{/counts_row2}}</tr>
     </table>
   </td></tr>
-
-  {{#score.show}}<tr><td class="pad" style="padding-top:14px">
-    <table role="presentation" width="100%"><tr>
-      <td class="scorebox" width="50%"><span class="label">Reputation score</span><br>{{#score.rep_scored}}<b class="scorenum">{{score.rep_value}}</b><span class="small">/100 · {{score.rep_band}}</span>{{/score.rep_scored}}{{^score.rep_scored}}<span class="small">Not scored: too few verified results</span>{{/score.rep_scored}}</td>
-      <td class="scorebox" width="50%"><span class="label">Visibility</span><br><b class="scorenum">{{score.vis_value}}</b><span class="small">/100 · {{score.vis_band}}</span></td>
-    </tr></table>
-  </td></tr>{{/score.show}}
 
   {{#clean}}<tr><td class="pad" style="padding-top:14px"><p class="clean">No negative results identified within the searches performed.</p></td></tr>{{/clean}}
 
@@ -121,8 +153,8 @@ a { color: #0868e8; }
         <span class="chip sev-{{severity}}">{{severity_label}}</span>
         <p class="ftitle">{{title}}</p>
         {{#impact}}<p class="fimpact">{{impact}}</p>{{/impact}}
-        {{#has_removal}}<p class="small" style="margin:4px 0 0"><b>Can it be removed?</b> {{removal_label}}.</p>{{/has_removal}}
-        {{#first_source.url}}<p class="small" style="margin:4px 0 0">Source: <a href="{{first_source.url}}">{{first_source.host}}</a></p>{{/first_source.url}}
+        {{#first_source.url}}<p class="small" style="margin:4px 0 0"><b>Where people see it:</b> {{first_source.position_label}} for “{{first_source.query}}” · <a href="{{first_source.url}}">{{first_source.host}}</a></p>{{/first_source.url}}
+        {{#has_removal}}<p class="small" style="margin:4px 0 0"><b>Can it be removed?</b> {{removal_label}}.{{#removal_note}} {{removal_note}}{{/removal_note}}</p>{{/has_removal}}
       </td></tr>{{/top}}
     </table>
   </td></tr>
@@ -130,7 +162,7 @@ a { color: #0868e8; }
 
   {{#first_working}}
   <tr><td class="pad" style="padding-top:10px">
-    <p class="p"><b>What is working:</b> <span class="muted">{{title}}. {{text}}</span></p>
+    <p class="p"><b>What is working:</b> <span class="muted">{{working_label}} about you, including “{{title}}”.</span></p>
   </td></tr>
   {{/first_working}}
 
@@ -152,7 +184,8 @@ a { color: #0868e8; }
         <p class="small" style="margin:2px 0 0;color:#1b2a3d;font-weight:600">{{setup}}</p>
         {{#quote}}<p class="p" style="margin-top:8px">For your case: <b>{{quote}}</b></p>{{/quote}}
         {{#reason}}<p class="p" style="margin-top:8px"><b>Why we chose this:</b> {{reason}}</p>{{/reason}}
-        <p class="p muted" style="margin-top:8px"><b>Includes:</b> {{why}}</p>
+        <p class="p" style="margin-top:10px"><b>Includes:</b></p>
+        <ul class="inc">{{#includes}}<li>{{.}}</li>{{/includes}}</ul>
         <table role="presentation" style="margin-top:16px"><tr><td class="btn-cell" bgcolor="#0868e8"><a class="btn" href="{{cta_url}}">{{cta_label}}</a></td></tr></table>
         <p class="small" style="margin-top:10px">{{cta_note}}</p>
         <p class="small" style="margin-top:4px;font-style:italic">{{chosen_by}}</p>
@@ -182,7 +215,7 @@ a { color: #0868e8; }
 
   <tr><td class="pad" style="padding-top:22px">
     {{#report_url}}
-    <a class="btn" href="{{report_url}}">Open your private report</a>
+    <a class="btn" href="{{report_url}}">Open your full report</a>
     {{#report_expires}}<p class="small" style="margin-top:8px">The link is private to you and expires {{report_expires}}.</p>{{/report_expires}}
     {{/report_url}}
     {{^report_url}}<p class="p"><b>Your full report is attached as a PDF</b>, with every source linked and dated.</p>{{/report_url}}
