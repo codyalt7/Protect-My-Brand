@@ -1,20 +1,25 @@
-# After each production deploy, register the site's email flows with Inngest.
-# A new flow (for example the corrected-report email, 2 Dec 2026) does nothing
-# until it is registered: its events are accepted and silently dropped.
+# After each push to the production branch, register the site's email flows
+# with Inngest once Vercel has deployed it. A new flow (for example the
+# corrected-report email, 2 Dec 2026) does nothing until it is registered: its
+# events are accepted and silently dropped. Registering is idempotent, so it
+# runs a few times while the deploy finishes.
 name: Register email flows after deploy
-on: deployment_status
+on:
+  push:
+    branches: [claude/clever-pascal-3rdojz]
+  workflow_dispatch:
 permissions: {}
 jobs:
   sync:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
     runs-on: ubuntu-latest
     steps:
-      - name: PUT /api/inngest
+      - name: PUT /api/inngest after the deploy
         run: |
-          for i in 1 2 3 4; do
+          ok=0
+          for wait in 120 120 120; do
+            sleep "$wait"
             out=$(curl -sS -X PUT https://www.protectmybrand.com/api/inngest || true)
             echo "$out"
-            echo "$out" | grep -q '"Successfully registered"' && exit 0
-            sleep 20
+            echo "$out" | grep -q '"Successfully registered"' && ok=1
           done
-          exit 1
+          [ "$ok" = 1 ]

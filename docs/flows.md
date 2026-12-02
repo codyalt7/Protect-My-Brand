@@ -182,4 +182,4 @@ Use one **Protect My Brand** organization or team per service. It can be created
 4. Resend domain, then the onboarding and follow-up flows.
 5. Report delivery with Branden (phase 3).
 
-**Registering flows (2 Dec 2026):** a new Inngest function does nothing until the app is registered again: its events are accepted and dropped. The corrected-report email was missed this way. `.github/workflows/inngest-sync.yml` now runs `PUT https://www.protectmybrand.com/api/inngest` after every successful production deploy. By hand: `curl -X PUT https://www.protectmybrand.com/api/inngest` (expects `"Successfully registered"`).
+**Registering flows (2 Dec 2026):** a new Inngest function does nothing until the app is registered again: its events are accepted and dropped. The corrected-report email was missed this way. `.github/workflows/inngest-sync.yml` runs `PUT https://www.protectmybrand.com/api/inngest` 2, 4 and 6 minutes after every push to the production branch (Vercel sends this repo no deployment events). By hand: `curl -X PUT https://www.protectmybrand.com/api/inngest` (expects `"Successfully registered"`).
