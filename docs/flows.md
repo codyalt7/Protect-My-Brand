@@ -25,22 +25,23 @@ booking tool ──> /api/booking ──┘
 ## Commas (current, 30 Nov 2026)
 
 - **Checkout links:** one Commas checkout link per plan, created in Branden's Commas account (`commas.com/checkout/<id>`) to match `src/data/pricing.ts`. They go into each plan's `checkoutUrl`. The site shows "Start this plan" buttons only for plans with a link, and only once Cody switches them on.
-- **Links in place (30 Nov 2026, matched to the Commas dashboard by link ID), hidden until `DECISIONS.checkoutLive` is on:**
-  | Plan | Link ID | Commas setting from 2 Dec 2026 (monthly) | Was (to 2 Dec 2026) |
-|---|---|---|---|
-  | Repair Intro | `Mr5qR41Hg3hgzK` | $497 a month, no setup | $498 every 28 days |
-  | Repair Intro + page-one setup | `XJnL8pDuGEcJb` | **Retire** (page-one cases go to Repair Core, plan rules v1.2) | $498 every 28 days + $2,500 initial fee |
-  | One-time setup product | `ZLmx88cglRCPY` | **Retire** | one-time setup |
-  | Repair Core | `j3LRW5g8DztYiU1m` | $2,500 a month, no setup | $2,500 every 28 days |
-  | Repair Plus | `DgPNBHYKf6IoMa` | $3,750 a month, no setup | $3,750 every 28 days |
-  | Repair Intensive | `ZLp4Eh92kObwLv` | $5,625 a month, no setup | $5,625 every 28 days |
-  | Build Starter | `Kp5j8tAZUk8B379Z` | $497 a month, no setup | $497 every 28 days + $1,500 setup |
-  | Build Pro | `Rz5qw0iFBrvNBNaW` | $997 a month + $1,000 setup on the first payment | $997 every 28 days + $3,500 setup |
-  | Build Authority | `5D1pXXC67aa10Vll` | $1,997 a month + $2,500 setup on the first payment | $1,997 every 28 days + $7,500 setup |
-  | Protect Managed | `v3DQLurjecuF6tg` | $497 a month, no setup | $497 every 28 days |
-  | Protect Plus | `EjGqmtLOCV56pr8BN` | $997 a month, no setup | $997 every 28 days |
-  | Protect Executive | `3AO648wdHbg2D5iCj` | $1,497 a month, no setup | $1,497 every 28 days |
-  All links are `https://commas.com/checkout/<id>`. **Billing cycle (Cody, 2 Dec 2026): every recurring plan bills monthly** (was every 28 days from 30 Nov 2026); the site, terms, reports, emails and `llms.txt` say so. Cody is updating the Commas products to the settings above; customers who started on the 28-day cycle keep it. Owner + Business (from $4,497 a month) and Repair Private have no checkout link: they are quoted per case.
+- **Links in place (3 Dec 2026; live, `DECISIONS.checkoutLive` is on).** Commas cannot edit a product's price or billing (API or dashboard), so on 3 Dec 2026 every plan got a new product, created through the API (`POST /checkout-sessions`) and read back to confirm it matches `src/data/pricing.ts`:
+  | Plan | Link ID | Commas setting |
+  |---|---|---|
+  | Repair Intro | `z3rAqeew3DghpA7sa` | $497 every 30 days, no setup |
+  | Repair Core | `DgXx6Zd9jaEenEHf` | $2,500 every 30 days, no setup |
+  | Repair Plus | `EjYyWqEIK3gv80` | $3,750 every 30 days, no setup |
+  | Repair Intensive | `Gl1AKfvBm5b79Uy` | $5,625 every 30 days, no setup |
+  | Build Starter | `Jo41KCi0dJFUR` | $497 every 30 days, no setup |
+  | Build Pro | `KpgGGsujnMIlK1` | $997 every 30 days + $1,000 setup on the first payment |
+  | Build Authority | `LqjGDhVQYsWVIs2` | $1,997 every 30 days + $2,500 setup on the first payment |
+  | Protect Managed | `MrkXmgMMZbeT3wHl` | $497 every 30 days, no setup |
+  | Protect Plus | `NvlG2NTJAuULCrG8` | $997 every 30 days, no setup |
+  | Protect Executive | `OwmGR4PQRD6pZM` | $1,497 every 30 days, no setup |
+  | Get Found on Google + AI (local, not on the site yet) | `PxnGAY5zxKD0on` | $649 one-time |
+  | Review & Reputation Management (local, not on the site yet) | `QyoXGlLKCmO1OcRht` | $299 every 30 days, no setup |
+  All links are `https://commas.com/checkout/<id>`. **Billing cycle:** Commas bills in days; "monthly" is every 30 days, and the site, terms and `llms.txt` say so. Owner + Business (from $4,497 a month) and Repair Private have no checkout link: they are quoted per case.
+  **Old products (30 Nov 2026, no longer linked):** `Mr5qR41Hg3hgzK` Repair Intro ($498), `j3LRW5g8DztYiU1m`, `DgPNBHYKf6IoMa`, `ZLp4Eh92kObwLv`, `Kp5j8tAZUk8B379Z` (+$1,500 setup), `Rz5qw0iFBrvNBNaW` (+$3,500), `5D1pXXC67aa10Vll` (+$7,500), `v3DQLurjecuF6tg`, `EjGqmtLOCV56pr8BN`, `3AO648wdHbg2D5iCj`, and `XJnL8pDuGEcJb` (Intro + $2,500 setup): all every 28 days. None had a buyer (Commas API, 3 Dec 2026). They still work if someone has the link; archive them in Commas.
 - **Purchase webhook (3 Dec 2026): `POST /api/commas-webhook`** (`lib/commas-webhook.mjs`). From the Commas API reference (commasdocs.com; API at `https://www.fanbasis.com/public-api`, key in the `x-api-key` header):
   - **Signing:** `x-webhook-signature` is the hex HMAC-SHA256 of the raw body, keyed with the subscription's `secret_key` (Vercel env `COMMAS_WEBHOOK_SECRET`). Bad or missing signature: 401.
   - **Envelope:** `{id, type, created_at, data}`; `id` is a UUID per delivery (dedupe key); amounts are in **dollars**. Test events from the "Test Webhook" endpoint are flat (no envelope): they are saved and nothing else happens. So are events whose buyer email is a reserved test domain (example.com and the like).
