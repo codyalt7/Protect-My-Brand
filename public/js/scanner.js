@@ -563,7 +563,8 @@
           scan_session_token: scan.scanSessionToken,
           concerns: scan.concerns || [],
           ga_client_id: typeof window.PMB_GA_CLIENT_ID === 'function' ? window.PMB_GA_CLIENT_ID() : '',
-          affiliate: typeof window.PMB_AFFILIATE === 'function' ? window.PMB_AFFILIATE() : null
+          affiliate: typeof window.PMB_AFFILIATE === 'function' ? window.PMB_AFFILIATE() : null,
+          price_test: typeof window.PMB_PRICE_TEST === 'function' ? window.PMB_PRICE_TEST() : null
         })
       }).catch(function () {});
     } catch (_) {}

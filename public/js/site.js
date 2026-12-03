@@ -33,6 +33,16 @@
     } catch (_) { return null; }
   };
 
+  // Price test (lib/experiments.mjs): count one visit per page view for the visitor's
+  // version. No identifier is sent: only the test, the version and the page path.
+  try {
+    if (typeof window.PMB_PRICE_TEST === 'function' && window.fetch && !/[?&]price=/.test(location.search)) {
+      var pt = window.PMB_PRICE_TEST();
+      fetch('/api/exp', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ test: pt.test, variant: pt.variant, page: location.pathname }) }).catch(function () {});
+    }
+  } catch (_) {}
+
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();

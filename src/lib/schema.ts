@@ -1,7 +1,8 @@
 import { SITE } from '../config/site';
 import { publicPlans, type Plan } from '../data/pricing';
 
-export type QA = { q: string; a: string };
+/** aHidden: the answer shown in the price test's no-price version (lib/experiments.mjs). */
+export type QA = { q: string; a: string; aHidden?: string };
 
 export const faqSchema = (items: QA[]) => ({
   '@context': 'https://schema.org',

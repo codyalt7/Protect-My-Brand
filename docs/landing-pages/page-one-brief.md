@@ -132,4 +132,11 @@ Status Labs (ReputationDefender, BrandYourself and Igniyte paused). What it chan
 - Four lead with "Google and AI". Our audit already checks Google's AI Overview and ChatGPT.
 - Phone number: none yet (Cody, 3 Dec 2026), so the pages stay email-only. Add a click-to-call
   number next to the form once there is one; every competitor shows one.
-- Still open: a test of the visible price against no price.
+- Price test (running since 3 Dec 2026, `lib/experiments.mjs`): on the six ad landers, each
+  visitor is assigned at random, once, to "price shown" or "price hidden" (kept in their
+  browser, so return visits match). Hidden replaces the three price spots (comparison row,
+  price box, "What does it cost?") with "your free audit names the plan and its exact price".
+  Visits (test, version and path only), audit requests and purchases are counted per version;
+  the 7 AM morning report shows the running result and says when the gap is likely real (95%).
+  Preview either version with `?price=shown` or `?price=hidden` (not counted). The ads must not
+  mention the price while it runs. To end it: set `winner` in `lib/experiments.mjs`.

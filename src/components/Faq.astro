@@ -7,7 +7,9 @@ const { items, open = false } = Astro.props;
   {items.map((item, index) => (
     <details open={open && index === 0}>
       <summary>{item.q}</summary>
-      <p class="answer">{item.a}</p>
+      {item.aHidden
+        ? <><p class="answer" data-price-only="shown">{item.a}</p><p class="answer" data-price-only="hidden">{item.aHidden}</p></>
+        : <p class="answer">{item.a}</p>}
     </details>
   ))}
 </div>

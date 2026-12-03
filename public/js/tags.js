@@ -148,6 +148,9 @@
   // 4. Event helper. GA4 events go to GA4 only; nothing fires off production.
   window.pmbTrack = function (name, params) {
     safe(function () {
+      // Price test pages: every event carries the visitor's version (shown or hidden).
+      var priceVersion = document.documentElement.getAttribute('data-price');
+      if (priceVersion) { params = params || {}; if (!params.price_test) params.price_test = priceVersion; }
       if (window.PMB_DEBUG_EVENTS) window.PMB_DEBUG_EVENTS.push([name, params || {}]);
       // GTM sees every site event as pmb_<name> (no names or emails are ever passed here).
       if (config.loadTags && config.gtmId) {

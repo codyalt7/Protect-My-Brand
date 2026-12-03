@@ -201,3 +201,5 @@ The postback URL with its security token is the Vercel environment variable **`G
 
 Purchases reach step 3 through the purchase webhook: Whop today (switched off), Commas once its webhook is connected (pending Commas banking verification). Until then no postback can fire.
 
+**Price test (3 Dec 2026):** `lib/experiments.mjs`, `lib/flows/experiments.mjs`, `/api/exp`. Visits to the six ad landers are stored as `webhook_events` (source `experiment`, type `view`, payload: test, version, path; no identifier, no IP); audit requests carry the version (type `lead`, with the email so purchases can be matched). The morning report's PRICE TEST section shows visits, audits and purchases per version since the start.
+

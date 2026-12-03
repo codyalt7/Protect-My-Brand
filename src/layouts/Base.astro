@@ -1,4 +1,5 @@
 ---
+import { PRICE_TEST } from '../../lib/experiments.mjs';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -18,6 +19,8 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
   noindex?: boolean;
+  /** Price test page (lib/experiments.mjs): assign the visitor to 'shown' or 'hidden'. */
+  priceTest?: boolean;
   schema?: Record<string, unknown>[];
   /** site = full header/footer; lander = logo + privacy only; bare = logo only. */
   chrome?: 'site' | 'lander' | 'bare';
@@ -41,6 +44,7 @@ const {
   ogImage = SITE.ogImage,
   ogImageAlt = SITE.ogImageAlt,
   noindex = false,
+  priceTest = false,
   schema = [],
   chrome = 'site',
   scanDialog = true,
@@ -85,8 +89,33 @@ const organization = {
 const jsonLd = [organization, ...schema];
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-price={priceTest && PRICE_TEST.winner ? PRICE_TEST.winner : undefined}>
   <head>
+    {priceTest && PRICE_TEST.active && !PRICE_TEST.winner && (
+      <script is:inline define:vars={{ testId: PRICE_TEST.id }}>
+        // Price test: assign once, at random, before the page paints. ?price=shown|hidden previews a version without saving it.
+        (function () {
+          var v = null;
+          try {
+            var forced = new URLSearchParams(location.search).get('price');
+            if (forced === 'shown' || forced === 'hidden') v = forced;
+            else {
+              var saved = JSON.parse(localStorage.getItem('pmbPriceTest') || 'null');
+              if (saved && saved.test === testId && (saved.variant === 'shown' || saved.variant === 'hidden')) v = saved.variant;
+              else { v = Math.random() < 0.5 ? 'shown' : 'hidden'; localStorage.setItem('pmbPriceTest', JSON.stringify({ test: testId, variant: v })); }
+            }
+          } catch (e) { v = 'shown'; }
+          document.documentElement.setAttribute('data-price', v);
+          window.PMB_PRICE_TEST = function () { return { test: testId, variant: v }; };
+        })();
+      </script>
+    )}
+    {priceTest && (
+      <style is:inline>
+        html:not([data-price="hidden"]) [data-price-only="hidden"] { display: none !important; }
+        html[data-price="hidden"] [data-price-only="shown"] { display: none !important; }
+      </style>
+    )}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>

@@ -93,7 +93,7 @@ const allFaqs: QA[] = [
       ? `Your report arrives by email, usually in under 10 minutes. ${moved ? moved + ' ' : ''}Results named in your plan come off page one in ${N.repairDays} days, or you get your money back for them.`
       : 'Your report arrives by email, usually in under 10 minutes. Repair work usually takes months. We will not give a date for a result to move.',
   },
-  { q: 'What does it cost?', a: `The audit is free. ${priceLine} ${cancel}` },
+  { q: 'What does it cost?', a: `The audit is free. ${priceLine} ${cancel}`, aHidden: `The audit is free. It names the plan that fits your case and its exact price, before you decide anything. ${cancel}` },
   { q: 'Do I have to get on a sales call?', a: 'No. There is no call, and the form does not ask for a phone number. Book a call only if you want one.' },
 ];
 
@@ -121,7 +121,8 @@ const fails = [
 // Why this over the usual route (USP). "Usual" is drawn from competitors' own published pages (src/data/compare.ts, /compare).
 const versus = [
   { label: 'First step', usual: 'A phone consultation', here: 'A free audit. No call, no phone number.' },
-  { label: 'Price', usual: 'Given after the call; published prices often start around $3,000 a month', here: intro ? `On this page: from ${intro.price} a month` : 'On this page' },
+  { label: 'Price', usual: 'Given after the call; published prices often start around $3,000 a month', here: intro ? `On this page: from ${intro.price} a month` : 'On this page', only: 'shown' },
+  { label: 'Price', usual: 'Given only after a sales call', here: 'Named in your free audit, before any call', only: 'hidden' },
   { label: 'What AI says about you', usual: 'Rarely checked for individuals', here: 'In your free audit, with the pages it cites' },
   { label: 'Same-name results', usual: 'Easy to miss', here: 'Marked “Not you” before any work' },
   { label: 'What can come down', usual: '“We make it disappear”, promised before anyone looks', here: 'Each result labeled before you pay: remove, correct, or push down' },
@@ -134,6 +135,7 @@ const versus = [
   description={angle.metaDescription}
   path={path}
   noindex={Boolean(angle.slug)}
+  priceTest={true}
   ogImage={SITE.ogImageAudit}
   ogImageAlt={SITE.ogImageAuditAlt}
   chrome="lander"
@@ -251,7 +253,7 @@ const versus = [
           <span role="columnheader">Protect My Brand</span>
         </div>
         {versus.map((r) => (
-          <div class="po-vs-row" role="row">
+          <div class="po-vs-row" role="row" data-price-only={r.only}>
             <span role="rowheader">{r.label}</span>
             <span role="cell" data-label="The usual route">{r.usual}</span>
             <span role="cell" data-label="Protect My Brand">{r.here}</span>
@@ -300,7 +302,8 @@ const versus = [
       <div class="card-grid card-grid--2">
         <div class="price-box">
           <h3>The price</h3>
-          <p>The audit is free. {priceLine} {cancel}</p>
+          <p data-price-only="shown">The audit is free. {priceLine} {cancel}</p>
+          <p data-price-only="hidden">The audit is free. It names the plan that fits your case and its exact price, before you decide anything. {cancel}</p>
         </div>
         <div class="price-box po-cost">
           <h3>The cost of leaving it</h3>
