@@ -185,6 +185,15 @@ await check('purchase: renewals send nothing; customers who already have Protect
   assert(r3.protectOffer === 'not offered', 'Protect buyer offered Protect');
 });
 
+await check('purchase: the Protect offer reads its checkout link when it is sent, and never emails a sandbox link from production', async () => {
+  assert(PLANS, 'run npm run build first (dist/plans.json)');
+  const f = fakeFetch(); const db = fakeDb({ people: [{ id: 'p1', email: 'pat@pmb-test.io', first_name: 'Pat' }], orders: [{ id: 'o1', amount_cents: 250000 }] });
+  const r = await purchaseOnboarding({ event: { id: 'ev-sbx', name: 'pmb/purchase.completed', data: { email: 'pat@pmb-test.io', person_id: 'p1', order_id: 'o1', plan_name: 'Repair Core', billing_reason: 'subscription_create', whop_payment_id: 'pay_s' } }, step },
+    { db, env: { ...ENV, VERCEL_ENV: 'production' }, fetchImpl: f });
+  const e = f.emails();
+  assert(r.protectOffer === 'no live checkout link when it was due' && e.length === 1 && !e.some((x) => /sandbox\.whop\.com/.test(x.html || '')), JSON.stringify(r) + ' ' + e.map((x) => x.subject).join(' | '));
+});
+
 await check('payment failed: card-update email with Whop recovery link, logged for the morning report', async () => {
   const f = fakeFetch(); const db = fakeDb();
   await paymentFailed({ event: { id: 'ev6', data: { email: 'pat@pmb-test.io', plan_name: 'Protect Managed', recovery_url: 'https://whop.com/recover/abc', whop_payment_id: 'pay_2' } }, step }, { db, env: ENV, fetchImpl: f });
