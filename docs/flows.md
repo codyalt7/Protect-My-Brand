@@ -41,8 +41,24 @@ booking tool ──> /api/booking ──┘
   | Protect Plus | `EjGqmtLOCV56pr8BN` | $997 a month, no setup | $997 every 28 days |
   | Protect Executive | `3AO648wdHbg2D5iCj` | $1,497 a month, no setup | $1,497 every 28 days |
   All links are `https://commas.com/checkout/<id>`. **Billing cycle (Cody, 2 Dec 2026): every recurring plan bills monthly** (was every 28 days from 30 Nov 2026); the site, terms, reports, emails and `llms.txt` say so. Cody is updating the Commas products to the settings above; customers who started on the 28-day cycle keep it. Owner + Business (from $4,497 a month) and Repair Private have no checkout link: they are quoted per case.
-- **Payment notifications:** Commas publishes no developer webhooks that we could find. Its Zapier integration offers instant triggers (disputes, failed payments, manual transactions). Branden's backend records Commas payments by hand from the Commas dashboard (`tools/billing/lifecycle_event.js`).
-- **Purchase emails:** the welcome email, team alert and Protect offer need a purchase event. Options are a Zapier "Commas → webhook" step posting to a signed endpoint on this site (to build once the trigger's fields are known), or a manual "mark as purchased" step.
+- **Purchase webhook (3 Dec 2026): `POST /api/commas-webhook`** (`lib/commas-webhook.mjs`). From the Commas API reference (commasdocs.com; API at `https://www.fanbasis.com/public-api`, key in the `x-api-key` header):
+  - **Signing:** `x-webhook-signature` is the hex HMAC-SHA256 of the raw body, keyed with the subscription's `secret_key` (Vercel env `COMMAS_WEBHOOK_SECRET`). Bad or missing signature: 401.
+  - **Envelope:** `{id, type, created_at, data}`; `id` is a UUID per delivery (dedupe key); amounts are in **dollars**. Test events from the "Test Webhook" endpoint are flat (no envelope): they are saved and nothing else happens. So are events whose buyer email is a reserved test domain (example.com and the like).
+  - **At-most-once delivery:** Commas never retries a failed or slow delivery. The handler saves the event first, always answers 200 once the signature checks out, and sends one real-time alert if a purchase could not be processed. `scripts/commas-replay.mjs <id>` finishes it later.
+  - **What each event does:**
+    | Event | Action |
+    |---|---|
+    | `payment.succeeded` (plan start or one-time) | person + order saved; `pmb/purchase.completed` (welcome email, GA4 purchase, Glitchy postback, Protect offer) with ID `commas-start-<subscription or payment>`, so a separately charged setup fee does not send a second welcome; one morning-report line per payment (setup fees marked) |
+    | `payment.succeeded` with `auto_renew_count` > 0, `subscription.renewed` | order saved, one morning-report line marked renewal (the two events for the same payment share one line) |
+    | `subscription.created` / `recovered` / `completed` | membership active / active / ended |
+    | `subscription.canceled` | membership canceled; morning report |
+    | `subscription.past_due` | membership past_due; one morning-report line per failed renewal (Commas retries the card and emails the customer itself) |
+    | `refund.created`, `dispute.created`, `dispute.updated` | morning report (disputes show the response deadline) |
+    | `payment.failed`, `payment.expired`, `payment.canceled`, `product.purchased` | saved only |
+  - **Storage:** Commas IDs reuse the Whop columns with a `commas_` prefix (`orders.whop_payment_id`, `memberships.whop_membership_id`). The buyer's address, phone and custom checkout answers are not stored.
+  - **Plan names:** `commas/products.json` maps Commas product IDs to plan names (`node scripts/commas-products.mjs --write` matches each product's payment link to `checkoutUrl` in `src/data/pricing.ts` and flags price differences). Without a match, the Commas product title is used.
+  - **Setup:** `node scripts/commas-webhook-setup.mjs --create` registers the webhook for all 12 event types used above and saves the secret straight into Vercel (never printed); then redeploy. `--test <id>` sends Commas' test event. The API key is needed only for these scripts, not by the site.
+  - **Attribution:** checkout links made in the Commas dashboard carry no metadata, so a purchase is tied to its audit, affiliate click and price-test visit by the buyer's email.
 
 ## Whop: what the official SDK confirms (`@whop/sdk` 2.8.1)
 

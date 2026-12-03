@@ -15,7 +15,7 @@
     "report:ready": "node report-kit/readiness.mjs",
     "whop:sync": "NODE_USE_ENV_PROXY=1 node scripts/whop/sync-plans.mjs",
     "whop:webhook": "NODE_USE_ENV_PROXY=1 node scripts/whop/setup-webhook.mjs",
-    "test:flows": "node tests/flows.unit.mjs && node tests/flows-email.unit.mjs && node tests/report-delivery.unit.mjs && node tests/identity.unit.mjs && node tests/ga4.unit.mjs && node tests/scanner-watch.unit.mjs && node tests/capacity.unit.mjs && node tests/scanner-alert.unit.mjs && node tests/morning-report.unit.mjs && node tests/affiliate.unit.mjs && node tests/price-test.unit.mjs",
+    "test:flows": "node tests/flows.unit.mjs && node tests/flows-email.unit.mjs && node tests/report-delivery.unit.mjs && node tests/identity.unit.mjs && node tests/ga4.unit.mjs && node tests/scanner-watch.unit.mjs && node tests/capacity.unit.mjs && node tests/scanner-alert.unit.mjs && node tests/morning-report.unit.mjs && node tests/affiliate.unit.mjs && node tests/price-test.unit.mjs && node tests/commas-webhook.unit.mjs",
     "flows:live-check": "NODE_USE_ENV_PROXY=1 node scripts/flows/live-check.mjs",
     "seo:indexnow": "NODE_USE_ENV_PROXY=1 node scripts/seo/indexnow.mjs"
   },

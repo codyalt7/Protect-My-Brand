@@ -1,0 +1,55 @@
+// Map Commas products to our plans: lists the products through the Commas API and
+// matches each product's payment link to a plan's checkoutUrl in src/data/pricing.ts
+// (by link ID). Writes commas/products.json, which the webhook uses to name the plan.
+// Reports plans with no Commas product and products with no plan.
+//
+// Run: node scripts/commas-products.mjs [--write]
+// Env: COMMAS_API_KEY (sent as x-api-key; in a cloud session the network proxy
+// supplies the saved key, so any placeholder works).
+
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+
+const BASE = process.env.COMMAS_API_BASE || 'https://www.fanbasis.com/public-api';
+const key = process.env.COMMAS_API_KEY || 'set-by-proxy';
+
+async function get(path) {
+  const res = await fetch(BASE + path, { headers: { 'x-api-key': key, Accept: 'application/json' } });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`GET ${path} -> ${res.status} ${text.slice(0, 200)}`);
+  return JSON.parse(text);
+}
+
+const linkId = (url) => String(url || '').replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
+
+// Plans with a Commas checkout link, read from the pricing file.
+const pricing = readFileSync(new URL('../src/data/pricing.ts', import.meta.url), 'utf8');
+const plans = [...pricing.matchAll(/name:\s*'([^']+)'[^\n]*?checkoutUrl:\s*'([^']+)'/g)].map(([, name, url]) => ({ name, url, id: linkId(url) }));
+
+const products = [];
+for (let page = 1; page < 50; page++) {
+  const body = await get(`/products?page=${page}&per_page=100`);
+  const list = body?.data?.data ?? [];
+  products.push(...list);
+  if (!body?.data?.next_page_url || !list.length) break;
+}
+
+const map = {};
+console.log(`Commas products: ${products.length}`);
+for (const p of products) {
+  const plan = plans.find((pl) => pl.id && pl.id === linkId(p.payment_link));
+  console.log(`${plan ? 'OK ' : '-- '} ${p.id}  $${p.price}  ${p.title}${p.internal_name ? ` (${p.internal_name})` : ''}  link ${linkId(p.payment_link)}${plan ? `  -> ${plan.name}` : ''}`);
+  if (plan) map[p.id] = { plan: plan.name, title: p.title, price: p.price, link: linkId(p.payment_link) };
+}
+const missing = plans.filter((pl) => !Object.values(map).some((m) => m.plan === pl.name));
+if (missing.length) console.log(`\nPlans on the site with no matching Commas product: ${missing.map((m) => `${m.name} (${m.id})`).join(', ')}`);
+for (const m of Object.values(map)) {
+  const site = plans.find((pl) => pl.name === m.plan);
+  const sitePrice = Number((pricing.match(new RegExp(`name:\\s*'${m.plan.replace(/[+]/g, '\\+')}'[^\\n]*?price:\\s*'\\$([\\d,]+)'`)) || [])[1]?.replace(/,/g, ''));
+  if (site && Number.isFinite(sitePrice) && Number(m.price) !== sitePrice) console.log(`PRICE DIFFERS: ${m.plan} is $${sitePrice} on the site, $${m.price} in Commas`);
+}
+
+if (process.argv.includes('--write')) {
+  mkdirSync(new URL('../commas/', import.meta.url), { recursive: true });
+  writeFileSync(new URL('../commas/products.json', import.meta.url), `${JSON.stringify({ updated: new Date().toISOString().slice(0, 10), products: map }, null, 2)}\n`);
+  console.log(`\nWrote commas/products.json (${Object.keys(map).length} products).`);
+}

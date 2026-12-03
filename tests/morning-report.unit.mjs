@@ -69,6 +69,20 @@ await check('report: purchases with total, billing events, scanner errors and a 
   assert(/2 purchases/.test(r.subject) && /\(needs a look\)$/.test(r.subject), r.subject);
 });
 
+await check('report: Commas renewals and setup fees are marked, disputes say respond in Commas with the deadline, and the Commas note goes once the webhook is set up', async () => {
+  const db = fakeDb();
+  await logForReport(db, { id: 'c1', type: 'purchase', payload: { plan: 'Build Pro', amount_cents: 99700, provider: 'commas' } });
+  await logForReport(db, { id: 'c2', type: 'purchase', payload: { plan: 'Build Pro', amount_cents: 100000, provider: 'commas', setup_fee: true } });
+  await logForReport(db, { id: 'c3', type: 'purchase', payload: { plan: 'Repair Intro', amount_cents: 49700, provider: 'commas', renewal: true } });
+  await logForReport(db, { id: 'c4', type: 'dispute', payload: { plan: 'Repair Intro', amount_cents: 49700, provider: 'commas', status: 'needs_response', due_by: '2026-12-20T23:59:59+00:00' } });
+  for (const e of db.t.webhook_events) e.received_at = at(2);
+  const r = await buildMorningReport({ db, now: NOW, env: { COMMAS_WEBHOOK_SECRET: 'x' } });
+  const text = r.lines.join('\n');
+  assert(/Build Pro \$1,000 \(setup fee\)/.test(text) && /Repair Intro \$497 \(renewal\)/.test(text) && /New plans: 1; renewals and setup fees: 2/.test(text) && /Total: \$2,494/.test(text), text);
+  assert(/DISPUTE needs_response \(respond in Commas by Dec 20\): Repair Intro \$497/.test(text), text);
+  assert(!/Commas purchases are not recorded yet/.test(text), 'Commas note should go once the webhook secret is set');
+});
+
 await check('report: says plainly what is not connected yet, and when the daily check did not run', async () => {
   const r = await buildMorningReport({ db: fakeDb(), now: NOW, env: {} });
   const text = r.lines.join('\n');
