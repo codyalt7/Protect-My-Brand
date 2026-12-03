@@ -64,8 +64,8 @@ await check('report: purchases with total, billing events, scanner errors and a 
   const text = r.lines.join('\n');
   assert(/Repair Core \$2,500, pat@pmb-test\.io/.test(text) && /Protect Managed \$497/.test(text) && /Total: \$2,997/.test(text), text);
   assert(/DISPUTE \(respond in Whop\): Repair Plus \$3,750/.test(text), text);
-  assert(/Errors \(each was emailed when it happened\): audit not delivered in time 1, daily check failed 1/.test(text), text);
-  assert(/Daily check: FAILED \(owner-frozen_score-above-29\)/.test(text), text);
+  assert(/Errors \(each was emailed when it happened\): audit not delivered in time 1\n/.test(text), text);
+  assert(/Daily check: FAILED: owner-frozen_score-above-29\./.test(text), text);
   assert(/2 purchases/.test(r.subject) && /\(needs a look\)$/.test(r.subject), r.subject);
 });
 
@@ -90,7 +90,7 @@ await check('scanner alerts: errors are emailed and logged; notices are only log
   await handleScannerAlert({ body: { kind: 'free_scan_held', request_id: 'abc12345', reason: 'automation-off' }, headers, env, alert, db });
   assert(sent.length === 2 && /AI step failed/.test(sent[0].subject) && /held/i.test(sent[1].subject), sent.map((a) => a.subject).join(' | '));
   assert(db.t.webhook_events.map((e) => e.type).join(',') === 'free_scan_model,free_scan_canary_ok,free_scan_identity_none,free_scan_held_notice,free_scan_held', db.t.webhook_events.map((e) => e.type).join(','));
-  assert(isNotice('free_scan_canary_ok') && !isNotice('free_scan_canary') && !isNotice('free_scan_budget'), 'notice rules');
+  assert(isNotice('free_scan_canary_ok') && isNotice('free_scan_canary') && !isNotice('free_scan_budget') && !isNotice('free_scan_model'), 'notice rules: the daily check is report-only, customer problems are emailed');
 });
 
 console.log(failed ? `\n${failed} morning-report check(s) failed` : '\nAll morning-report checks passed');
