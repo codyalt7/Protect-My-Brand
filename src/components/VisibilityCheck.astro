@@ -1,0 +1,50 @@
+---
+// Free "Google + AI visibility check" (local businesses, /local). Sends to
+// /api/visibility-check, which saves the request and emails the lead inbox
+// (lib/flows/visibility-check.mjs). Works without JavaScript too: the form posts
+// and the endpoint redirects back here with ?sent=1.
+import '../styles/scan.css';
+import Icon from './Icon.astro';
+interface Props { id?: string }
+const { id = 'visibility-check' } = Astro.props;
+---
+<form class="vc-form" id={id} method="post" action="/api/visibility-check" data-visibility-form novalidate>
+  <div class="vc-grid">
+    <div class="field">
+      <label for={`${id}-name`}>Your name</label>
+      <input id={`${id}-name`} name="name" autocomplete="name" required maxlength="120" />
+    </div>
+    <div class="field">
+      <label for={`${id}-business`}>Business name</label>
+      <input id={`${id}-business`} name="business" autocomplete="organization" required maxlength="160" />
+    </div>
+    <div class="field vc-wide">
+      <label for={`${id}-link`}>Website or Google listing link</label>
+      <input id={`${id}-link`} name="link" type="url" inputmode="url" autocapitalize="none" spellcheck="false" required maxlength="500" placeholder="https://" />
+    </div>
+    <div class="field">
+      <label for={`${id}-email`}>Email</label>
+      <input id={`${id}-email`} name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254" />
+    </div>
+    <div class="field">
+      <label for={`${id}-phone`}>Phone <span class="optional">(optional)</span></label>
+      <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" />
+    </div>
+    <!-- Left empty by people; bots fill it. -->
+    <div class="vc-hp" aria-hidden="true"><label for={`${id}-company`}>Company</label><input id={`${id}-company`} name="company" tabindex="-1" autocomplete="off" /></div>
+    <input type="hidden" name="started" value="" data-vc-started />
+  </div>
+  <button class="btn btn--primary vc-submit" type="submit">Get my free visibility check <Icon name="arrow" class="arrow" /></button>
+  <p class="small muted vc-note">Free. We reply by email with what is missing or wrong on Google, Bing, Apple Maps and AI search, and what we would fix. No obligation.</p>
+  <p class="vc-status" role="status" aria-live="polite" data-vc-status hidden></p>
+</form>
+<style>
+  .vc-form { display: grid; gap: 16px; }
+  .vc-grid { display: grid; gap: 14px; }
+  @media (min-width: 720px) { .vc-grid { grid-template-columns: 1fr 1fr; } .vc-wide { grid-column: 1 / -1; } }
+  .vc-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .vc-submit { justify-self: start; }
+  .vc-note { margin: 0; }
+  .vc-status { margin: 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--blue-soft); color: var(--ink); font-weight: 560; }
+  .vc-status[data-state='error'] { background: var(--error-soft); color: var(--error); }
+</style>

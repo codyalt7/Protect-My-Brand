@@ -24,6 +24,7 @@ const PAGES = [
   '/legal/cookies',
   ...LANDERS.map((lander) => `/lp/${lander.slug}`),
   '/lp/page-one', // long-form individuals lander (src/pages/lp/page-one.astro)
+  '/local', // local business offers (Cody, 3 Dec 2026)
   ...(publishedGuides().length ? ['/guides', ...publishedGuides().map((g) => `/guides/${g.slug}`)] : []),
 ];
 
