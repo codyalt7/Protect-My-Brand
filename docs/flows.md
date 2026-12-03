@@ -56,8 +56,9 @@ booking tool ──> /api/booking ──┘
     | `refund.created`, `dispute.created`, `dispute.updated` | morning report (disputes show the response deadline) |
     | `payment.failed`, `payment.expired`, `payment.canceled`, `product.purchased` | saved only |
   - **Storage:** Commas IDs reuse the Whop columns with a `commas_` prefix (`orders.whop_payment_id`, `memberships.whop_membership_id`). The buyer's address, phone and custom checkout answers are not stored.
-  - **Plan names:** `commas/products.json` maps Commas product IDs to plan names (`node scripts/commas-products.mjs --write` matches each product's payment link to `checkoutUrl` in `src/data/pricing.ts` and flags price differences). Without a match, the Commas product title is used.
+  - **Plan names:** `commas/products.json` maps Commas product IDs to plan names (`node scripts/commas-products.mjs --write` matches each product's checkout link (the API's `checkout_url`) to `checkoutUrl` in `src/data/pricing.ts` and flags price differences). Without a match, the Commas product title is used.
   - **Setup:** `node scripts/commas-webhook-setup.mjs --create` registers the webhook for all 12 event types used above and saves the secret straight into Vercel (never printed); then redeploy. `--test <id>` sends Commas' test event. The API key is needed only for these scripts, not by the site.
+  - **Connected (3 Dec 2026):** subscription `39600`, active, all 12 event types; `COMMAS_WEBHOOK_SECRET` set in Vercel (Production, Preview) and production redeployed. The Commas API key is a network secret for `www.fanbasis.com` in the cloud environment (no env variable), so run these scripts with `NODE_USE_ENV_PROXY=1 COMMAS_API_KEY=proxy-injected` (Node's fetch ignores the proxy otherwise). Commas' test endpoint (`POST /webhook-subscriptions/:id/test`) answered 403 from its own load balancer from the cloud session, so the test event was not delivered from there.
   - **Attribution:** checkout links made in the Commas dashboard carry no metadata, so a purchase is tied to its audit, affiliate click and price-test visit by the buyer's email.
 
 ## Whop: what the official SDK confirms (`@whop/sdk` 2.8.1)
@@ -206,7 +207,7 @@ Use one **Protect My Brand** organization or team per service. It can be created
 - purchases with the total, failed payments, refunds, disputes and cancellations;
 - calls booked.
 
-Purchases, billing events and scanner notices are logged in `webhook_events` (source `ops` or `scanner`) for the report. **Not connected yet:** Commas purchases (the checkout is Commas, and only Whop purchases are recorded) and Calendly bookings. The report says so until `COMMAS_WEBHOOK_CONNECTED` and `CALENDLY_WEBHOOK_CONNECTED` are set once each is wired.
+Purchases, billing events and scanner notices are logged in `webhook_events` (source `ops` or `scanner`) for the report. Commas purchases are recorded since 3 Dec 2026 (the webhook is registered and `COMMAS_WEBHOOK_SECRET` is set). **Not connected yet:** Calendly bookings. The report says so until `CALENDLY_WEBHOOK_CONNECTED` is set.
 
 **Affiliate tracking (Glitchy, 2 Dec 2026):** `lib/flows/affiliate.mjs`.
 1. A partner link lands on any page of the site with `?sub1=&sub2=&sub3=&sub4=` (affiliate id, offer id, transaction id, source). `public/js/site.js` keeps them in the visitor's browser for 30 days; the newest link wins; values outside `A-Z a-z 0-9 . _ ~ : @ -` are ignored.
@@ -215,7 +216,7 @@ Purchases, billing events and scanner notices are logged in `webhook_events` (so
 
 The postback URL with its security token is the Vercel environment variable **`GLITCHY_POSTBACK_URL`** (Production), the full URL Glitchy gave, placeholders included. It is never committed: this repository is public. Without it nothing is sent. `AFFILIATE_ATTRIBUTION_DAYS` changes the 30-day window.
 
-Purchases reach step 3 through the purchase webhook: Whop today (switched off), Commas once its webhook is connected (pending Commas banking verification). Until then no postback can fire.
+Purchases reach step 3 through the purchase webhook: Commas (connected 3 Dec 2026); Whop is switched off.
 
 **Price test (3 Dec 2026):** `lib/experiments.mjs`, `lib/flows/experiments.mjs`, `/api/exp`. Visits to the six ad landers are stored as `webhook_events` (source `experiment`, type `view`, payload: test, version, path; no identifier, no IP); audit requests carry the version (type `lead`, with the email so purchases can be matched). The morning report's PRICE TEST section shows visits, audits and purchases per version since the start.
 

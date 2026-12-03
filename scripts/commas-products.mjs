@@ -1,6 +1,8 @@
 // Map Commas products to our plans: lists the products through the Commas API and
-// matches each product's payment link to a plan's checkoutUrl in src/data/pricing.ts
-// (by link ID). Writes commas/products.json, which the webhook uses to name the plan.
+// matches each product's checkout link to a plan's checkoutUrl in src/data/pricing.ts
+// (by link ID). The API's `checkout_url` is the commas.com/checkout/<id> link the site
+// uses; `payment_link` is a short fanbasis.com link built from the product ID, so it
+// is only a fallback. Writes commas/products.json, which the webhook uses to name the plan.
 // Reports plans with no Commas product and products with no plan.
 //
 // Run: node scripts/commas-products.mjs [--write]
@@ -36,9 +38,10 @@ for (let page = 1; page < 50; page++) {
 const map = {};
 console.log(`Commas products: ${products.length}`);
 for (const p of products) {
-  const plan = plans.find((pl) => pl.id && pl.id === linkId(p.payment_link));
-  console.log(`${plan ? 'OK ' : '-- '} ${p.id}  $${p.price}  ${p.title}${p.internal_name ? ` (${p.internal_name})` : ''}  link ${linkId(p.payment_link)}${plan ? `  -> ${plan.name}` : ''}`);
-  if (plan) map[p.id] = { plan: plan.name, title: p.title, price: p.price, link: linkId(p.payment_link) };
+  const link = linkId(p.checkout_url || p.payment_link);
+  const plan = plans.find((pl) => pl.id && pl.id === link);
+  console.log(`${plan ? 'OK ' : '-- '} ${p.id}  $${p.price}  ${p.title}${p.internal_name ? ` (${p.internal_name})` : ''}  link ${link}${plan ? `  -> ${plan.name}` : ''}`);
+  if (plan) map[p.id] = { plan: plan.name, title: p.title, price: p.price, link };
 }
 const missing = plans.filter((pl) => !Object.values(map).some((m) => m.plan === pl.name));
 if (missing.length) console.log(`\nPlans on the site with no matching Commas product: ${missing.map((m) => `${m.name} (${m.id})`).join(', ')}`);
