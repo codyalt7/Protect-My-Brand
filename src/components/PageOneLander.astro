@@ -18,7 +18,7 @@ import AuditChecks from './AuditChecks.astro';
 import Guarantee from './Guarantee.astro';
 import Faq from './Faq.astro';
 import { SITE, DECISIONS } from '../config/site';
-import { publicPlans, priceSentence, PRICE_FALLBACK } from '../data/pricing';
+import { publicPlans, PRICE_FALLBACK } from '../data/pricing';
 import { compareLive } from '../data/compare';
 import { faqSchema, type QA } from '../lib/schema';
 import { claimsOn, proofOn, N } from '../data/claims';
@@ -33,8 +33,9 @@ const sid = angle.slug ? `page-one-${angle.slug}` : 'page-one';
 
 const intro = publicPlans('repair').find((p) => p.intro);
 // Setup is stated with the price, never only "by severity" (no drip pricing).
+// Cody, 3 Dec 2026: "from $497, depending on severity"; some plans add a setup fee.
 const priceLine = intro
-  ? `Repair starts at ${priceSentence(intro)}. Your audit names the figure for your case before you decide anything.`
+  ? `Plans start from ${intro.price} a month, depending on severity. Some plans add a setup fee; your free audit names the exact figure for your case before you decide anything.`
   : PRICE_FALLBACK;
 const cancel = DECISIONS.cancelAnytime ? 'No long-term contract. Cancel anytime.' : 'No long-term contract.';
 // Real intake limit (lib/capacity-config.mjs): counted from purchases, live via /api/capacity.
@@ -97,7 +98,17 @@ const allFaqs: QA[] = [
 ];
 
 const firstFaq = angle.faqFirst ? allFaqs.find((f) => f.q === angle.faqFirst) : undefined;
-const faqs: QA[] = firstFaq ? [firstFaq, ...allFaqs.filter((f) => f !== firstFaq)] : allFaqs;
+const faqs: QA[] = [...(angle.faqs ?? []), ...(firstFaq ? [firstFaq, ...allFaqs.filter((f) => f !== firstFaq)] : allFaqs)];
+// "Why it is still there": the version's own terms, or the general one.
+const why = angle.why ?? {
+  title: 'Why it is still there.',
+  text: 'It is not because Google decided it is true. Page one for a name is filled with the strongest pages Google can find for that name. When there are only a few strong, accurate pages about you, one bad page wins by default. Nothing pushes it out, so it stays.',
+  causes: [
+    { h: 'Page one fills by default.', p: 'A thin search for your name leaves room. One article, complaint or court record takes it, and keeps it.' },
+    { h: 'AI now repeats page one.', p: 'Google’s AI Overview and assistants like ChatGPT answer “who is this?” from the top results. The bad result stops being one link of ten. It becomes the summary of you.' },
+    { h: 'Some of it is not you.', p: 'Same-name matches mix in. People rarely check which person they are reading about, and neither do AI answers.' },
+  ],
+};
 
 const fails = [
   { fix: 'Posting new profiles yourself', why: 'One burst of pages, then nothing new. They fade, and the old result settles back in.' },
@@ -167,25 +178,17 @@ const versus = [
   <section class="section" aria-labelledby="po-why">
     <div class="container">
       <div class="section-head">
-        <h2 id="po-why">Why it is still there.</h2>
-        <p>It is not because Google decided it is true. Page one for a name is filled with the strongest pages Google can find for that name. When there are only a few strong, accurate pages about you, one bad page wins by default. Nothing pushes it out, so it stays.</p>
+        <h2 id="po-why">{why.title}</h2>
+        <p>{why.text}</p>
       </div>
       <div class="card-grid card-grid--3">
-        <div class="card po-cause">
-          <span class="po-num">1</span>
-          <h3>Page one fills by default.</h3>
-          <p>A thin search for your name leaves room. One article, complaint or court record takes it, and keeps it.</p>
-        </div>
-        <div class="card po-cause po-cause--new">
-          <span class="po-num">2</span>
-          <h3>AI now repeats page one.</h3>
-          <p>Google’s AI Overview and assistants like ChatGPT answer “who is this?” from the top results. The bad result stops being one link of ten. It becomes the summary of you.</p>
-        </div>
-        <div class="card po-cause">
-          <span class="po-num">3</span>
-          <h3>Some of it is not you.</h3>
-          <p>Same-name matches mix in. People rarely check which person they are reading about, and neither do AI answers.</p>
-        </div>
+        {why.causes.map((c, i) => (
+          <div class={`card po-cause${/^AI /.test(c.h) ? ' po-cause--new' : ''}`}>
+            <span class="po-num">{i + 1}</span>
+            <h3>{c.h}</h3>
+            <p>{c.p}</p>
+          </div>
+        ))}
       </div>
     </div>
   </section>

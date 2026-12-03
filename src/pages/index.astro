@@ -8,7 +8,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, SERVICES, AUDIENCES } from '../config/site';
 import { faqSchema, webSiteSchema, type QA } from '../lib/schema';
-import { publicPlans, priceSentence } from '../data/pricing';
+import { publicPlans } from '../data/pricing';
 import HomeCompare from '../components/HomeCompare.astro';
 import { readyFocusRows } from '../data/compare';
 import { DECISIONS } from '../config/site';
@@ -28,7 +28,7 @@ const showCompare = DECISIONS.homeCompare && readyFocusRows().length >= 3;
 const introPlan = publicPlans('repair').find((p) => p.intro);
 const buildPlan = publicPlans('build')[0];
 const costAnswer = introPlan && buildPlan
-  ? `Repair starts at ${priceSentence(introPlan)}. Build starts at ${priceSentence(buildPlan)}. Your free audit names the figure for your case before you pay. Cancel anytime.`
+  ? `Plans start from ${introPlan.price} a month, depending on severity. Some plans add a setup fee; your free audit names the exact figure for your case before you pay. Cancel anytime.`
   : 'We quote after your audit, before you pay. There is no long-term contract, and you can cancel anytime.';
 
 const faqs: QA[] = [
