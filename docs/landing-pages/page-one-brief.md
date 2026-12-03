@@ -130,5 +130,6 @@ Status Labs (ReputationDefender, BrandYourself and Igniyte paused). What it chan
   disappearance ("We Make It Disappear", "Delete It"). Hence two new rows in "the usual route"
   table: what can come down (labeled before you pay) and how fast you know (minutes, not a callback).
 - Four lead with "Google and AI". Our audit already checks Google's AI Overview and ChatGPT.
-- Still open: a click-to-call number next to the form (every competitor has one; we have none),
-  and a test of the visible price against no price.
+- Phone number: none yet (Cody, 3 Dec 2026), so the pages stay email-only. Add a click-to-call
+  number next to the form once there is one; every competitor shows one.
+- Still open: a test of the visible price against no price.
