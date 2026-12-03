@@ -125,6 +125,14 @@ const complete = (p: Plan) => [p.price, p.setup, p.cadence, p.minimumTerm, p.can
 export const PROTECT_ADD_ON = 'Protect Managed';
 
 /** Plans that may appear publicly right now. */
+/** "$497 a month, with no setup fee" or "$997 a month, plus a $1,000 setup fee": price and setup in one sentence, never apart (no drip pricing). */
+export function priceSentence(p: Plan): string {
+  const period = p.per === '/mo' ? ' a month' : ` ${p.per}`;
+  if (/^no setup/i.test(p.setup)) return `${p.price}${period}, with no setup fee`;
+  const fee = p.setup.match(/^(\$[\d,]+)\s*setup$/i);
+  return `${p.price}${period}, plus ${fee ? `a ${fee[1]} setup fee` : p.setup.charAt(0).toLowerCase() + p.setup.slice(1)}`;
+}
+
 export function publicPlans(service?: Plan['service']): Plan[] {
   if (!DECISIONS.showPrices) return [];
   return PLANS.filter((p) => (!service || p.service === service) && p.approved && !p.future && complete(p));

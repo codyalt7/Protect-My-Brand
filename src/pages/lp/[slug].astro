@@ -7,7 +7,7 @@ import Faq from '../../components/Faq.astro';
 import Icon from '../../components/Icon.astro';
 import { LANDERS, type Lander } from '../../data/landers';
 import { SITE, DECISIONS, mailto } from '../../config/site';
-import { PRICE_FALLBACK, publicPlans } from '../../data/pricing';
+import { PRICE_FALLBACK, publicPlans, priceSentence } from '../../data/pricing';
 import { compareLive } from '../../data/compare';
 import { faqSchema } from '../../lib/schema';
 import { claimsOn, GUARANTEES } from '../../data/claims';
@@ -23,8 +23,8 @@ const presence = lander.kind === 'presence';
 const intro = publicPlans('repair').find((p) => p.intro);
 const starter = publicPlans('build')[0];
 const priceLine = presence
-  ? (starter ? `Build starts at ${starter.price} ${starter.per} plus ${starter.setup}. Your presence audit names the figure for your case.` : 'We quote after your presence audit. It includes the figure for your case.')
-  : (intro ? `Repair starts at ${intro.price} ${intro.per}, with setup by severity. Your audit names the figure for your case.` : PRICE_FALLBACK);
+  ? (starter ? `Build starts at ${priceSentence(starter)}. Your presence audit names the figure for your case.` : 'We quote after your presence audit. It includes the figure for your case.')
+  : (intro ? `Repair starts at ${priceSentence(intro)}. Your audit names the figure for your case.` : PRICE_FALLBACK);
 const cancel = DECISIONS.cancelAnytime ? 'There is no long-term contract, and you can cancel anytime.' : 'There is no long-term contract.';
 ---
 <Base

@@ -1,0 +1,13 @@
+---
+// One version of the individuals lander per ad angle (src/data/angles.ts), so each
+// Google or Meta ad group lands on a headline that names the problem searched for.
+// Not indexed: the body is the same as /lp/page-one.
+import PageOneLander from '../../../components/PageOneLander.astro';
+import { ANGLES, type Angle } from '../../../data/angles';
+
+export function getStaticPaths() {
+  return ANGLES.map((angle) => ({ params: { angle: angle.slug }, props: { angle } }));
+}
+const { angle } = Astro.props as { angle: Angle };
+---
+<PageOneLander angle={angle} />

@@ -115,4 +115,20 @@ sources). What the page uses from it:
    (shown only if the API ever asks for confirmation) as the normal path. Visitors go straight to
    /thank-you, where the 20-minute timer runs from submission.
 4. Cancellation: say exactly how to cancel (by email, no call) once confirmed.
-5. Hero variants per ad angle (mugshot, old news, same name, AI) for message match.
+5. (Done, 3 Dec 2026) Hero variants per ad angle for message match: `/lp/page-one/lawsuit`, `/news`,
+   `/mugshot`, `/executive`, `/professional` (src/data/angles.ts; not indexed, same body). Each
+   changes the eyebrow, headline, intro, the order of the "you already know" moments, the first
+   FAQ and the closing line. The form stays on the first phone screen on all six.
+
+## Competitor Google Ads, 2 Dec 2026 (Cody's research agent)
+
+Active US search advertisers: Reputation911, NetReputation, Erase, Reputation Pros, Reputation X,
+Status Labs (ReputationDefender, BrandYourself and Igniyte paused). What it changed here:
+- The biggest spenders send ads to dedicated pages split by problem (court records, news,
+  professions). Hence the angle versions above.
+- Every competitor page asks for a call or a quote; none shows a price; most promise
+  disappearance ("We Make It Disappear", "Delete It"). Hence two new rows in "the usual route"
+  table: what can come down (labeled before you pay) and how fast you know (minutes, not a callback).
+- Four lead with "Google and AI". Our audit already checks Google's AI Overview and ChatGPT.
+- Still open: a click-to-call number next to the form (every competitor has one; we have none),
+  and a test of the visible price against no price.
