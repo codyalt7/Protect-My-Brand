@@ -1,0 +1,148 @@
+---
+// /local: two lower-ticket offers for local businesses (Cody, 3 Dec 2026).
+// Prices and inclusions come from src/data/pricing.ts (service 'local'), so this
+// page, /pricing and the schema always agree. Copy rules: plain and direct; no
+// guaranteed rankings, review removal or AI placement; nothing said about what
+// OpenAI charges for a ChatGPT listing.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import VisibilityCheck from '../components/VisibilityCheck.astro';
+import { DECISIONS, bookCallHref, bookCallLabel } from '../config/site';
+import { publicPlans } from '../data/pricing';
+import { faqSchema, breadcrumbSchema, localServicesSchema, type QA } from '../lib/schema';
+
+const local = publicPlans('local');
+const getFound = local.find((p) => p.name === 'Get Found on Google + AI');
+const reviews = local.find((p) => p.name === 'Review & Reputation Management');
+const repairIntro = publicPlans('repair').find((p) => p.intro);
+// Confirmed with Cody before publishing (3 Dec 2026).
+const DELIVERY = 'Most setups are complete in 7 to 14 days.';
+const TERMS = 'Billed monthly (every 30 days). Cancel anytime.';
+
+const offers = [
+  getFound && {
+    plan: getFound,
+    lede: 'Your business set up, verified and complete everywhere customers and AI tools look.',
+    terms: `One payment, no monthly fee. ${DELIVERY}`,
+    includes: [
+      'Google Business Profile claim and verification, then full setup and optimization: categories, services, hours, photos, description and Q&A.',
+      'Bing Places and Apple Business Connect listings.',
+      'Your website ready for AI search: OAI-SearchBot access and structured data (schema).',
+      'Claiming your business’s ChatGPT listing through OpenAI Business Hub, where ChatGPT already lists your business.',
+    ],
+  },
+  reviews && {
+    plan: reviews,
+    lede: 'Every review answered, more good ones coming in, and a clear report each month.',
+    terms: TERMS,
+    includes: [
+      'A reply to every Google review, positive and negative, within 48 hours, in your voice.',
+      'Review-request campaigns to your happy customers.',
+      'A monthly report: rating, review count, new reviews and anything flagged.',
+      `A path to full reputation repair for serious issues${repairIntro ? ` (Repair Intro, from ${repairIntro.price} a month)` : ''}.`,
+    ],
+  },
+].filter(Boolean) as { plan: (typeof local)[number]; lede: string; terms: string; includes: string[] }[];
+
+const steps = [
+  { h: 'Free visibility check.', p: 'Send your business name and your website or Google listing. We look at Google, Bing, Apple Maps and what AI search says about you, and reply by email with what is missing or wrong.' },
+  { h: 'Setup.', p: `We claim and verify your listings, fill in every field, add your photos and services, and make your website readable to AI search. ${DELIVERY}` },
+  { h: 'Reviews, every month.', p: 'With review management, every Google review gets a reply within 48 hours, happy customers are asked for reviews, and you get a report each month.' },
+];
+
+const faqs: QA[] = [
+  { q: 'Do you guarantee rankings or ChatGPT placement?', a: 'No. Google and OpenAI decide placement. We make sure the business is set up correctly, complete and verified everywhere customers and AI tools look.' },
+  { q: 'Can you remove bad reviews?', a: 'We respond to every review professionally and help you earn more good ones. Reviews that break Google’s policies can be flagged for removal, but removal isn’t guaranteed.' },
+  { q: 'Do you write fake reviews?', a: 'Never. We only ask real customers.' },
+  { q: 'Is there a contract for review management?', a: 'Month to month. Cancel anytime.' },
+  { q: 'What do you need from me?', a: 'Access to the email account that owns, or will own, your Google listing, and a few details about your business. Google sometimes asks the owner to confirm by video, phone, text or postcard. If it does, we tell you exactly what to do.' },
+  { q: 'What if ChatGPT does not list my business yet?', a: 'Then there is no ChatGPT listing to claim yet. We still make your website and listings readable to AI search, with OAI-SearchBot access and structured data, so AI tools can find accurate information about your business.' },
+  { q: 'What if a review or post is more serious?', a: `If something goes beyond a normal complaint, such as false claims, harassment or a news story, we tell you, and it can move to full reputation repair${repairIntro ? `, which starts from ${repairIntro.price} a month` : ''}.` },
+];
+
+const checkout = (url?: string) => (DECISIONS.checkoutLive && url && /^https:\/\//.test(url) ? url : null);
+---
+<Base
+  title="Get Found on Google and AI Search | Protect My Brand"
+  description="For local businesses: Google Business Profile, Bing, Apple Maps and AI search set up and verified for $649 one-time, plus review management for $299 a month."
+  path="/local"
+  pageType="service"
+  schema={[...localServicesSchema(), faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Local business', path: '/local' }])]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">For local businesses</p>
+      <h1>Get found on Google and AI search.</h1>
+      <p class="lede">Customers check Google, Maps, Bing, Apple Maps and, more and more, ChatGPT before they call. We make sure your business is set up, verified and complete in each of those places, and that every review gets a reply.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="#check">Get a free visibility check <Icon name="arrow" class="arrow" /></a>
+        <a class="text-link" href="#offers">See the two offers</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="offers" aria-labelledby="local-offers">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="local-offers">Two ways we help local businesses.</h2>
+        <p>Start with either one. Many businesses do both: get set up once, then keep reviews answered every month.</p>
+      </div>
+      <div class="card-grid card-grid--2 local-offers">
+        {offers.map((o) => (
+          <article class="card local-offer">
+            <h3>{o.plan.name}</h3>
+            <p class="local-price"><span class="plan-amt">{o.plan.price}</span> <span class="plan-per">{o.plan.per === '/mo' ? 'a month' : 'one-time'}</span></p>
+            <p class="local-terms">{o.terms}</p>
+            <p class="muted">{o.lede}</p>
+            <ul class="check-list mt-16">
+              {o.includes.map((item) => <li>{item}</li>)}
+            </ul>
+            <div class="local-cta">
+              {checkout(o.plan.checkoutUrl)
+                ? <a class="btn btn--primary btn--sm" href={checkout(o.plan.checkoutUrl)} rel="noopener" data-track="checkout_click">Start {o.plan.name}</a>
+                : <a class="btn btn--primary btn--sm" href="#check">Start with a free check</a>}
+              <a class="text-link small" href={bookCallHref()} rel="noopener">{bookCallLabel()}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="small muted mt-16 reading">Google and OpenAI decide where a business appears. We make sure yours is set up correctly, complete and verified everywhere customers and AI tools look.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="local-how">
+    <div class="container">
+      <div class="section-head"><h2 id="local-how">How it works.</h2></div>
+      <ol class="steps local-steps">
+        {steps.map((s) => <li class="step"><h3>{s.h}</h3><p>{s.p}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="local-faq">
+    <div class="container reading">
+      <div class="section-head"><h2 id="local-faq">Questions.</h2></div>
+      <Faq items={faqs} />
+    </div>
+  </section>
+
+  <section class="section" id="check" aria-labelledby="local-check">
+    <div class="container reading">
+      <div class="section-head">
+        <h2 id="local-check">Get a free Google + AI visibility check.</h2>
+        <p>Tell us where to look. We reply by email with what customers and AI tools see today, and what we would fix.</p>
+      </div>
+      <VisibilityCheck id="visibility-check" />
+    </div>
+  </section>
+</Base>
+<style>
+  .local-offer { display: flex; flex-direction: column; gap: 6px; }
+  .local-price { margin: 4px 0 0; }
+  .local-price .plan-amt { font-size: 2rem; font-weight: 700; color: var(--navy); letter-spacing: -0.02em; }
+  .local-price .plan-per { color: var(--slate); }
+  .local-terms { margin: 0; font-weight: 600; color: var(--ink-2); }
+  .local-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: auto; padding-top: 18px; }
+  @media (min-width: 900px) { .local-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

@@ -52,7 +52,7 @@ export const serviceSchema = (opts: { name: string; serviceType: string; descrip
 
 /** Every public plan, grouped by service, for the pricing page. */
 export const pricingCatalogSchema = () => {
-  const groups: [Plan['service'], string][] = [['repair', 'Repair'], ['owner', 'Owner + Business'], ['build', 'Build'], ['protect', 'Protect'], ['crisis', 'Crisis']];
+  const groups: [Plan['service'], string][] = [['local', 'Local Business'], ['repair', 'Repair'], ['owner', 'Owner + Business'], ['build', 'Build'], ['protect', 'Protect'], ['crisis', 'Crisis']];
   return {
     '@context': 'https://schema.org',
     '@type': 'OfferCatalog',
@@ -109,3 +109,34 @@ export const articleSchema = (g: { title: string; description: string; slug: str
   publisher: { '@id': `${SITE.url}/#organization` },
   image: SITE.ogImage,
 });
+
+/**
+ * /local: each Local Business offer as its own Service with an Offer (schema.org).
+ * One-time offers carry a plain price; monthly ones a UnitPriceSpecification per month.
+ */
+export const localServicesSchema = () => publicPlans('local').map((p) => {
+  const price = Number((p.price.match(/[\d,]+/) ?? ['0'])[0].replace(/,/g, ''));
+  const monthly = p.per === '/mo';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: p.name,
+    serviceType: monthly ? 'Review management' : 'Local business listing setup',
+    description: p.scope,
+    url: `${SITE.url}/local`,
+    provider: { '@id': `${SITE.url}/#organization` },
+    areaServed: { '@type': 'Country', name: 'United States' },
+    audience: { '@type': 'BusinessAudience', name: 'Local businesses' },
+    offers: {
+      '@type': 'Offer',
+      name: p.name,
+      url: `${SITE.url}/local#offers`,
+      price,
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      seller: { '@id': `${SITE.url}/#organization` },
+      ...(monthly ? { priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'USD', unitCode: 'MON', unitText: 'MONTH', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' } } } : {}),
+    },
+  };
+});
+

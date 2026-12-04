@@ -43,10 +43,57 @@
     }
   } catch (_) {}
 
+  // Free Google + AI visibility check form (/local): post without leaving the page.
+  // Without JavaScript the form posts normally and the endpoint redirects back.
+  function initVisibilityForms() {
+    document.querySelectorAll('[data-visibility-form]').forEach(function (form) {
+      var started = form.querySelector('[data-vc-started]');
+      if (started) started.value = String(Date.now());
+      var status = form.querySelector('[data-vc-status]');
+      if (/[?&]sent=1/.test(location.search) && status) { status.hidden = false; status.textContent = 'Thanks. Your request is in. We will reply by email.'; }
+      form.addEventListener('submit', function (e) {
+        if (!window.fetch) return;
+        e.preventDefault();
+        var data = {};
+        new FormData(form).forEach(function (v, k) { data[k] = String(v); });
+        var missing = ['name', 'business', 'link', 'email'].filter(function (k) { return !data[k] || !data[k].trim(); });
+        if (missing.length || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(data.email || '')) {
+          status.hidden = false; status.setAttribute('data-state', 'error');
+          status.textContent = 'Please fill in your name, business, website or Google listing link, and a valid email.';
+          return;
+        }
+        var button = form.querySelector('button[type=submit]');
+        if (button) button.disabled = true;
+        fetch('/api/visibility-check', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(data) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            status.hidden = false;
+            if (res.ok) {
+              status.removeAttribute('data-state');
+              status.textContent = 'Thanks. Your request is in. We will reply by email with what we find.';
+              form.reset();
+              if (typeof window.pmbTrack === 'function') window.pmbTrack('visibility_check_submitted', { page: location.pathname });
+            } else {
+              status.setAttribute('data-state', 'error');
+              status.textContent = (res.j && res.j.message) || 'Something went wrong. Please email pmb@protectmybrand.com instead.';
+              if (button) button.disabled = false;
+            }
+          })
+          .catch(function () {
+            status.hidden = false; status.setAttribute('data-state', 'error');
+            status.textContent = 'Something went wrong. Please email pmb@protectmybrand.com instead.';
+            if (button) button.disabled = false;
+          });
+      });
+    });
+  }
+
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
   }
+
+  ready(initVisibilityForms);
 
   ready(function () {
     // Repair capacity (lib/capacity-config.mjs): swap in the live count from /api/capacity

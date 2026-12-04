@@ -19,6 +19,7 @@ export function getStaticPaths() {
 // individuals and businesses. Say so plainly so Build and Protect, which share
 // price points, never read as duplicates.
 const groups: { key: Plan['service']; title: string; when: string; does: string; who: string; href: string }[] = [
+  { key: 'local', title: 'Local Business', when: 'You run a local business and want customers to find you on Google, Maps, Bing, Apple Maps and AI search.', does: 'We set up and verify your listings, make your website readable to AI search, and keep every review answered.', who: 'Local businesses: shops, trades, clinics, restaurants and services.', href: '/local' },
   { key: 'repair', title: 'Repair', when: 'Something harmful shows up when people search your name or business.', does: 'We remove what qualifies and work to push down the rest.', who: 'Individuals, executives, creators and businesses.', href: '/services/reputation-repair' },
   { key: 'build', title: 'Build', when: 'Little or nothing shows up, or what shows up is thin, outdated or wrong.', does: 'We create the profiles, listings and pages that should be there. The setup fee covers the build; the recurring fee keeps it growing.', who: 'New and local businesses, creators, and professionals starting from zero.', href: '/services/build-visibility' },
   { key: 'protect', title: 'Protect', when: 'Search already looks right, and you want to know the moment it changes.', does: 'We monitor your name or brand, verify changes and alert you. Protect watches; it does not build or remove.', who: 'Individuals and businesses with a clean presence to keep.', href: '/services/reputation-monitoring' },
@@ -27,6 +28,7 @@ const groups: { key: Plan['service']; title: string; when: string; does: string;
 ];
 const plans = publicPlans();
 const fromText = (p: Plan) => {
+  if (p.per === 'one-time') return `${p.price} one-time`;
   const price = /^from /i.test(p.price) ? p.price : `From ${p.price}`;
   const per = p.per === '/mo' ? '/mo' : ` ${p.per}`;
   return `${price}${per}${p.service === 'build' && /^\$/.test(p.setup) ? ` + ${p.setup}` : ''}`;
@@ -42,7 +44,7 @@ const applySteps = [
 ];
 const perText = (per: string) => (per === '/mo' ? '/mo' : per);
 const faqs: QA[] = [
-  { q: 'How does billing work?', a: 'Every plan is billed monthly (every 30 days) from the day you start, at the price shown. Repair and Protect have no setup fee; Build Pro and Build Authority have a one-time setup, charged with the first payment. There is no contract: cancel by email anytime, with no notice period and no final invoice.' },
+  { q: 'How does billing work?', a: 'Every monthly plan is billed every 30 days from the day you start, at the price shown. Repair and Protect have no setup fee; Build Pro and Build Authority have a one-time setup, charged with the first payment. Get Found on Google + AI is a single one-time payment. There is no contract: cancel by email anytime, with no notice period and no final invoice.' },
   { q: 'Do I have to choose a plan before the audit?', a: 'No. Start with the free audit. Your report recommends a route and the plan that fits, before you pay anything. Repair Private is the exception: it is by application, with a consult call.' },
   { q: 'Is there a contract?', a: 'No long-term contract. There is no long-term contract, and you can cancel anytime.' },
   { q: 'I own a business. Do I need two plans?', a: 'No. Owner + Business covers cleanup and monitoring for your own name and the business name in one plan. It starts at $4,497 a month, with no setup fee; heavier cases are quoted after the audits. It starts with two free audits, one for you and one for the business, so each name gets its own findings and you see the figure before you pay.' },
@@ -51,7 +53,7 @@ const faqs: QA[] = [
 ---
 <Base
   title="Pricing | Protect My Brand"
-  description="Starting prices for Repair, Build, Protect and Owner + Business, with setup, billing, term and cancellation stated. Crisis is quoted per project."
+  description="Prices for Local Business, Repair, Build, Protect and Owner + Business, with setup, billing, term and cancellation stated. Crisis is quoted per project."
   path="/pricing"
   pageType="pricing"
   schema={[pricingCatalogSchema(), faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }])]}
@@ -118,6 +120,9 @@ const faqs: QA[] = [
                   </ul>
                   {DECISIONS.checkoutLive && !p.apply && !p.quoted && p.checkoutUrl && /^https:\/\//.test(p.checkoutUrl) && (
                     <a class="btn btn--quiet btn--sm plan-card-buy" href={p.checkoutUrl} rel="noopener" data-track="checkout_click">Start this plan</a>
+                  )}
+                  {p.service === 'local' && !(DECISIONS.checkoutLive && p.checkoutUrl) && (
+                    <a class="btn btn--quiet btn--sm plan-card-buy" href="/local#check">Get a free visibility check</a>
                   )}
                 </div>
               </article>

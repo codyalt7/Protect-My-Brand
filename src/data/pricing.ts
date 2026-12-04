@@ -25,7 +25,7 @@
 import { DECISIONS } from '../config/site';
 
 export type Plan = {
-  service: 'repair' | 'build' | 'protect' | 'owner' | 'private' | 'enterprise' | 'crisis';
+  service: 'local' | 'repair' | 'build' | 'protect' | 'owner' | 'private' | 'enterprise' | 'crisis';
   name: string;
   /** Headline price, e.g. "$2,500". */
   price: string;
@@ -86,6 +86,10 @@ const PRIVATE_GATE = 'Confirm security, access, contracts and staffing';
 const CRISIS_GATE = 'Confirm availability, escalation and legal review';
 
 export const PLANS: Plan[] = [
+  // Local Business (Cody, 3 Dec 2026): lower-ticket offers for local businesses, on /local.
+  // Commas products created 3 Dec 2026 (one-time $649; $299 every 30 days), read back to match.
+  { service: 'local', name: 'Get Found on Google + AI', checkoutUrl: 'https://commas.com/checkout/PxnGAY5zxKD0on', bestFor: 'Local businesses whose listings are missing, unverified or incomplete', price: '$649', per: 'one-time', setup: 'One payment, no monthly fee', cadence: 'Paid once', minimumTerm: 'No ongoing commitment', cancellation: 'Nothing to cancel', scope: 'Google Business Profile claim, verification, setup and optimization; Bing Places and Apple Business Connect listings; website readiness for AI search (OAI-SearchBot access and structured data); claiming your ChatGPT listing through OpenAI Business Hub, where ChatGPT already lists the business', releaseGate: 'Live offer', approved: true },
+  { service: 'local', name: 'Review & Reputation Management', checkoutUrl: 'https://commas.com/checkout/QyoXGlLKCmO1OcRht', bestFor: 'Local businesses that want every review answered and more good ones', price: '$299', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: 'Month to month', cancellation: CANCEL, scope: 'Replies to every Google review within 48 hours, in your voice; review-request campaigns to happy customers; a monthly report with rating, review count, new reviews and flags; a path to full reputation repair (Repair Intro from $497/mo) for serious issues', releaseGate: 'Live offer', approved: true },
   // Repair. Intro (Cody, 2 Dec 2026): $497 a month, no setup; for lighter cases (page-one harm is Core).
   { service: 'repair', name: 'Repair Intro', checkoutUrl: 'https://commas.com/checkout/z3rAqeew3DghpA7sa', bestFor: 'Getting started, and lighter cases', price: '$497', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Ongoing monitoring of your name, new positive results on page one, social and profile cleanup, a plan for harmful results, proof of every move with links', releaseGate: 'Live plan', approved: true, upgradeTo: 'Repair Core', offersProtect: true, intro: true },
   { service: 'repair', name: 'Repair Core', checkoutUrl: 'https://commas.com/checkout/DgXx6Zd9jaEenEHf', bestFor: 'Harmful results on page one', price: '$2,500', per: CYCLE, setup: 'No setup fee', cadence: RECURRING, minimumTerm: NO_MIN, cancellation: CANCEL, scope: 'Verified harmful findings, removal eligibility, suppression, progress reporting', releaseGate: REPAIR_GATE, approved: true, upgradeTo: 'Repair Plus', offersProtect: true },

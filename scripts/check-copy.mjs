@@ -91,7 +91,8 @@ for (const file of files) {
     // lander's terms box mark them with data-guarantee-terms). Otherwise only negations pass.
     const termsShown = /data-guarantee-terms/.test(html);
     const hits = text.match(/[^.]{0,80}guarantee[^.]{0,40}/gi) || [];
-    if (!termsShown) for (const hit of hits) if (!/\b(not|never|no|nobody|cannot)\b[^.]*guarantee/i.test(hit)) fail(`guarantee without its terms on the page: "${hit.trim()}"`);
+    // Negations pass wherever they sit: "we never guarantee", "Do you guarantee ...? No", "removal isn't guaranteed".
+    if (!termsShown) for (const hit of hits) if (!/\b(not|never|no|nobody|cannot)\b|n['’]t\b/i.test(hit)) fail(`guarantee without its terms on the page: "${hit.trim()}"`);
   }
   // Placeholder numbers from src/data/claims.ts ([90], [XX]%) never ship on the live site.
   if (!DRAFTS && /\[[\dX][\dX,.+]*\]/.test(text + ' ' + (meta(html, 'name', 'description') || ''))) fail('a claims placeholder like [90] or [XX] is visible: fill src/data/claims.ts before CLAIMS_LIVE');

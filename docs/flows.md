@@ -38,10 +38,10 @@ booking tool ──> /api/booking ──┘
   | Protect Managed | `MrkXmgMMZbeT3wHl` | $497 every 30 days, no setup |
   | Protect Plus | `NvlG2NTJAuULCrG8` | $997 every 30 days, no setup |
   | Protect Executive | `OwmGR4PQRD6pZM` | $1,497 every 30 days, no setup |
-  | Get Found on Google + AI (local, not on the site yet) | `PxnGAY5zxKD0on` | $649 one-time |
-  | Review & Reputation Management (local, not on the site yet) | `QyoXGlLKCmO1OcRht` | $299 every 30 days, no setup |
+  | Get Found on Google + AI (`/local`) | `PxnGAY5zxKD0on` | $649 one-time |
+  | Review & Reputation Management (`/local`) | `QyoXGlLKCmO1OcRht` | $299 every 30 days, no setup |
   All links are `https://commas.com/checkout/<id>`. **Billing cycle:** Commas bills in days; "monthly" is every 30 days, and the site, terms and `llms.txt` say so. Owner + Business (from $4,497 a month) and Repair Private have no checkout link: they are quoted per case.
-  **Old products (30 Nov 2026, no longer linked):** `Mr5qR41Hg3hgzK` Repair Intro ($498), `j3LRW5g8DztYiU1m`, `DgPNBHYKf6IoMa`, `ZLp4Eh92kObwLv`, `Kp5j8tAZUk8B379Z` (+$1,500 setup), `Rz5qw0iFBrvNBNaW` (+$3,500), `5D1pXXC67aa10Vll` (+$7,500), `v3DQLurjecuF6tg`, `EjGqmtLOCV56pr8BN`, `3AO648wdHbg2D5iCj`, and `XJnL8pDuGEcJb` (Intro + $2,500 setup): all every 28 days. None had a buyer (Commas API, 3 Dec 2026). They still work if someone has the link; archive them in Commas.
+  **Old products (30 Nov 2026), archived 3 Dec 2026 (`DELETE /checkout-sessions/:id`; their links no longer take payments):** `Mr5qR41Hg3hgzK` Repair Intro ($498), `j3LRW5g8DztYiU1m`, `DgPNBHYKf6IoMa`, `ZLp4Eh92kObwLv`, `Kp5j8tAZUk8B379Z` (+$1,500 setup), `Rz5qw0iFBrvNBNaW` (+$3,500), `5D1pXXC67aa10Vll` (+$7,500), `v3DQLurjecuF6tg`, `EjGqmtLOCV56pr8BN`, `3AO648wdHbg2D5iCj`, `XJnL8pDuGEcJb` (Intro + $2,500 setup), all every 28 days, and `ZLmx88cglRCPY` (one-time $2,500 setup). None had a buyer. Two audit reports delivered before 3 Dec carry the old Repair Intensive link, which no longer works.
 - **Purchase webhook (3 Dec 2026): `POST /api/commas-webhook`** (`lib/commas-webhook.mjs`). From the Commas API reference (commasdocs.com; API at `https://www.fanbasis.com/public-api`, key in the `x-api-key` header):
   - **Signing:** `x-webhook-signature` is the hex HMAC-SHA256 of the raw body, keyed with the subscription's `secret_key` (Vercel env `COMMAS_WEBHOOK_SECRET`). Bad or missing signature: 401.
   - **Envelope:** `{id, type, created_at, data}`; `id` is a UUID per delivery (dedupe key); amounts are in **dollars**. Test events from the "Test Webhook" endpoint are flat (no envelope): they are saved and nothing else happens. So are events whose buyer email is a reserved test domain (example.com and the like).

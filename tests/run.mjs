@@ -462,6 +462,34 @@ await test('/compare: verified providers only (BrandYourself left off), every cl
   assert(await page.locator('footer a[href="/pricing"]').count() === 1, 'footer link to /pricing missing');
 });
 
+await test('/local: two local offers with price and inclusions, how it works, FAQ, the free visibility check form, Service + Offer schema; linked from home, footer and pricing', async (browser) => {
+  const { page } = await setup(browser, { intake: accepted });
+  const res = await page.goto(PROD + '/local');
+  assert(res.status() === 200, '/local missing (' + res.status() + ')');
+  const info = await page.evaluate(() => ({
+    h1: document.querySelector('h1')?.textContent.trim(),
+    cards: [...document.querySelectorAll('.local-offer')].map((c) => c.textContent.replace(/\s+/g, ' ')),
+    steps: document.querySelectorAll('.local-steps .step').length,
+    faq: [...document.querySelectorAll('.faq summary')].map((s) => s.textContent.trim()),
+    form: ['name', 'business', 'link', 'email', 'phone'].every((n) => document.querySelector(`[data-visibility-form] [name="${n}"]`)),
+    phoneOptional: !document.querySelector('[data-visibility-form] [name="phone"]')?.required,
+    services: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)).filter((j) => j['@type'] === 'Service'),
+    text: document.body.innerText,
+  }));
+  assert(info.h1 === 'Get found on Google and AI search.', 'hero: ' + info.h1);
+  assert(info.cards.length === 2 && /Get Found on Google \+ AI/.test(info.cards[0]) && /\$649/.test(info.cards[0]) && /one-time/.test(info.cards[0]) && /OAI-SearchBot/.test(info.cards[0]) && /OpenAI Business Hub/.test(info.cards[0]), 'offer 1: ' + info.cards[0]);
+  assert(/Review & Reputation Management/.test(info.cards[1]) && /\$299/.test(info.cards[1]) && /within 48 hours/.test(info.cards[1]) && /\$497/.test(info.cards[1]), 'offer 2: ' + info.cards[1]);
+  assert(info.steps === 3 && info.form && info.phoneOptional, 'steps or form wrong');
+  for (const q of ['Do you guarantee rankings or ChatGPT placement?', 'Can you remove bad reviews?', 'Do you write fake reviews?', 'Is there a contract for review management?']) assert(info.faq.includes(q), 'FAQ missing: ' + q);
+  assert(info.services.length === 2 && info.services.every((s) => s.offers && s.offers['@type'] === 'Offer' && typeof s.offers.price === 'number' && s.offers.priceCurrency === 'USD' && s.provider), 'schema: ' + JSON.stringify(info.services));
+  assert(!/guaranteed (ranking|placement|removal)|act now|free to claim|OpenAI charges/i.test(info.text), 'banned claim on /local');
+  await page.goto(PROD + '/');
+  assert(await page.locator('a.local-band[href="/local"]').count() === 1, 'homepage band to /local missing');
+  assert(await page.locator('footer a[href="/local"]').count() === 1, 'footer link to /local missing');
+  await page.goto(PROD + '/pricing');
+  assert(await page.locator('#price-local').count() === 1, 'Local Business section missing on /pricing');
+});
+
 await test('/pricing: approved ladder (monthly since 2 Dec 2026: intro $497 no setup, Core $2,500, Private by application, Owner + Business from $4,497) and a service guide; unreleased offers never shown', async (browser) => {
   const { page } = await setup(browser, { intake: accepted });
   const res = await page.goto(PROD + '/pricing');
@@ -473,7 +501,7 @@ await test('/pricing: approved ladder (monthly since 2 Dec 2026: intro $497 no s
     terms: [...document.querySelectorAll('.plan-card')].every((c) => c.querySelectorAll('.plan-card-terms li').length === 3 && c.querySelector('.plan-card-setup')?.textContent.trim()),
     text: document.body.textContent,
   }));
-  assert(JSON.stringify(info.plans) === JSON.stringify(['Repair Intro', 'Repair Core', 'Repair Plus', 'Repair Intensive', 'Repair Private', 'Build Starter', 'Build Pro', 'Build Authority', 'Protect Managed', 'Protect Plus', 'Protect Executive', 'Owner + Business', 'Crisis']), 'plans: ' + info.plans.join(', '));
+  assert(JSON.stringify(info.plans) === JSON.stringify(['Get Found on Google + AI', 'Review & Reputation Management', 'Repair Intro', 'Repair Core', 'Repair Plus', 'Repair Intensive', 'Repair Private', 'Build Starter', 'Build Pro', 'Build Authority', 'Protect Managed', 'Protect Plus', 'Protect Executive', 'Owner + Business', 'Crisis']), 'plans: ' + info.plans.join(', '));
   assert(/\$497/.test(info.intro) && /\/mo/.test(info.intro) && /No setup fee/.test(info.intro), 'intro plan wrong: ' + info.intro);
   assert(info.core === '$2,500/mo', 'Repair Core should be $2,500/mo: ' + info.core);
   const priv = await page.evaluate(() => {
@@ -484,7 +512,7 @@ await test('/pricing: approved ladder (monthly since 2 Dec 2026: intro $497 no s
   assert(/Repair Private/.test(priv.text) && /\$7,500–\$25,000 one-time setup/.test(priv.text) && /monthly fee, set by the severity/.test(priv.text) && /By application/.test(priv.text) && /Consult call/.test(priv.text), 'Repair Private card wrong: ' + priv.text);
   const owner = await page.evaluate(() => [...document.querySelectorAll('.plan-card')].find((c) => c.querySelector('h3')?.textContent.trim() === 'Owner + Business')?.textContent.replace(/\s+/g, ' ') || '');
   assert(/From \$4,497/.test(owner) && /\/mo/.test(owner) && /No setup fee/.test(owner) && /two names/.test(owner), 'Owner + Business card wrong: ' + owner);
-  assert(await page.locator('.price-pick').count() === 5, 'which-one-do-you-need guide should list 5 services');
+  assert(await page.locator('.price-pick').count() === 6, 'which-one-do-you-need guide should list 6 services (Local Business first)');
   assert(priv.href === 'https://calendly.com/pmb-protectmybrand/protect-my-brand-crisis-call' || /^mailto:[^?]+\?subject=Repair%20Private%20application&body=/.test(priv.href), 'apply link should open the booking page (or, without one, an application email): ' + priv.href);
   assert(!priv.checkout, 'application-only plan must not show a checkout button');
   assert(!info.text.includes('$2,250'), 'old $2,250 Core price still shown');

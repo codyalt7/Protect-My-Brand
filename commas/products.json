@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "products": {
     "z3rAq": {
       "plan": "Repair Intro",
@@ -60,6 +60,18 @@
       "title": "Protect Executive",
       "price": "1497.00",
       "link": "OwmGR4PQRD6pZM"
+    },
+    "PxnGA": {
+      "plan": "Get Found on Google + AI",
+      "title": "Get Found on Google + AI",
+      "price": "649.00",
+      "link": "PxnGAY5zxKD0on"
+    },
+    "QyoXG": {
+      "plan": "Review & Reputation Management",
+      "title": "Review & Reputation Management",
+      "price": "299.00",
+      "link": "QyoXGlLKCmO1OcRht"
     }
   }
 }

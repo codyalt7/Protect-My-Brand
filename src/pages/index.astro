@@ -59,6 +59,7 @@ const faqs: QA[] = [
 ];
 
 const icons: Record<string, string> = { repair: 'repair', protect: 'protect', build: 'build', crisis: 'crisis' };
+const localPlans = publicPlans('local');
 ---
 <Base
   title={SITE.tagline}
@@ -102,6 +103,16 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
           </a>
         ))}
       </div>
+      {/* Local businesses (Cody, 3 Dec 2026): one short band to /local. */}
+      {localPlans.length > 0 && (
+        <a class="local-band mt-24" href="/local" aria-label="Local business offers">
+          <span class="local-band-text">
+            <b>Run a local business?</b>
+            <span>Get found on Google, Maps, Bing, Apple Maps and AI search. Setup is {localPlans[0].price} one-time; review management is {localPlans[1] ? `${localPlans[1].price} a month` : 'available monthly'}.</span>
+          </span>
+          <span class="local-band-more">See local offers <Icon name="arrow" class="arrow" /></span>
+        </a>
+      )}
     </div>
   </section>
 
@@ -160,3 +171,10 @@ const icons: Record<string, string> = { repair: 'repair', protect: 'protect', bu
   <!-- 6. Final CTA -->
   <CtaBand title="Find out what the world sees when it searches for you." />
 </Base>
+<style>
+  .local-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 24px; border: 1px solid var(--blue-line); border-radius: var(--radius); background: var(--blue-soft); color: var(--ink); text-decoration: none; }
+  .local-band:hover { border-color: var(--blue); }
+  .local-band-text { display: grid; gap: 4px; max-width: 70ch; }
+  .local-band-text b { color: var(--navy); font-size: 1.05rem; }
+  .local-band-more { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--blue); white-space: nowrap; }
+</style>
