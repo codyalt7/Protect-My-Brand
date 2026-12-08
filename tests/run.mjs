@@ -56,9 +56,9 @@ function serve(route, url) {
   return route.fulfill({ status: 200, contentType: TYPES[extname(file)] || 'application/octet-stream', body: readFileSync(file) });
 }
 
-async function setup(browser, { host = PROD, intake, consent = 'granted', turnstile = 'stub' } = {}) {
+async function setup(browser, { host = PROD, intake, consent = 'granted', turnstile = 'stub', pending = () => ({ status: 'none' }) } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/New_York' });
-  const log = { intake: [], lead: [], external: [], tagLoads: [], unexpected: [] };
+  const log = { intake: [], lead: [], pending: [], external: [], tagLoads: [], unexpected: [] };
   await context.addInitScript(RECORDER);
   if (consent) await context.addInitScript(`try { localStorage.setItem('pmbConsent', '${consent}'); } catch (_) {}`);
   await context.route('**/*', async (route) => {
@@ -67,6 +67,11 @@ async function setup(browser, { host = PROD, intake, consent = 'granted', turnst
     if ([PROD, STAGING, PREVIEW].includes(origin) && url.pathname === '/api/lead') {
       log.lead.push({ origin, body: JSON.parse(route.request().postData() || '{}') });
       return route.fulfill({ status: 202, contentType: 'application/json', body: '{"ok":true}' });
+    }
+    if ([PROD, STAGING, PREVIEW].includes(origin) && url.pathname === '/api/identity-pending') {
+      log.pending.push(JSON.parse(route.request().postData() || '{}'));
+      const reply = pending(log.pending.length);
+      return route.fulfill({ status: reply.http || 200, contentType: 'application/json', body: JSON.stringify(reply) });
     }
     if ([PROD, STAGING, PREVIEW].includes(origin)) return serve(route, url);
     if (origin === PROD_API || origin === STAGING_API) {
@@ -644,6 +649,39 @@ await test('After payment: /welcome names the plan and records the sale once (va
   assert(!s.errors.length && !odd.errors.length, 'page errors: ' + s.errors.concat(odd.errors).join('; '));
   const robots = await s.page.getAttribute('meta[name="robots"]', 'content');
   assert(/noindex/.test(robots || ''), 'welcome page is indexable');
+});
+
+await test('Thank-you: "Which one is you?" shows the private answer link while people wait, then thanks them once answered', async (browser) => {
+  const link = PROD + '/api/identity?t=abc.def';
+  const s = await setup(browser, { intake: accepted, pending: (n) => (n === 1 ? { status: 'none' } : n === 2 ? { status: 'asked', url: link } : { status: 'answered' }) });
+  await s.page.clock.install();
+  await s.page.addInitScript(() => {
+    sessionStorage.setItem('pmbScan', JSON.stringify({ submissionId: 'sub-1234-abcd', scanSessionToken: 'scan-token-123456', email: 'test@example.com' }));
+    sessionStorage.setItem('pmbThankYouStartedAt', String(Date.now()));
+  });
+  await s.page.goto(PROD + '/thank-you');
+  assert(await s.page.isHidden('#tyAsk'), 'question shown before the scanner asked');
+  await s.page.clock.runFor(4500);
+  await s.page.waitForTimeout(200);
+  assert(s.log.pending.length === 1 && s.log.pending[0].submission_id === 'sub-1234-abcd' && s.log.pending[0].scan_session_token === 'scan-token-123456', 'check not sent with the audit id and token: ' + JSON.stringify(s.log.pending));
+  assert(await s.page.isHidden('#tyAsk'), 'question shown for status none');
+  await s.page.clock.runFor(8500);
+  await s.page.waitForSelector('#tyAsk:not([hidden])', { timeout: 3000 });
+  assert(await s.page.getAttribute('#tyAskLink', 'href') === link, 'answer link wrong');
+  assert(await s.page.getAttribute('#tyAskLink', 'target') === '_blank', 'answer link should open beside the timer');
+  await s.page.clock.runFor(10500);
+  await s.page.waitForSelector('#tyAsk.is-done', { timeout: 3000 });
+  assert(await s.page.isHidden('#tyAskLink') && /finishing your report/i.test(await s.page.textContent('#tyAskTitle')), 'answered state wrong');
+  const count = s.log.pending.length;
+  await s.page.clock.runFor(60000);
+  await s.page.waitForTimeout(200);
+  assert(s.log.pending.length === count, 'kept checking after the answer');
+  const none = await setup(browser, { intake: accepted });
+  await none.page.clock.install();
+  await none.page.goto(PROD + '/thank-you');
+  await none.page.clock.runFor(30000);
+  assert(none.log.pending.length === 0, 'checked without an audit id and token');
+  assert(!s.errors.length && !none.errors.length, 'page errors: ' + s.errors.concat(none.errors).join('; '));
 });
 
 const failed = results.filter(([, ok]) => !ok).length;

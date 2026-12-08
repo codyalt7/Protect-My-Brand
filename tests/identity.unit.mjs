@@ -1,7 +1,8 @@
 // Offline checks for "Which one is you?": the scanner's signed request, the private
 // page, the answer, the status call and the email flow. Run: npm run test:flows
 import { signHandoff, verifyHandoff } from '../lib/flows/report.mjs';
-import { handleIdentityCheck, handleIdentityStatus, handleIdentityPage, handleIdentityAnswer, identityFlow, identityAnswered, identityKey, identityToken } from '../lib/flows/identity.mjs';
+import { saveScanSession } from '../lib/flows/scanner-watch.mjs';
+import { handleIdentityCheck, handleIdentityStatus, handleIdentityPending, handleIdentityPage, handleIdentityAnswer, identityFlow, identityAnswered, identityKey, identityToken } from '../lib/flows/identity.mjs';
 
 let failed = 0;
 const check = async (name, fn) => { try { await fn(); console.log(`  ok  ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${e.message}`); } };
@@ -97,14 +98,14 @@ await check('answer: needs a choice; saved once; status call returns it to the s
   assert((await handleIdentityStatus({ ...signed({ report_id: 'SUB-0001-ABCD' }, 'wrong'), env: ENV, db })).status === 401, 'unsigned status read');
 });
 
-await check('flow: emails the question once; no reminder and no team alert (the scanner sends the report after 5 minutes)', async () => {
+await check('flow: emails the question once; no reminder and no team alert (the scanner sends the report after a few minutes)', async () => {
   const data = { key: identityKey('SUB-0001-ABCD'), report_id: 'SUB-0001-ABCD', email: 'riley@person-mail.io', first: 'Riley', subject: 'Riley Morgan', url: 'https://site.test.pmb/api/identity?t=x' };
   const f1 = fakeFetch();
   await identityFlow({ event: { data }, step: { run: async (_i, fn) => fn(), waitForEvent: async () => { throw new Error('the flow should not wait'); } } }, { db: fakeDb(), env: ENV, fetchImpl: f1 });
   const emails = f1.emails();
   assert(emails.length === 1 && emails[0].subject === 'Which Riley Morgan are you?', emails.map((e) => e.subject).join(' | '));
   assert(emails[0].html.includes('https://site.test.pmb/api/identity?t=x'), 'link missing from the email');
-  assert(/within 5 minutes/.test(emails[0].text || emails[0].html), 'the email does not say the report comes anyway');
+  assert(/within a few minutes, we send your report anyway/.test(emails[0].text || emails[0].html), 'the email does not say the report comes anyway');
 });
 
 await check('answered: signed push to the scanner when configured; "none of these" needs nobody', async () => {
@@ -115,6 +116,26 @@ await check('answered: signed push to the scanner when configured; "none of thes
   const push = f.calls.find((c) => c.url === 'https://scanner.test/identity');
   assert(push && push.init.redirect === 'error' && verifyHandoff(push.init.body, push.init.headers, LIVE) && push.body.answer.none === true, 'callback missing or unsigned');
   assert(f.emails().length === 0, 'a team alert was sent for "none of these"');
+});
+
+await check('thank-you page: the scan session token unlocks the answer link, nothing else; wrong token gets nothing', async () => {
+  const db = fakeDb();
+  const SCAN = 'scan.session-token_0123456789';
+  const ask = (body) => handleIdentityPending({ body, env: ENV, db });
+  assert((await ask({ submission_id: 'SUB-0001-ABCD' })).status === 400, 'missing token accepted');
+  assert((await ask({ submission_id: 'SUB-0001-ABCD', scan_session_token: SCAN })).status === 404, 'unknown audit answered');
+  await saveScanSession(db, { submissionId: 'SUB-0001-ABCD', token: SCAN, environment: 'production' });
+  const none = await ask({ submission_id: 'SUB-0001-ABCD', scan_session_token: SCAN });
+  assert(none.status === 200 && none.body.status === 'none', JSON.stringify(none.body));
+  await handleIdentityCheck({ ...signed(request()), env: ENV, db, send: async () => {} });
+  const wrong = await ask({ submission_id: 'SUB-0001-ABCD', scan_session_token: SCAN + 'x' });
+  assert(wrong.status === 404 && !JSON.stringify(wrong.body).includes('identity?t='), 'wrong token got the link');
+  const asked = await ask({ submission_id: 'SUB-0001-ABCD', scan_session_token: SCAN });
+  assert(asked.status === 200 && asked.body.status === 'asked' && asked.body.url === `https://site.test.pmb/api/identity?t=${tokenFor('SUB-0001-ABCD')}`, JSON.stringify(asked.body));
+  assert(Object.keys(asked.body).sort().join() === 'status,url', 'returned more than the link: ' + Object.keys(asked.body));
+  await handleIdentityAnswer({ form: new URLSearchParams({ t: tokenFor('SUB-0001-ABCD'), c_a: 'not', c_b: 'me', c_c: 'not' }), env: ENV, db, send: async () => {} });
+  const answered = await ask({ submission_id: 'SUB-0001-ABCD', scan_session_token: SCAN });
+  assert(answered.body.status === 'answered' && !answered.body.url, JSON.stringify(answered.body));
 });
 
 console.log(failed ? `\n${failed} identity check(s) failed` : '\nAll identity checks passed');

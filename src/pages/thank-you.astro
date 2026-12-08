@@ -26,6 +26,18 @@ import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
         <p class="ty-from">It comes from <b>{SITE.email}</b>. You can close this page; the report still arrives by email.</p>
       </div>
 
+      <!-- "Which one is you?" (8 Dec 2026): when the audit finds more than one person with
+           this name, the scanner asks before finishing. The same question goes by email; showing
+           it here means most people answer while they wait, so the report arrives sooner.
+           thank-you.js asks /api/identity-pending and fills in the private answer link. -->
+      <div class="ty-ask" id="tyAsk" hidden aria-live="polite">
+        <p class="ty-ask-label">One quick question</p>
+        <p class="ty-ask-title" id="tyAskTitle">Which of these results are you?</p>
+        <p class="ty-ask-body" id="tyAskBody">We found more than one person with your name. Show us which results are yours, so the report is about you and not someone else.</p>
+        <a class="btn btn--primary ty-ask-btn" id="tyAskLink" href="#" target="_blank" rel="noopener" data-track="identity_answer_click">Show me the results</a>
+        <p class="ty-ask-note" id="tyAskNote">About a minute. If you skip it, your report still comes in a few minutes, with those results left unconfirmed.</p>
+      </div>
+
       <p class="lede mt-24" id="thankYouDelivery">Your private report will be emailed to you from {SITE.email}.</p>
       <p class="mt-16 muted" id="tySpam">If you do not see it, check your spam or promotions folder for {SITE.email}.</p>
 
@@ -58,4 +70,13 @@ import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
   .ty-from { margin: 10px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
   .ty-next.is-done { border-color: #c8e6d5; background: var(--ok-soft); }
   .ty-next.is-done .ty-label, .ty-next.is-done .ty-time { color: var(--ok); }
+  .ty-ask { margin-top: 20px; padding: 22px 24px; border: 2px solid var(--navy); border-radius: var(--radius); background: var(--surface, #fff); }
+  .ty-ask[hidden], .ty-ask [hidden] { display: none; }
+  .ty-ask-label { margin: 0; color: var(--navy); font-size: 14px; font-weight: 650; letter-spacing: .01em; text-transform: uppercase; }
+  .ty-ask-title { margin: 6px 0 0; color: var(--navy); font-size: clamp(1.3rem, 4.2vw, 1.6rem); font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
+  .ty-ask-body { margin: 10px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+  .ty-ask-btn { margin-top: 16px; }
+  .ty-ask-note { margin: 12px 0 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+  .ty-ask.is-done { border-color: #c8e6d5; background: var(--ok-soft); }
+  .ty-ask.is-done .ty-ask-label, .ty-ask.is-done .ty-ask-title { color: var(--ok); }
 </style>

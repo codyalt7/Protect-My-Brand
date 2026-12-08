@@ -52,6 +52,55 @@
   }
   tick();
 
+  // "Which one is you?": if the audit found more than one person with this name, the scanner
+  // asks before finishing (the same question is emailed). Show it here so people answer while
+  // they wait. The scan session token proves this browser started the audit; the server
+  // returns only the private answer link. Stops once answered, or after 9 minutes.
+  (function askWhichOne() {
+    var ask = document.getElementById('tyAsk');
+    var link = document.getElementById('tyAskLink');
+    var sid = String(saved.submissionId || '');
+    var scanToken = String(saved.scanSessionToken || stored('pmbScanSessionToken') || '');
+    if (!ask || !link || !sid || !scanToken || !window.fetch) return;
+    var until = startedAt + 9 * 60 * 1000;
+    var shown = false;
+    function done() {
+      if (!shown) return;
+      ask.classList.add('is-done');
+      ask.querySelector('.ty-ask-label').textContent = 'Thank you';
+      document.getElementById('tyAskTitle').textContent = 'Got it. We are finishing your report.';
+      document.getElementById('tyAskBody').textContent = 'It goes to your email next.';
+      link.hidden = true;
+      document.getElementById('tyAskNote').hidden = true;
+    }
+    function later(ms) { if (Date.now() + ms < until) setTimeout(check, ms); }
+    function check() {
+      fetch('/api/identity-pending', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ submission_id: sid, scan_session_token: scanToken }),
+        cache: 'no-store'
+      })
+        .then(function (r) { return r.status === 400 ? { status: 'stop' } : r.json().catch(function () { return {}; }); })
+        .then(function (out) {
+          if (out.status === 'stop') return;
+          if (out.status === 'answered') return done();
+          if (out.status === 'asked' && typeof out.url === 'string' && out.url.indexOf('/api/identity?t=') !== -1) {
+            link.href = out.url;
+            if (!shown) {
+              shown = true;
+              ask.hidden = false;
+              try { window.dataLayer && window.dataLayer.push({ event: 'identity_question_shown' }); } catch (_) {}
+            }
+            return later(10000);
+          }
+          later(shown ? 10000 : 8000);
+        })
+        .catch(function () { later(15000); });
+    }
+    if (Date.now() < until) setTimeout(check, 4000);
+  })();
+
   // Optional real status (needs Branden): reads the existing session endpoint.
   var config = window.PMB_CONFIG || {};
   var token = stored('pmbScanSessionToken') || saved.scanSessionToken || '';
