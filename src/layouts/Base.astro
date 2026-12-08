@@ -7,6 +7,7 @@ import Logo from '../components/Logo.astro';
 import ScanForm from '../components/ScanForm.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, DECISIONS, mailto } from '../config/site';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title: string;
@@ -155,6 +156,7 @@ const jsonLd = [organization, ...schema];
     <script src="/js/tags.js" defer></script>
     <script src="/js/site.js" defer></script>
     {(scanDialog || loadScanner) && <script src="/js/scanner.js" defer></script>}
+    <Analytics />
   </head>
   <body data-page-type={pageType} data-scan-variant={variant} data-audit-path={auditPath}>
     <a class="skip-link" href="#main">Skip to content</a>
