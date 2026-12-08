@@ -14,7 +14,7 @@ export async function POST(request) {
     return Response.json(body, { status });
   } catch (e) {
     // Only reached if the event could not even be saved. Commas never retries, so
-    // log loudly; the daily check against the Commas API is the backstop.
+    // log loudly; the hourly purchase cross-check (lib/flows/commas-reconcile.mjs) is the backstop.
     console.error('commas-webhook', e?.message);
     return Response.json({ error: 'temporary failure' }, { status: 500 });
   }

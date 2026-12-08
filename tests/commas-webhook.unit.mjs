@@ -106,6 +106,20 @@ await check('test events (flat payloads, or reserved test emails) are saved and 
   const r2 = await h.deliver(envelope('payment.succeeded', { ...flat, buyer: { email: 'jane@example.com', name: 'Jane' } }));
   assert(r1.body.test && r2.body.test && h.sent.length === 0 && h.db.t.orders.length === 0 && h.db.t.webhook_events.every((e) => e.source === 'commas'), JSON.stringify({ r1, r2 }));
   assert(readEvent(JSON.stringify(flat)).type === 'payment.succeeded', 'flat type read from event_type');
+  const ping = await h.deliver({ event_type: 'payment.succeeded', amount: 0, setup_check: true, buyer: { email: 'owner@harbor-roofing.com' } });
+  assert(ping.body.test && h.alerts.length === 0, 'a $0 setup ping is a test: ' + JSON.stringify(ping));
+});
+
+await check('a flat delivery that looks like a real sale is held and the team is emailed right away (never quietly filed as a test)', async () => {
+  const h = harness();
+  const flat = { event_type: 'payment.succeeded', transaction_history_id: 'ORD-8F3K-2MQ9-X7LP', amount: 299, buyer: { email: 'owner@harbor-roofing.com', name: 'Dana Harbor' }, item: { id: 'x', title: 'Pro', type: 'subscription' } };
+  const r = await h.deliver(flat);
+  assert(r.status === 200 && r.body.held && !r.body.test, JSON.stringify(r));
+  assert(h.sent.length === 0 && h.db.t.orders.length === 0, 'not acted on before someone checks it');
+  assert(h.alerts.length === 1 && /unexpected format/.test(h.alerts[0].subject) && /\$299\.00/.test(h.alerts[0].lines.join(' ')) && /commas-replay/.test(h.alerts[0].lines.join(' ')), JSON.stringify(h.alerts));
+  assert(!/harbor-roofing|Dana/.test(JSON.stringify(h.alerts)), 'alerts never carry the customer name or email');
+  const saved = h.db.t.webhook_events.find((e) => e.source === 'commas');
+  assert(saved && !saved.payload.test && saved.payload.unexpected, 'saved so the replay script can finish it: ' + JSON.stringify(saved?.payload));
 });
 
 await check('cancellation, failed renewal, refund and dispute go to the morning report (no customer email)', async () => {
