@@ -1,0 +1,50 @@
+---
+// After payment, Commas sends the buyer here (success_url on every checkout product,
+// scripts/commas-create-products.mjs): /welcome?plan=<slug>. The page confirms the payment,
+// repeats the next steps from the welcome email, and records the sale once in GA4
+// (pmb_purchase_complete with plan, value and currency) so Google Ads can count it.
+import Base from '../layouts/Base.astro';
+import { SITE, DECISIONS, mailto, bookCallHref } from '../config/site';
+import { PLANS } from '../data/pricing';
+
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const dollars = (s: string) => Number(String(s).replace(/[^0-9.]/g, ''));
+// What each plan charges on day one (setup fees are charged with the first month).
+const plans = Object.fromEntries(PLANS.filter((p) => p.checkoutUrl).map((p) => {
+  const setup = /^\$[\d,]+ setup$/.test(p.setup) ? dollars(p.setup) : 0;
+  return [slug(p.name), { name: p.name, value: dollars(p.price) + setup }];
+}));
+---
+<Base
+  title="Payment received | Protect My Brand"
+  description="Your payment went through and your plan is active. Here is what happens next."
+  path="/welcome"
+  noindex={true}
+  chrome="bare"
+  scanDialog={false}
+  pageType="welcome"
+>
+  <section class="page-hero">
+    <div class="container reading">
+      <p class="eyebrow">Payment received</p>
+      <h1 id="welcomeHeadline">Your plan is active.</h1>
+      <p class="lede mt-16">Thank you. A welcome email from {SITE.email} is on its way, and your receipt comes from our payment provider, Commas.</p>
+
+      <h2 class="mt-48 h-sm">What happens next.</h2>
+      <ol class="steps steps--stack mt-24">
+        <li class="step"><h3>Kickoff.</h3><p>We contact you to set up a short kickoff call and confirm what matters most to you.</p></li>
+        <li class="step"><h3>Priorities.</h3><p>We go through your audit results with you and agree what to tackle first.</p></li>
+        <li class="step"><h3>Updates.</h3><p>You hear from us by email as the work moves. Reply any time with a question.</p></li>
+      </ol>
+
+      {DECISIONS.bookingUrl
+        ? <p class="mt-32"><a class="btn btn--primary" href={bookCallHref()} data-track="kickoff_call_click">Pick a time for your kickoff call</a></p>
+        : <p class="mt-32">Want to get started sooner? Email <a href={mailto('Kickoff call')}>{SITE.email}</a> with a few times that work for you.</p>}
+
+      <hr class="rule mt-48" />
+      <p class="mt-24 muted">Questions, or need to change your plan? Email <a href={mailto()}>{SITE.email}</a>.</p>
+    </div>
+  </section>
+  <script is:inline type="application/json" id="welcomePlans" set:html={JSON.stringify(plans)}></script>
+  <script src="/js/welcome.js" defer></script>
+</Base>

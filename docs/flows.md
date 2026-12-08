@@ -25,21 +25,25 @@ booking tool ──> /api/booking ──┘
 ## Commas (current, 30 Nov 2026)
 
 - **Checkout links:** one Commas checkout link per plan, created in Branden's Commas account (`commas.com/checkout/<id>`) to match `src/data/pricing.ts`. They go into each plan's `checkoutUrl`. The site shows "Start this plan" buttons only for plans with a link, and only once Cody switches them on.
-- **Links in place (3 Dec 2026; live, `DECISIONS.checkoutLive` is on).** Commas cannot edit a product's price or billing (API or dashboard), so on 3 Dec 2026 every plan got a new product, created through the API (`POST /checkout-sessions`) and read back to confirm it matches `src/data/pricing.ts`:
+- **Links in place (8 Dec 2026; live, `DECISIONS.checkoutLive` is on).** Commas cannot edit a product's price, billing or redirect (API or dashboard), so on 8 Dec 2026 every plan got a new product, created with `node scripts/commas-create-products.mjs --create` (it reads `src/data/pricing.ts`, creates the product, reads it back and checks what the checkout page charges today and every 30 days). What changed from the 3 Dec set:
+  - **Build Pro and Build Authority charge the setup together with the first month on day one** ($1,997 and $4,497), then $997 and $1,997 every 30 days. The 3 Dec products charged only the setup on day one and the first month on day 30, which did not match the site ("$997/mo, $1,000 setup").
+  - **Every product sends the buyer to `/welcome?plan=<slug>` after paying** (`success_url`). The page records the sale once in GA4 (`purchase_complete`, GTM `pmb_purchase_complete`, with plan, day-one value and USD), so direct buyers from /pricing and /local count too.
+  - Each product carries `metadata.plan` (the slug), echoed in webhooks as `api_metadata.data.plan`.
   | Plan | Link ID | Commas setting |
   |---|---|---|
-  | Repair Intro | `z3rAqeew3DghpA7sa` | $497 every 30 days, no setup |
-  | Repair Core | `DgXx6Zd9jaEenEHf` | $2,500 every 30 days, no setup |
-  | Repair Plus | `EjYyWqEIK3gv80` | $3,750 every 30 days, no setup |
-  | Repair Intensive | `Gl1AKfvBm5b79Uy` | $5,625 every 30 days, no setup |
-  | Build Starter | `Jo41KCi0dJFUR` | $497 every 30 days, no setup |
-  | Build Pro | `KpgGGsujnMIlK1` | $997 every 30 days + $1,000 setup on the first payment |
-  | Build Authority | `LqjGDhVQYsWVIs2` | $1,997 every 30 days + $2,500 setup on the first payment |
-  | Protect Managed | `MrkXmgMMZbeT3wHl` | $497 every 30 days, no setup |
-  | Protect Plus | `NvlG2NTJAuULCrG8` | $997 every 30 days, no setup |
-  | Protect Executive | `OwmGR4PQRD6pZM` | $1,497 every 30 days, no setup |
-  | Get Found on Google + AI (`/local`) | `PxnGAY5zxKD0on` | $649 one-time |
-  | Review & Reputation Management (`/local`) | `QyoXGlLKCmO1OcRht` | $299 every 30 days, no setup |
+  | Repair Intro | `mogwADOs8q0rgr8` | $497 every 30 days, no setup |
+  | Repair Core | `npjZDbm5CNdyhqt` | $2,500 every 30 days, no setup |
+  | Repair Plus | `p0lgrvN1gc5SX` | $3,750 every 30 days, no setup |
+  | Repair Intensive | `qvmYRYB3InXdvivJ` | $5,625 every 30 days, no setup |
+  | Build Starter | `wBvmmoKIVSPwAfs8` | $497 every 30 days, no setup |
+  | Build Pro | `06PgGVrMEQyAJd` | $1,997 on day one ($1,000 setup + first month), then $997 every 30 days |
+  | Build Authority | `jlNqY9gMotWrBiPCm` | $4,497 on day one ($2,500 setup + first month), then $1,997 every 30 days |
+  | Protect Managed | `kmNZrWPKH3ewJpSu9` | $497 every 30 days, no setup |
+  | Protect Plus | `mogQEz689njT9T3A` | $997 every 30 days, no setup |
+  | Protect Executive | `npjrYTXNyXherh` | $1,497 every 30 days, no setup |
+  | Get Found on Google + AI (`/local`) | `jlN2zxlxQR5Fz6` | $649 one-time |
+  | Review & Reputation Management (`/local`) | `lnNOJtQvvddTBaexZ` | $299 every 30 days, no setup |
+  **The 3 Dec 2026 products are kept, not deleted:** audit reports sent between 3 and 8 Dec link to them and they still take payments (their sales are named through `commas/products.json`, which keeps them). Their IDs: `z3rAqeew3DghpA7sa`, `DgXx6Zd9jaEenEHf`, `EjYyWqEIK3gv80`, `Gl1AKfvBm5b79Uy`, `Jo41KCi0dJFUR`, `KpgGGsujnMIlK1` (Build Pro, setup only on day one), `LqjGDhVQYsWVIs2` (Build Authority, same), `MrkXmgMMZbeT3wHl`, `NvlG2NTJAuULCrG8`, `OwmGR4PQRD6pZM`, `PxnGAY5zxKD0on`, `QyoXGlLKCmO1OcRht`.
   All links are `https://commas.com/checkout/<id>`. **Billing cycle:** Commas bills in days; "monthly" is every 30 days, and the site, terms and `llms.txt` say so. Owner + Business (from $4,497 a month) and Repair Private have no checkout link: they are quoted per case.
   **Old products (30 Nov 2026), archived 3 Dec 2026 (`DELETE /checkout-sessions/:id`; their links no longer take payments):** `Mr5qR41Hg3hgzK` Repair Intro ($498), `j3LRW5g8DztYiU1m`, `DgPNBHYKf6IoMa`, `ZLp4Eh92kObwLv`, `Kp5j8tAZUk8B379Z` (+$1,500 setup), `Rz5qw0iFBrvNBNaW` (+$3,500), `5D1pXXC67aa10Vll` (+$7,500), `v3DQLurjecuF6tg`, `EjGqmtLOCV56pr8BN`, `3AO648wdHbg2D5iCj`, `XJnL8pDuGEcJb` (Intro + $2,500 setup), all every 28 days, and `ZLmx88cglRCPY` (one-time $2,500 setup). None had a buyer. Two audit reports delivered before 3 Dec carry the old Repair Intensive link, which no longer works.
 - **Purchase webhook (3 Dec 2026): `POST /api/commas-webhook`** (`lib/commas-webhook.mjs`). From the Commas API reference (commasdocs.com; API at `https://www.fanbasis.com/public-api`, key in the `x-api-key` header):

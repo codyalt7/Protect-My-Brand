@@ -5,7 +5,7 @@ import { compareLive } from '../data/compare';
 import { LANDERS } from '../data/landers';
 import { publishedGuides } from '../lib/guides';
 
-// Indexable pages only. /thank-you, /404, and staging never appear here.
+// Indexable pages only. /thank-you, /welcome, /404, and staging never appear here.
 const PAGES = [
   '/',
   '/services/reputation-repair',

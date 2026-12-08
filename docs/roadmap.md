@@ -176,7 +176,7 @@ At $2,500 a month (Repair Core) and a 65% margin, the direct fulfillment budget 
 ## Measurement
 
 **Site (in place):**
-- GA4 events: `start_scan`, `scan_step_1`, `scan_reached_step_2`, `scan_check_failed`, `scan_submitted`, `scan_confirmed` (key event), `view_service`, `book_call_click`, `compare_cta_click`, `checkout_click`, `private_apply_click`.
+- GA4 events: `start_scan`, `scan_step_1`, `scan_reached_step_2`, `scan_check_failed`, `scan_submitted`, `scan_confirmed` (key event), `view_service`, `book_call_click`, `compare_cta_click`, `checkout_click`, `private_apply_click`, `purchase_complete` (on /welcome after payment), `kickoff_call_click`.
 - These need a GA4 ID before they report.
 - The Ads and ChatGPT lead conversion fires only when a scan is accepted (started), with a stable submission ID. The confirmation-link path is B11.
 

@@ -1,77 +1,161 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-08",
   "products": {
     "z3rAq": {
       "plan": "Repair Intro",
       "title": "Repair Intro",
       "price": "497.00",
-      "link": "z3rAqeew3DghpA7sa"
+      "link": "z3rAqeew3DghpA7sa",
+      "onSite": false
     },
     "DgXx6": {
       "plan": "Repair Core",
       "title": "Repair Core",
       "price": "2500.00",
-      "link": "DgXx6Zd9jaEenEHf"
+      "link": "DgXx6Zd9jaEenEHf",
+      "onSite": false
     },
     "EjYyW": {
       "plan": "Repair Plus",
       "title": "Repair Plus",
       "price": "3750.00",
-      "link": "EjYyWqEIK3gv80"
+      "link": "EjYyWqEIK3gv80",
+      "onSite": false
     },
     "Gl1AK": {
       "plan": "Repair Intensive",
       "title": "Repair Intensive",
       "price": "5625.00",
-      "link": "Gl1AKfvBm5b79Uy"
+      "link": "Gl1AKfvBm5b79Uy",
+      "onSite": false
     },
     "Jo41K": {
       "plan": "Build Starter",
       "title": "Build Starter",
       "price": "497.00",
-      "link": "Jo41KCi0dJFUR"
+      "link": "Jo41KCi0dJFUR",
+      "onSite": false
     },
     "KpgGG": {
       "plan": "Build Pro",
       "title": "Build Pro",
       "price": "997.00",
-      "link": "KpgGGsujnMIlK1"
+      "link": "KpgGGsujnMIlK1",
+      "onSite": false
     },
     "LqjGD": {
       "plan": "Build Authority",
       "title": "Build Authority",
       "price": "1997.00",
-      "link": "LqjGDhVQYsWVIs2"
+      "link": "LqjGDhVQYsWVIs2",
+      "onSite": false
     },
     "MrkXm": {
       "plan": "Protect Managed",
       "title": "Protect Managed",
       "price": "497.00",
-      "link": "MrkXmgMMZbeT3wHl"
+      "link": "MrkXmgMMZbeT3wHl",
+      "onSite": false
     },
     "NvlG2": {
       "plan": "Protect Plus",
       "title": "Protect Plus",
       "price": "997.00",
-      "link": "NvlG2NTJAuULCrG8"
+      "link": "NvlG2NTJAuULCrG8",
+      "onSite": false
     },
     "OwmGR": {
       "plan": "Protect Executive",
       "title": "Protect Executive",
       "price": "1497.00",
-      "link": "OwmGR4PQRD6pZM"
+      "link": "OwmGR4PQRD6pZM",
+      "onSite": false
     },
     "PxnGA": {
       "plan": "Get Found on Google + AI",
       "title": "Get Found on Google + AI",
       "price": "649.00",
-      "link": "PxnGAY5zxKD0on"
+      "link": "PxnGAY5zxKD0on",
+      "onSite": false
     },
     "QyoXG": {
       "plan": "Review & Reputation Management",
       "title": "Review & Reputation Management",
       "price": "299.00",
-      "link": "QyoXGlLKCmO1OcRht"
+      "link": "QyoXGlLKCmO1OcRht",
+      "onSite": false
+    },
+    "06PgG": {
+      "plan": "Build Pro",
+      "title": "Build Pro",
+      "price": "997.00",
+      "link": "06PgGVrMEQyAJd"
+    },
+    "jlN2z": {
+      "plan": "Get Found on Google + AI",
+      "title": "Get Found on Google + AI",
+      "price": "649.00",
+      "link": "jlN2zxlxQR5Fz6"
+    },
+    "lnNOJ": {
+      "plan": "Review & Reputation Management",
+      "title": "Review & Reputation Management",
+      "price": "299.00",
+      "link": "lnNOJtQvvddTBaexZ"
+    },
+    "mogwA": {
+      "plan": "Repair Intro",
+      "title": "Repair Intro",
+      "price": "497.00",
+      "link": "mogwADOs8q0rgr8"
+    },
+    "npjZD": {
+      "plan": "Repair Core",
+      "title": "Repair Core",
+      "price": "2500.00",
+      "link": "npjZDbm5CNdyhqt"
+    },
+    "p0lgr": {
+      "plan": "Repair Plus",
+      "title": "Repair Plus",
+      "price": "3750.00",
+      "link": "p0lgrvN1gc5SX"
+    },
+    "qvmYR": {
+      "plan": "Repair Intensive",
+      "title": "Repair Intensive",
+      "price": "5625.00",
+      "link": "qvmYRYB3InXdvivJ"
+    },
+    "wBvmm": {
+      "plan": "Build Starter",
+      "title": "Build Starter",
+      "price": "497.00",
+      "link": "wBvmmoKIVSPwAfs8"
+    },
+    "jlNqY": {
+      "plan": "Build Authority",
+      "title": "Build Authority",
+      "price": "1997.00",
+      "link": "jlNqY9gMotWrBiPCm"
+    },
+    "kmNZr": {
+      "plan": "Protect Managed",
+      "title": "Protect Managed",
+      "price": "497.00",
+      "link": "kmNZrWPKH3ewJpSu9"
+    },
+    "mogQE": {
+      "plan": "Protect Plus",
+      "title": "Protect Plus",
+      "price": "997.00",
+      "link": "mogQEz689njT9T3A"
+    },
+    "npjrY": {
+      "plan": "Protect Executive",
+      "title": "Protect Executive",
+      "price": "1497.00",
+      "link": "npjrYTXNyXherh"
     }
   }
 }

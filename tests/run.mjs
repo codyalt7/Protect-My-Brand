@@ -624,6 +624,28 @@ await test('Production: Google tag, Tag Manager and ChatGPT pixel load on every 
   assert(ev.some((e) => e[1] === 'consent' && e[2] === 'default' && e[3].ad_storage === 'denied'), 'consent default not denied after Decline');
 });
 
+await test('After payment: /welcome names the plan and records the sale once (value includes the setup fee); unknown plans record nothing', async (browser) => {
+  const purchases = (page) => page.evaluate(() => window.PMB_DEBUG_EVENTS.filter((e) => e[0] === 'purchase_complete').map((e) => e[1]));
+  const s = await setup(browser, { intake: accepted });
+  await s.page.addInitScript('window.PMB_DEBUG_EVENTS = []');
+  await s.page.goto(PROD + '/welcome?plan=build-pro');
+  await s.page.waitForTimeout(300);
+  assert(await s.page.textContent('#welcomeHeadline') === 'You’re in: Build Pro.', 'plan not named');
+  const first = await purchases(s.page);
+  assert(first.length === 1 && first[0].value === 1997 && first[0].currency === 'USD' && first[0].plan === 'build-pro', 'sale not recorded once: ' + JSON.stringify(first));
+  await s.page.reload();
+  await s.page.waitForTimeout(300);
+  assert((await purchases(s.page)).length === 0, 'a reload counted the sale again');
+  const odd = await setup(browser, { intake: accepted });
+  await odd.page.addInitScript('window.PMB_DEBUG_EVENTS = []');
+  await odd.page.goto(PROD + '/welcome?plan=free-money');
+  await odd.page.waitForTimeout(300);
+  assert(await odd.page.textContent('#welcomeHeadline') === 'Your plan is active.' && (await purchases(odd.page)).length === 0, 'unknown plan was recorded');
+  assert(!s.errors.length && !odd.errors.length, 'page errors: ' + s.errors.concat(odd.errors).join('; '));
+  const robots = await s.page.getAttribute('meta[name="robots"]', 'content');
+  assert(/noindex/.test(robots || ''), 'welcome page is indexable');
+});
+
 const failed = results.filter(([, ok]) => !ok).length;
 console.log(`\n${results.length - failed}/${results.length} passed`);
 process.exit(failed ? 1 : 0);

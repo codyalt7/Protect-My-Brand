@@ -53,6 +53,13 @@ for (const m of Object.values(map)) {
 
 if (process.argv.includes('--write')) {
   mkdirSync(new URL('../commas/', import.meta.url), { recursive: true });
-  writeFileSync(new URL('../commas/products.json', import.meta.url), `${JSON.stringify({ updated: new Date().toISOString().slice(0, 10), products: map }, null, 2)}\n`);
-  console.log(`\nWrote commas/products.json (${Object.keys(map).length} products).`);
+  // Keep products no longer on the site (e.g. the 3 Dec 2026 set): reports already sent
+  // link to them and they still take payments, so their sales must still name the plan.
+  const file = new URL('../commas/products.json', import.meta.url);
+  let kept = {};
+  try { kept = JSON.parse(readFileSync(file, 'utf8')).products || {}; } catch { kept = {}; }
+  for (const [id, entry] of Object.entries(kept)) if (!map[id]) kept[id] = { ...entry, onSite: false };
+  const all = { ...kept, ...map };
+  writeFileSync(file, `${JSON.stringify({ updated: new Date().toISOString().slice(0, 10), products: all }, null, 2)}\n`);
+  console.log(`\nWrote commas/products.json (${Object.keys(map).length} on the site, ${Object.keys(all).length - Object.keys(map).length} older ones kept).`);
 }
