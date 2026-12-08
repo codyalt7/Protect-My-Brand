@@ -58,13 +58,13 @@ await check('watch: a delivered audit raises no alert', async () => {
   assert(r.delivered === true && f.alerts().length === 0, JSON.stringify(r));
 });
 
-await check('watch: stuck in "queued" alerts twice (35 min, 2 h) with what it means; no names or emails', async () => {
+await check('watch: stuck in "queued" alerts at 12 min, 35 min and 2 h with what it means; no names or emails', async () => {
   const db = fakeDb([{ submission_id: 'sub-7', status: 'requested' }]); const f = fakeFetch({ scanStatus: 'queued' });
   await saveScanSession(db, { submissionId: 'sub-7', token: 'tok_abcdefgh123', environment: 'production' });
   const r = await scanWatch({ event: leadEvent, step }, { db, env: ENV, fetchImpl: f });
   const alerts = f.alerts();
-  assert(r.delivered === false && alerts.length === 2, `expected 2 alerts, got ${alerts.length}`);
-  assert(/35 minutes/.test(alerts[0].subject) && /2 hours/.test(alerts[1].subject), alerts.map((a) => a.subject).join(' | '));
+  assert(r.delivered === false && alerts.length === 3, `expected 3 alerts, got ${alerts.length}`);
+  assert(/12 minutes/.test(alerts[0].subject) && /35 minutes/.test(alerts[1].subject) && /2 hours/.test(alerts[2].subject), alerts.map((a) => a.subject).join(' | '));
   assert(alerts[0].text.includes('Scanner says: queued') && alerts[0].text.includes(MEANING.queued), alerts[0].text);
   assert(!/pat@|Pat Doe/.test(JSON.stringify(alerts)), 'personal data in an alert');
 });
