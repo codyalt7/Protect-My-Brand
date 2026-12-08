@@ -146,6 +146,7 @@ function includesOf(plan, plans, depth = 0) {
   const base = m && depth < 4 ? plans.find((p) => p !== plan && p.service === plan.service && p.name.split(' ').pop() === m[1]) : null;
   const tidy = (t) => t.charAt(0).toUpperCase() + t.slice(1).replace(/\.$/, '');
   if (base) return [...includesOf(base, plans, depth + 1), tidy(m[2].replace(/^with\s+/, ''))];
+  if (scope.includes(';')) return scope.split(/;\s*/).map((t) => tidy(t.trim())).filter(Boolean);
   return scope.includes('.') ? [tidy(scope)] : scope.split(/,\s*(?![^()]*\))/).map((t) => tidy(t.trim())).filter(Boolean);
 }
 
@@ -409,6 +410,22 @@ function bottomLineView(r, cfg, engagement, advisor) {
       break;
     }
   }
+  // Business Profile lookup (8 Dec 2026): missing or not claimed is said plainly.
+  // With nothing harmful found, it is the headline; otherwise one more sentence.
+  if (s.gbpMissing) {
+    const unclaimed = s.gbpStatus === 'unclaimed_verified';
+    const line = unclaimed
+      ? 'Google shows your business listing as not claimed, so you don’t control what it says.'
+      : 'No Google Business Profile came up for your business, so it doesn’t show on Google Maps or in Google’s local results.';
+    if (s.negatives || s.lookalikes) {
+      text = `${text} ${line}`;
+    } else {
+      tone = 'warn';
+      const was = headline;
+      headline = unclaimed ? 'Your Google business listing isn’t claimed.' : 'Your business doesn’t show up on Google Maps.';
+      text = [line, s.confirmed === 0 && r.results.length ? was : '', text.replace(/No work is needed\. Protect is optional, to catch a new issue the day it appears\./, '').trim()].filter(Boolean).join(' ');
+    }
+  }
   const first = engagement.show ? engagement.first : null;
   return {
     show: true, tone, headline, text, worst, has_worst: !!worst,
@@ -427,6 +444,18 @@ const NEXT_STEPS = [
   { title: 'We confirm it in writing', text: 'The searches we target, what can be removed and what can only be pushed down, before any work starts.' },
   { title: 'Work starts', text: 'Removal requests where results qualify; new pages, profiles and listings built to outrank the rest.' },
   { title: 'You see every move', text: 'A monthly report with links and positions. No long-term contract; cancel anytime.' },
+];
+
+// A one-time plan (Get Found on Google + AI): no monthly reports or cancelling.
+const ONE_TIME_STEPS = (plan, advisor) => [
+  { title: `Start ${plan.name}`, text: `One payment, no monthly fee.${advisor.has_booking ? ` Or ${advisor.call_label.charAt(0).toLowerCase()}${advisor.call_label.slice(1)} if you have questions first.` : ''}` },
+  { title: 'We claim or set up your profile', text: 'Your Google Business Profile, with the right name, address, phone, hours and categories. Google decides how a business is verified; we take you through it.' },
+  { title: 'Listed where people look', text: 'Bing Places and Apple Business Connect, with the same details, so maps and assistants agree.' },
+  { title: 'Ready for AI search', text: 'Your website is set up so AI search tools can read it, and we claim your ChatGPT listing where ChatGPT already lists the business.' },
+];
+const ONE_TIME_FAQ = [
+  { q: 'Is there a contract?', a: 'No. It is one payment, with no monthly fee and nothing to cancel.' },
+  { q: 'How long does it take?', a: 'We start when you pay. Google decides how and when a profile is verified, so we won’t promise a date; we tell you where it stands at each step.' },
 ];
 
 // No plan yet (rule R1: too little confirmed as theirs): the call comes first.
@@ -535,7 +564,7 @@ function engagementView(r, plans, cfg, applyUrl, addOnName, rec) {
   const addOn = plan.offers_protect && plans.find((p) => p.name === addOnName);
   const options = [{
     tag: rec?.optional ? 'Optional' : 'Recommended for you', featured: true, plan_name: plan.name, price_label: priceLabel(plan), setup: plan.setup,
-    quote: e.quote ?? '', why: plan.scope, includes: includesOf(plan, plans), note: e.note ?? '', terms: [plan.cadence, plan.minimum_term, plan.cancellation].join(' · '),
+    quote: e.quote ?? '', why: plan.scope, includes: includesOf(plan, plans), includes_text: includesOf(plan, plans).join('; '), note: e.note ?? '', terms: [plan.cadence, plan.minimum_term, plan.cancellation].join(' · '),
     reason: rec?.chosen_by === 'strategist' ? (e.override_reason ?? '') : (rec?.plan === plan.name ? rec.reason : ''),
     chosen_by: rec?.chosen_by === 'strategist' ? 'Chosen by your strategist' : `Chosen by PMB plan rules v${RULES_VERSION} from the findings above`,
     cta_label: main.label, cta_url: main.url, cta_note: main.note,
@@ -818,9 +847,16 @@ export function buildReportView(r, opts = {}) {
     ],
     faq: REPORT_FAQ,
   };
-  view.next_steps = (view.clarify.show || !view.engagement.show ? CONFIRM_STEPS(view.advisor) : NEXT_STEPS).map((x, i) => ({ ...x, n: i + 1 }));
-  view.next_steps_label = view.clarify.show || !view.engagement.show ? 'What to do now' : 'From choosing a plan to your first monthly report';
+  const chosen = view.engagement.show ? (opts.plans ?? []).find((p) => p.name === view.engagement.plan_name) : null;
+  const oneTime = chosen?.per === 'one-time';
+  view.next_steps = (view.clarify.show || !view.engagement.show ? CONFIRM_STEPS(view.advisor) : oneTime ? ONE_TIME_STEPS(chosen, view.advisor) : NEXT_STEPS).map((x, i) => ({ ...x, n: i + 1 }));
+  view.next_steps_label = view.clarify.show || !view.engagement.show ? 'What to do now' : oneTime ? `What happens after you start ${chosen.name}` : 'From choosing a plan to your first monthly report';
   if (!findingView.length && !view.identity.lookalikes.length) view.faq = [...CLEAN_FAQ(biz), ...REPORT_FAQ.slice(1).filter((x) => !/remove/i.test(x.q))];
+  if (oneTime) {
+    view.faq = [...view.faq.filter((x) => !/contract|how long/i.test(x.q)), ...ONE_TIME_FAQ];
+    view.why_us = view.why_us.map((x) => x.title === 'No long-term contract' ? { title: 'One payment', text: 'No monthly fee and nothing to cancel.' }
+      : x.title === 'Proof of every move' ? { title: 'You see every listing', text: 'Links to each profile and listing we set up, so you can check them yourself.' } : x);
+  }
   view.brand_name = String(cfg.company ?? 'Protect My Brand').replace(/\s+LLC$/i, '');
   view.rating_url = cfg.google_rating?.url ?? '';
   view.trust = cfg.google_rating?.count ? { show: true, label: `Rated ${cfg.google_rating.rating} on Google · ${cfg.google_rating.count} reviews`, url: cfg.google_rating.url ?? '' } : { show: false };
@@ -846,7 +882,7 @@ function addressCheck(cfg, strict) {
 }
 
 /**
- * Plan selection (rules v1.1, recommend.mjs). Without engagement.plan_name the
+ * Plan selection (rules v1.3, recommend.mjs). Without engagement.plan_name the
  * rules pick the plan; with one, it is a strategist's choice and must carry an
  * override_reason when it differs from the rules. Returns the report with the
  * effective engagement, the rules' recommendation, and notes for people.
@@ -863,6 +899,10 @@ export function applyRecommendation(r, plans, cfg = CONFIG) {
   if (cfg.auto_recommend === false || !rec.plan) return { report: r, recommendation: { ...rec, chosen_by: 'rules' }, notes };
   const plan = plans.find((p) => p.name === rec.plan);
   const engagement = { ...e, plan_name: rec.plan };
+  // Links given for an upgrade or the Protect add-on don't apply to a plan the rules
+  // picked that has neither (Get Found on Google + AI is one payment).
+  if (plan && !plan.upgrade_to) delete engagement.upgrade_checkout_url;
+  if (plan && !plan.offers_protect) { delete engagement.protect_checkout_url; delete engagement.bundle_checkout_url; }
   return { report: { ...r, engagement }, recommendation: { ...rec, chosen_by: 'rules' }, notes };
 }
 

@@ -1,11 +1,11 @@
-// PMB plan selection rules v1.1 (v1.1 adds R9a: same-name bad press on page one). Full rules and rationale: report-kit/PLAN-RULES.md.
+// PMB plan selection rules v1.3 (v1.3 adds R0: a business with no Google Business Profile). Full rules and rationale: report-kit/PLAN-RULES.md.
 // Picks the plan we recommend from the report's own evidence, the same way for
 // every audit, and says why in plain words. A strategist can override the pick
 // with a written reason (engagement.plan_name + engagement.override_reason).
 
 import { computeScore, isLookalike } from './score.mjs';
 
-export const RULES_VERSION = '1.2';
+export const RULES_VERSION = '1.3';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const pageOne = (x) => x.result_type === 'ai_overview' || (x.position != null && x.position <= 10);
@@ -22,6 +22,7 @@ export function signals(r) {
   const high = r.findings.filter((f) => f.severity === 'high').length;
   const crisis = r.findings.filter((f) => f.route === 'crisis');
   const unresolved = r.results.filter((x) => x.match === 'unresolved').length;
+  const unresolvedNeg = r.results.filter((x) => x.match === 'unresolved' && x.classification === 'negative').length;
   const missing = (r.presence ?? []).filter((p) => ['missing', 'inconsistent', 'outdated', 'incomplete'].includes(p.status)).length;
   // Look-alikes: bad press about someone else with the same name, on page one for a
   // search of this person's name. Never counted as theirs; a reason to outrank it.
@@ -31,7 +32,8 @@ export function signals(r) {
   const score = computeScore(r);
   return {
     confirmed: confirmed.length, negatives: negatives.length, negPages, offPageOnly, top3, high, crisis: crisis.length,
-    crisisIds: crisis.map((f) => f.id), unresolved, missing, gbpMissing: r.subject.audit_type === 'business' && ['missing', 'unclaimed_verified'].includes(r.business_profile?.status),
+    crisisIds: crisis.map((f) => f.id), unresolved, unresolvedNeg, missing, gbpMissing: r.subject.audit_type === 'business' && ['missing', 'unclaimed_verified'].includes(r.business_profile?.status),
+    gbpStatus: r.subject.audit_type === 'business' ? r.business_profile?.status ?? null : null,
     visibility: score.visibility.value, reputation: score.reputation.value,
     negFindingIds: r.findings.filter((f) => f.route === 'repair' && f.severity !== 'info').map((f) => f.id),
     privateCase: !!r.plan.private_candidate, ownerBusiness: !!r.plan.owner_business_candidate,
@@ -48,6 +50,17 @@ export function recommendPlan(r) {
   const pages = plural(s.negPages, 'negative page', 'different negative pages');
   const nm = r.subject.audit_type === 'business' ? 'your business name' : 'your name';
 
+  // R0. A business with no Google Business Profile, or one Google marks as not
+  // claimed, and nothing negative to deal with: getting found comes first (rules
+  // v1.3, Cody, 8 Dec 2026). It comes before R1 because the lookup is its own
+  // check (the business name in its city, or its website), not one of the results
+  // waiting to be confirmed.
+  if (s.gbpMissing && !s.crisis && !s.negatives && !s.unresolvedNeg) {
+    const what = s.gbpStatus === 'unclaimed_verified'
+      ? 'Google shows your business listing as not claimed, so you don’t control what it says and anyone can suggest changes to it.'
+      : 'No Google Business Profile came up for your business, so it doesn’t show on Google Maps or in Google’s local results.';
+    return { rule: 'R0', plan: 'Get Found on Google + AI', reason: `${what} Get Found on Google + AI ${s.gbpStatus === 'unclaimed_verified' ? 'claims and verifies it' : 'sets it up and verifies it'}, lists you on Bing Places and Apple Business Connect, and gets your website ready for AI search. One payment, no monthly fee.` };
+  }
   // R1. Identity first: too little is confirmed to recommend paid work.
   if (s.confirmed < 3 && s.unresolved >= s.confirmed) {
     return { rule: 'R1', plan: null, reason: `${s.confirmed === 0 ? 'No results could be confirmed as yours yet' : `Only ${plural(s.confirmed, 'result', 'results')} could be confirmed as yours`}${s.unresolved ? `, and ${plural(s.unresolved, 'is', 'are')} unresolved` : ''}. We confirm what is yours on a call before recommending any plan.` };

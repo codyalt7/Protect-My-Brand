@@ -69,7 +69,7 @@ The kit computes every count and score from this list, so it must include every 
 |---|---|---|
 | **`coverage[]`** | **Yes** | One row per category with a status: `found`, `none_found`, `unverified`, `not_applicable` or `not_checked`. This is how the report says "none found within the searches performed" honestly |
 | `presence[]` | Recommended | Own website, profiles, directory listings, press. Status: `found`, `missing`, `incomplete`, `outdated`, `inconsistent` or `unknown`. This drives the Visibility score |
-| `business_profile` | Business audits | Google Business Profile: `status`, `eligibility`, and `rating` and `review_count` if found. Mark "unclaimed" only when verified |
+| `business_profile` | Business audits | Google Business Profile from the scanner's Google Maps lookup (8 Dec 2026): `status`, `eligibility`, `url`, and `rating` and `review_count` if found. "unclaimed" only when Google marks it so; a listing that might be theirs but isn't confirmed is `unknown`, never `missing`. `missing` or `unclaimed_verified` drives plan rule R0 (Get Found on Google + AI) |
 | `search.sources_checked[]` | Yes | e.g. Google web results, Google AI Overview, review sites, court opinion sites |
 | `search.locale`, `search.geo`, `search.device`, `search.started_at` | Recommended | Search context shown on page 1 |
 | `ai_answers[].captured_at`, `citations[]`, `assessment` | When AI answers are captured | `assessment`: `accurate`, `outdated`, `inaccurate`, `unsupported`, `mixed` or `not_assessed` |

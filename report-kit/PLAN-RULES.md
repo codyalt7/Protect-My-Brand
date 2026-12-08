@@ -14,14 +14,17 @@ Every audit report recommends one plan, chosen the same way every time from the 
 | Top-three negatives | Negative results in the top three for the main search |
 | Visibility | Visibility score v1.0 ([`SCORING.md`](SCORING.md)) |
 | Presence gaps | Presence items missing, incomplete, outdated or inconsistent; no Business Profile (business audits) |
+| Google Business Profile | Business audits only. The scanner's own Google Maps lookup (business name and city, or their website) sets `business_profile.status`. Only `missing` (the lookup ran and no listing is, or could be, theirs) and `unclaimed_verified` (Google itself marks the listing as not claimed) count as a gap. A listing that might be theirs but isn't confirmed is `unknown`, never `missing` |
+| Unresolved negatives | Results we couldn't tie to them yet that are classified negative |
 | Analyst flags | `plan.private_candidate` (high-profile or multi-name), `plan.owner_business_candidate` (owner's name and business both affected); any finding routed to `crisis` |
 
 ## The rules, in order (the first match wins)
 
-Version 1.2 (2 Dec 2026): R8b recommends Repair Core instead of Repair Intro with a page-one setup, because Repair Intro no longer has a setup fee and anything harmful on page one gets Core. Version 1.1 (30 Nov 2026) added R9a.
+Version 1.3 (8 Dec 2026, Cody): R0 recommends **Get Found on Google + AI** to a business with no Google Business Profile, or one Google marks as not claimed, when nothing negative needs work first. Version 1.2 (2 Dec 2026): R8b recommends Repair Core instead of Repair Intro with a page-one setup, because Repair Intro no longer has a setup fee and anything harmful on page one gets Core. Version 1.1 (30 Nov 2026) added R9a.
 
 | Rule | When | Plan |
 |---|---|---|
+| R0 | Business audit; the Google Business Profile is `missing` or `unclaimed_verified`; no crisis, no negatives of theirs and no unresolved negatives (rules v1.3). It comes before R1: the lookup is its own check, not one of the results waiting to be confirmed | **Get Found on Google + AI** ($649, one payment). The bottom line says the business doesn't show on Google Maps (or that its listing isn't claimed) |
 | R1 | Fewer than 3 results confirmed, and at least as many unresolved | **No plan yet.** Confirm identity on a call with Branden first |
 | R2 | A finding is routed to Crisis (urgent and still spreading) | **Crisis** |
 | R3 | Flagged high-profile or multi-name, with negatives | **Repair Private** (by application) |
@@ -36,6 +39,7 @@ Version 1.2 (2 Dec 2026): R8b recommends Repair Core instead of Repair Intro wit
 | R10 | Nothing negative, and a strong presence | **Protect Managed**, labelled optional. The report says no work is needed |
 
 **Why these thresholds**
+- R0: a business that isn't on Google Maps loses the people searching for it nearby, whatever else the searches show. When harmful results of theirs are on record, Repair comes first and the report adds the missing profile as one more sentence.
 - Page-one negatives drive what people see, so they size the Repair tier.
 - A serious finding (court record, regulator, fraud allegation) or a negative in the top three moves a case up at least to Core, whatever the count.
 - Repair Intro is $497 a month with no setup fee (2 Dec 2026); it is only recommended when nothing harmful is on page one (R8a).

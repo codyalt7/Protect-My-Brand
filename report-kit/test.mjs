@@ -173,15 +173,29 @@ await check('plan offers: defaults, apply-only upgrade, reply fallback, referenc
   assert(hosts.errors.some((e) => /checkout_hosts/.test(e)), 'checkout host allowlist not enforced');
 });
 
-await check('plan rules v1.2: each rule picks the right plan', () => {
+await check('plan rules v1.3: each rule picks the right plan', () => {
   const pick = (mut) => { const r = clone(business); mut(r); return recommendPlan(r); };
   const neg = (r, ids) => { for (const x of r.results) if (x.match === 'confirmed' && x.classification === 'negative' && !ids.includes(x.id)) x.classification = 'neutral'; r.findings = r.findings.filter((f) => f.evidence.every((id) => ids.includes(id))); r.plan.routes = [{ route: 'repair', reason: 'x' }]; };
   // Samples
   assert(recommendPlan(business).plan === 'Repair Core' && recommendPlan(business).rule === 'R7', 'roofing sample should be R7 Repair Core');
   assert(recommendPlan(personal).plan === 'Owner + Business', 'personal sample should be R4 Owner + Business');
   // R1 identity first
-  let rec = pick((r) => { r.results = r.results.map((x) => (['r1', 'r6'].includes(x.id) ? x : { ...x, match: 'unresolved', classification: undefined })); r.findings = []; });
+  let rec = pick((r) => { r.results = r.results.map((x) => (['r1', 'r6'].includes(x.id) ? x : { ...x, match: 'unresolved', classification: undefined })); r.findings = []; r.business_profile.status = 'found'; });
   assert(rec.rule === 'R1' && rec.plan === null, 'R1: ' + JSON.stringify(rec));
+  // R0 (rules v1.3): a business with no Google Business Profile, and nothing negative pending, comes before R1
+  rec = pick((r) => { r.results = r.results.map((x) => (['r1', 'r6'].includes(x.id) ? x : { ...x, match: 'unresolved', classification: undefined })); r.findings = []; });
+  assert(rec.rule === 'R0' && rec.plan === 'Get Found on Google + AI' && /No Google Business Profile came up/.test(rec.reason) && /One payment, no monthly fee/.test(rec.reason), 'R0 missing: ' + JSON.stringify(rec));
+  rec = pick((r) => { neg(r, []); r.findings = []; r.business_profile.status = 'unclaimed_verified'; });
+  assert(rec.rule === 'R0' && rec.plan === 'Get Found on Google + AI' && /not claimed/.test(rec.reason) && /claims and verifies it/.test(rec.reason), 'R0 unclaimed: ' + JSON.stringify(rec));
+  rec = pick((r) => { r.business_profile.status = 'missing'; });
+  assert(rec.rule === 'R7', 'R0 never outranks harmful results of theirs: ' + rec.rule);
+  rec = pick((r) => { neg(r, []); r.findings = []; r.results.find((x) => x.id === 'r7').match = 'unresolved'; r.results.find((x) => x.id === 'r7').classification = 'negative'; });
+  assert(rec.rule !== 'R0', 'R0 waits while a negative result is unresolved: ' + rec.rule);
+  for (const status of ['found', 'incomplete', 'duplicate', 'unknown', 'not_checked']) {
+    rec = pick((r) => { neg(r, []); r.findings = []; r.business_profile.status = status; });
+    assert(rec.rule !== 'R0', `R0 only for missing or unclaimed, not ${status}`);
+  }
+  assert(recommendPlan({ ...clone(personal), findings: [], results: personal.results.map((x) => ({ ...x, classification: x.classification === 'negative' ? 'neutral' : x.classification })) }).rule !== 'R0', 'R0 is for business audits only');
   // R2 crisis
   rec = pick((r) => { r.findings[0].route = 'crisis'; });
   assert(rec.rule === 'R2' && rec.plan === 'Crisis', 'R2: ' + JSON.stringify(rec));
@@ -202,7 +216,7 @@ await check('plan rules v1.2: each rule picks the right plan', () => {
   assert(rec.rule === 'R8a' && rec.plan === 'Repair Intro', 'R8a: ' + JSON.stringify(rec));
   // R9 build: clean and thin
   const noLookalikes = (r) => { for (const x of r.results) if (x.match === 'not_you') delete x.classification; };
-  rec = pick((r) => { neg(r, []); r.findings = []; noLookalikes(r); });
+  rec = pick((r) => { neg(r, []); r.findings = []; noLookalikes(r); r.business_profile.status = 'incomplete'; });
   assert(rec.rule === 'R9' && rec.plan === 'Build Starter', 'R9: ' + JSON.stringify(rec));
   // R10 protect optional: clean and strong
   rec = pick((r) => { neg(r, []); r.findings = []; noLookalikes(r); for (const x of r.results) if (x.match === 'confirmed') x.owned = true; for (const pr of r.presence) pr.status = 'found'; r.business_profile.status = 'found'; });
@@ -211,7 +225,7 @@ await check('plan rules v1.2: each rule picks the right plan', () => {
 
 await check('report shows why the plan was chosen; strategist override needs a reason', async () => {
   const { files } = await renderReport(business);
-  assert(files['report.html'].includes('Why we recommend Repair Core:') && files['report.html'].includes('Chosen by PMB plan rules v1.2'), 'reason or rules note missing');
+  assert(files['report.html'].includes('Why we recommend Repair Core:') && files['report.html'].includes('Chosen by PMB plan rules v1.3'), 'reason or rules note missing');
   assert(files['email-report.txt'].includes('Why we chose this:'), 'reason missing in text email');
   const r = clone(business); r.engagement = { plan_name: 'Repair Plus' };
   const w = await renderReport(r);
@@ -335,6 +349,7 @@ await check('nothing found is theirs (8 Dec 2026): one plain verdict with counts
   none.identity = { ...none.identity, unresolved: [] };
   none.presence = [{ asset: 'Website', status: 'found', url: 'https://example.com/', note: 'AI answers cite your site, but it did not show up in the Google searches.' }];
   none.summary = { headline: 'SCANNER SUMMARY HEADLINE', text: 'scanner summary text' };
+  none.business_profile = { status: 'found', eligibility: 'eligible' };
   const { files } = await renderReport(none);
   const html = files['report.html']; const txt = files['email-report.txt'];
   const name = none.subject.name;
@@ -350,6 +365,37 @@ await check('nothing found is theirs (8 Dec 2026): one plain verdict with counts
   assert(html.includes('Why doesn’t my business show up?') && !html.includes('each finding above says which applies'), 'FAQ does not fit a clean audit');
   for (const q of none.search.queries) assert(html.includes(q.replace(/&/g, '&amp;').replace(/"/g, '&quot;').slice(0, 60)), `search not listed: ${q}`);
   assert(!html.includes('is-dim'), 'snapshot rows still faded');
+});
+
+await check('no Google Business Profile (rules v1.3 R0): the bottom line says so, and Get Found on Google + AI is the one-payment plan', async () => {
+  const none = clone(business);
+  for (const x of none.results) { x.match = 'not_you'; x.classification = 'neutral'; x.owned = false; }
+  none.findings = []; none.plan.routes = [{ route: 'build', reason: 'Build pages you control.' }];
+  none.identity = { ...none.identity, unresolved: [] };
+  none.business_profile = { status: 'missing', eligibility: 'check_needed', note: 'No Google Business Profile came up for "Example Roofing" in Clearwater.' };
+  const { files } = await renderReport(none);
+  const html = files['report.html']; const txt = files['email-report.txt'];
+  assert(html.includes('Your business doesn’t show up on Google Maps.') && txt.includes('Your business doesn’t show up on Google Maps.'), 'Maps headline missing');
+  assert(html.includes('No Google Business Profile came up for your business') && html.includes(`People who search ${none.subject.name} don’t find you.`), 'bottom line misses the profile or the search verdict');
+  assert(html.includes('Why we recommend Get Found on Google + AI:') && html.includes('$649') && html.includes('Chosen by PMB plan rules v1.3'), 'Get Found plan not offered with its price');
+  const links = html.replace(/&#x2F;/g, '/');
+  assert(links.includes('checkout.example.com/pmb/recommended'), 'no checkout link for the plan');
+  assert(html.includes('<li>Bing Places and Apple Business Connect listings</li>'), 'includes list not split at semicolons');
+  assert(!links.includes('checkout.example.com/pmb/upgrade') && !links.includes('checkout.example.com/pmb/protect-managed'), 'upgrade or Protect links shown for a one-payment plan');
+  assert(html.includes('What happens after you start Get Found on Google + AI') && html.includes('We claim or set up your profile'), 'one-time steps missing');
+  for (const monthly of ['Plans are billed monthly', 'A monthly report with links and positions', 'first monthly report', 'Each month you see what changed']) {
+    assert(!html.includes(monthly) && !txt.includes(monthly), `monthly wording on a one-payment plan: ${monthly}`);
+  }
+  assert(html.includes('It is one payment, with no monthly fee and nothing to cancel.'), 'one-payment FAQ missing');
+  assert(!html.includes('Confirm what’s yours'), 'still sends them to a call instead of the plan');
+  const unclaimed = clone(none);
+  unclaimed.business_profile = { status: 'unclaimed_verified', eligibility: 'eligible', url: 'https://www.google.com/maps?cid=123' };
+  const u = (await renderReport(unclaimed)).files['report.html'];
+  assert(u.includes('Your Google business listing isn’t claimed.') && u.includes('claims and verifies it'), 'unclaimed wording missing');
+  const repair = clone(business);
+  repair.business_profile = { status: 'missing', eligibility: 'check_needed' };
+  const rp = (await renderReport(repair)).files['report.html'];
+  assert(rp.includes('Why we recommend Repair Core:') && rp.includes('No Google Business Profile came up for your business'), 'with harmful results, repair stays the plan and the profile gap is one more sentence');
 });
 
 await check('scanner fields (8 Dec 2026): ranking=false shows "Exists, not in search", unrelated pages say "Not about you", ratings of their results listed', async () => {
