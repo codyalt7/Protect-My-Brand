@@ -29,5 +29,13 @@ await check('drops anything outside the allowlist (no names or emails can pass)'
   assert(!/pat@|Pat Doe/.test(all) && /manual queue/.test(a.sent[0].subject), all);
 });
 
+await check('a report held for missing searches is emailed right away, in plain words', async () => {
+  const a = capture();
+  await handleScannerAlert({ body: { kind: 'free_scan_held', request_id: 'req_gap', reason: 'search-gaps' }, headers: { 'x-pmb-alert-secret': 's3cret-value-123' }, env: ENV, alert: a });
+  assert(a.sent.length === 1, 'not emailed: ' + JSON.stringify(a.sent));
+  const text = a.sent[0].lines.join('\n');
+  assert(/held instead of going out with gaps/.test(text) && /2 and 6 hours/.test(text), text);
+});
+
 console.log(failed ? `\n${failed} scanner-alert check(s) failed` : '\nAll scanner-alert checks passed');
 process.exit(failed ? 1 : 0);
