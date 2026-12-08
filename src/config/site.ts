@@ -164,6 +164,6 @@ export const AUDIENCES = [
 /** Date shown on legal pages. Set to the launch date once counsel signs off. */
 export const LEGAL_UPDATED = {
   terms: '29 November 2026',
-  privacy: '30 November 2026',
-  cookies: '30 November 2026',
+  privacy: '8 December 2026',
+  cookies: '8 December 2026',
 } as const;
