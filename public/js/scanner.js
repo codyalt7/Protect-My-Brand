@@ -458,7 +458,7 @@
 
   // Personalize /thank-you only for what looks like a person's name: never for
   // a business context or a name with a company marker ("Acme Plumbing LLC").
-  var BUSINESS_MARKER = /(^|\s)(llc|l\.l\.c\.|inc\.?|corp\.?|co\.|ltd\.?|llp|pllc|company|group|agency|studio|clinic|&)(\s|$)|\d/i;
+  var BUSINESS_MARKER = /(^|\s)(llc|l\.l\.c\.|inc\.?|corp\.?|co\.|ltd\.?|llp|pllc|company|group|agency|studios?|clinic|dental|roofing|plumbing|realty|consulting|solutions|services|marketing|holdings|ventures|partners|my|the|of|and|for|your|our|&)(\s|$)|\d/i;
   function reportFirstName(subject) {
     if (currentPath() === 'business' || BUSINESS_MARKER.test(String(subject || ''))) return '';
     var token = String(subject || '').trim().split(/\s+/)[0] || '';

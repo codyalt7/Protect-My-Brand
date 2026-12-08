@@ -100,6 +100,7 @@ tr { break-inside: avoid; }
 
 /* Bottom line (page 1) */
 .bottom { display: grid; grid-template-columns: minmax(0, 1fr) 196px; margin-top: 14px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.bottom.solo { grid-template-columns: minmax(0, 1fr); }
 .bottom .bl-text { padding: 14px 18px; border-left: 5px solid var(--slate); }
 .bottom.serious .bl-text { border-left-color: var(--error); background: var(--error-soft); }
 .bottom.warn .bl-text { border-left-color: #d49b1c; background: var(--warn-soft); }
@@ -365,7 +366,7 @@ tr { break-inside: avoid; }
 </section>
 
 {{#bottom.show}}
-<section class="bottom {{bottom.tone}} avoid">
+<section class="bottom {{bottom.tone}}{{^bottom.plan}} solo{{/bottom.plan}} avoid">
   <div class="bl-text">
     <p class="eyebrow">The bottom line</p>
     <h2>{{bottom.headline}}</h2>

@@ -268,6 +268,10 @@ const breadcrumb = (url) => {
     return crumb;
   } catch { return url ?? ''; }
 };
+// Google often starts a snippet with the date ("Mar 31, 2021 — ..."); the result
+// already shows the date, so the snippet drops it.
+const LEAD_DATE = /^(?:[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]{2,8}\.? \d{4}|\d+ (?:minutes?|hours?|days?|weeks?|months?|years?) ago)\s*[—–-]\s*/;
+const snippetText = (snippet, hasDate) => (hasDate ? String(snippet ?? '').replace(LEAD_DATE, '') : String(snippet ?? ''));
 const shortDate = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso)) : '');
 const stars = (v) => Array.from({ length: 5 }, (_, i) => ({ fill: v >= i + 0.75 ? 'full' : v >= i + 0.25 ? 'half' : 'empty' }));
 const sourceChip = (url) => ({ url, label: host(url), ...siteIcon(host(url)) });
@@ -570,7 +574,7 @@ export function buildReportView(r, opts = {}) {
       ...siteIcon(name),
       crumb: res.url && !isAi ? breadcrumb(res.url) : '',
       date_label: shortDate(res.published_at),
-      snippet: res.snippet ?? '',
+      snippet: snippetText(res.snippet, !!res.published_at),
       has_rating: !!res.rating,
       rating_value: res.rating ? res.rating.value.toFixed(1) : '',
       rating_count: res.rating?.count != null ? `${res.rating.count} reviews` : '',
