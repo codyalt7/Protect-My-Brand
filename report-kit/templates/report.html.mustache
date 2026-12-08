@@ -168,7 +168,6 @@ tr { break-inside: avoid; }
 .serp-item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 6px 8px 4px; border-top: 1px solid #ecedef; border-left: 3px solid transparent; }
 .serp-item:first-child { border-top: 0; }
 .serp-item.is-flag { border-left-color: var(--error); background: linear-gradient(90deg, rgba(180,35,24,.045), transparent 60%); }
-.serp-item.is-dim .serp-body { opacity: .55; }
 .serp-item.is-lookalike { border-left-color: #d99a12; background: linear-gradient(90deg, rgba(217,154,18,.06), transparent 60%); }
 .tag-lookalike { background: #fdf5e4; color: #8a5a00; border-color: #f0dcae; }
 .lookalike { margin-top: 10px; padding: 10px 12px; border: 1px solid #f0dcae; border-left: 3px solid #d99a12; border-radius: 10px; background: #fffaf0; }
@@ -238,6 +237,9 @@ tr { break-inside: avoid; }
 .table .cap { caption-side: top; text-align: left; padding: 0 0 8px; font-size: 11px; color: var(--slate); }
 .table th { text-align: left; font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--slate); padding: 6px 8px; border-bottom: 1px solid var(--line-2); }
 .table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table td.c-neg { color: var(--error); font-weight: 700; }
+.table.searches { margin-top: 14px; }
+.table.cov td:nth-child(n+3), .table.searches td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
 .table tr:last-child td { border-bottom: 0; }
 /* AI answers, drawn like an assistant's answer: the question, the answer, its sources, then our check. */
 .aip { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: #fff; }
@@ -338,7 +340,7 @@ tr { break-inside: avoid; }
     <div class="meter"><i style="width:{{score.rep_meter}}%;background:{{score.rep_color}}"></i></div>
     <p class="sb-mean">{{score.rep_meaning}}</p>
     <p class="sb-conf">{{score.rep_confidence}} confidence</p>{{/score.rep_scored}}
-    {{^score.rep_scored}}<div class="sb-row"><p class="sb-v"><b style="color:#9fb0c6">–</b></p><span class="sb-band" style="background:#c9d4e3">Not scored: too few verified results</span></div>
+    {{^score.rep_scored}}<div class="sb-row"><p class="sb-v"><b style="color:#9fb0c6">–</b></p><span class="sb-band" style="background:#c9d4e3">Not scored yet</span></div>
     <p class="sb-mean">{{score.rep_meaning}}</p>{{/score.rep_scored}}
   </div>
   <div class="sb-col">
@@ -354,24 +356,18 @@ tr { break-inside: avoid; }
 </section>
 {{/score.show}}
 
-<section class="summary avoid">
-  {{^score.show}}<div class="counts"><ul>{{#counts}}<li class="{{cls}}"><span>{{label}}</span><b>{{n}}</b></li>{{/counts}}</ul></div>{{/score.show}}
-  <div class="summary-body">
-    <p class="eyebrow">Summary</p>
-    <h2>{{summary.headline}}</h2>
-    <p>{{summary.text}}</p>
-    {{#clean}}<p class="clean">No negative results identified within the searches performed.</p>{{/clean}}
-    {{#concern}}<p class="concern"><b>You told us:</b> {{concern}}</p>{{/concern}}
-  </div>
-</section>
+{{! One verdict (8 Dec 2026): the bottom line below says what the searches mean; the
+    scanner's own summary sentence is no longer shown beside it. }}
+{{^score.show}}<section class="summary avoid"><div class="counts"><ul>{{#counts}}<li class="{{cls}}"><span>{{label}}</span><b>{{n}}</b></li>{{/counts}}</ul></div></section>{{/score.show}}
 
 {{#bottom.show}}
-<section class="bottom {{bottom.tone}}{{^bottom.plan}} solo{{/bottom.plan}} avoid">
+<section class="bottom {{bottom.tone}}{{^bottom.plan}}{{^bottom.call_only}} solo{{/bottom.call_only}}{{/bottom.plan}} avoid">
   <div class="bl-text">
     <p class="eyebrow">The bottom line</p>
     <h2>{{bottom.headline}}</h2>
     <p>{{bottom.text}}</p>
     {{#bottom.worst}}<div class="worst"><p class="worst-k">The worst</p><p class="worst-t">“{{title}}”</p><p class="worst-w">{{where}}{{#site}} · {{site}}{{/site}}</p></div>{{/bottom.worst}}
+    {{#concern}}<p class="concern"><b>You told us:</b> {{concern}}</p>{{/concern}}
   </div>
   {{#bottom.plan}}<div class="bl-cta">
     <p class="bl-k">Recommended</p>
@@ -380,6 +376,12 @@ tr { break-inside: avoid; }
     {{#bottom.call_label}}<a class="bl-link" href="{{bottom.call_url}}">{{bottom.call_label}}</a>{{/bottom.call_label}}
     {{#trust.show}}<p class="bl-trust">{{trust.label}}</p>{{/trust.show}}
   </div>{{/bottom.plan}}
+  {{^bottom.plan}}{{#bottom.call_only}}<div class="bl-cta">
+    <p class="bl-k">Next step</p>
+    <p class="bl-plan">Confirm what’s yours</p>
+    <a class="bl-btn" href="{{url}}">{{label}} →</a>
+    <p class="bl-trust" style="color:#c9d4e3;font-weight:500">Then we recommend a plan, or tell you none is needed.</p>
+  </div>{{/bottom.call_only}}{{/bottom.plan}}
 </section>
 {{/bottom.show}}
 
@@ -409,7 +411,7 @@ tr { break-inside: avoid; }
     <div class="serp-tabs"><b>All</b><span>News</span><span>Images</span><span>Videos</span></div>
     <ol class="serp-list">
       {{#snapshot.rows}}
-      <li class="serp-item{{#dim}} is-dim{{/dim}}{{#flag}} is-flag{{/flag}}{{#lookalike}} is-lookalike{{/lookalike}}">
+      <li class="serp-item{{#flag}} is-flag{{/flag}}{{#lookalike}} is-lookalike{{/lookalike}}">
         <span class="serp-rank">{{pos_label}}</span>
         {{#is_ai}}
         <div class="serp-body aio">
@@ -442,7 +444,7 @@ tr { break-inside: avoid; }
       <li><span class="chip tag-positive">Positive</span> Helps you</li>
       <li><span class="chip tag-neutral">Neutral</span> Neither helps nor hurts</li>
       <li><span class="chip tag-negative">Negative</span> Hurts you</li>
-      <li><span class="chip tag-notyou">Not you</span> Someone with the same name; never counted against you</li>
+      <li><span class="chip tag-notyou">{{identity.not_you_label}}</span> {{identity.not_you_legend}}</li>
       <li><span class="chip tag-unresolved">Unresolved</span> We could not confirm it either way</li>
     </ul>
     <p><b>Reputation score:</b> how much of what people see about you is negative, out of 100 (higher is better). <b>Visibility:</b> how much of what people find is accurate and yours. <b>Can it be removed?</b> Each finding says whether it may qualify for removal, can be corrected, or can only be pushed down.</p>
@@ -457,8 +459,8 @@ tr { break-inside: avoid; }
   </div>
   <div class="card">
     <h3>Identity check</h3>
-    <p class="none">{{identity.confirmed}} results confirmed as yours. Same-name results are listed here and never counted against you.</p>
-    {{#identity.has_not_you}}<ul>{{#identity.not_you}}<li><b>Not you:</b> {{label}}</li>{{/identity.not_you}}</ul>{{#identity.not_you_more}}<p class="more">{{identity.not_you_more}}</p>{{/identity.not_you_more}}{{/identity.has_not_you}}
+    <p class="none">{{identity.intro}}</p>
+    {{#identity.has_not_you}}<ul>{{#identity.not_you}}<li><b>{{identity.not_you_label}}:</b> {{label}}</li>{{/identity.not_you}}</ul>{{#identity.not_you_more}}<p class="more">{{identity.not_you_more}}</p>{{/identity.not_you_more}}{{/identity.has_not_you}}
     {{#identity.lookalikes.length}}<div class="lookalike avoid">
       <p><b>Not you, but people can mistake it for you.</b> These pages are about someone else with your name, and they show up on page one when people search you. They aren't counted against you, and they can't be removed on your behalf. Pages and profiles that are clearly yours can rank above them.</p>
       <ul>{{#identity.lookalikes}}<li>{{#url}}<a href="{{url}}">{{title}}</a>{{/url}}{{^url}}{{title}}{{/url}} · {{where}}</li>{{/identity.lookalikes}}</ul>
@@ -468,7 +470,7 @@ tr { break-inside: avoid; }
 </section>
 
 <section class="section">
-  <div class="section-title"><h2>Findings, worst first</h2><span>{{findings_count}} detailed · every source linked</span></div>
+  <div class="section-title"><h2>Findings, worst first</h2><span>{{findings_count}}</span></div>
   {{#findings}}
   <article class="finding {{severity}} avoid">
     <div class="finding-head">
@@ -545,10 +547,15 @@ tr { break-inside: avoid; }
 
 <section class="section">
   <div class="section-title"><h2>Coverage and limits</h2><span>What we checked, and what we did not</span></div>
-  <table class="table">
+  <table class="table cov">
     <caption class="cap">{{meta.queries_count}} searches of your name were counted: {{meta.results_count}} results on {{meta.unique_urls}} unique pages (the same page can appear under several searches).</caption>
-    <thead><tr><th>Category</th><th>Status</th><th>Note</th></tr></thead>
-    <tbody>{{#coverage}}<tr><td>{{category_label}}</td><td><span class="chip st-{{status}}">{{status_label}}</span></td><td>{{note}}</td></tr>{{/coverage}}</tbody>
+    <thead><tr><th>Category</th><th>Status</th><th>Results seen</th><th>Yours</th><th>Negative about you</th></tr></thead>
+    <tbody>{{#coverage}}<tr><td>{{category_label}}{{#note}}<br><span class="muted small">{{note}}</span>{{/note}}</td><td><span class="chip st-{{status_class}}">{{status_label}}</span></td><td data-label="Seen">{{seen}}</td><td data-label="Yours">{{yours}}</td><td data-label="Negative about you" class="{{negative_class}}">{{negative}}</td></tr>{{/coverage}}</tbody>
+  </table>
+  <table class="table searches">
+    <caption class="cap">The searches we ran, and where your best result placed in each.</caption>
+    <thead><tr><th>Search</th><th>Results</th><th>Your best position</th></tr></thead>
+    <tbody>{{#searches}}<tr><td>{{query}}</td><td data-label="Results">{{results}}</td><td data-label="Your best">{{yours}}</td></tr>{{/searches}}</tbody>
   </table>
   {{#has_not_checked}}<p class="limits"><b>Not checked or not completed:</b> {{not_checked_text}}</p>{{/has_not_checked}}
   {{#has_not_verified}}<p class="limits"><b>Seen but not verified:</b> {{not_verified_text}}</p>{{/has_not_verified}}
@@ -560,7 +567,7 @@ tr { break-inside: avoid; }
     <p class="small muted">The two scores are kept apart: a thin presence lowers Visibility, never Reputation. Same-name results that are not you never count.</p>
   </div>
   {{/score.show}}
-  <p class="limits"><b>How this audit works:</b> we ran the searches listed above, read each source where it was accessible, matched results to you using the details you gave us, and classified each one. Search results change; this report reflects {{meta.completed_label}}. Private and confidential. {{brand.company}} · {{brand.site_host}} · {{brand.email}}</p>
+  <p class="limits"><b>How this audit works:</b> we ran the searches listed in the table above, read each source where it was accessible, matched results to you using the details you gave us, and classified each one. Search results change; this report reflects {{meta.completed_label}}. Private and confidential. {{brand.company}} · {{brand.site_host}} · {{brand.email}}</p>
   <p class="limits"><b>Limits.</b> A clean result is not proof that nothing negative exists; it covers only the searches listed. Allegations are reported as allegations. We do not infer identity from a name alone.</p>
 </section>
 
@@ -569,6 +576,7 @@ tr { break-inside: avoid; }
   <ul class="routes">
     {{#plan.routes}}<li><span><span class="chip route">{{route_label}}</span></span><span>{{reason}}{{#refs}}<span class="refs">Based on {{refs}}</span>{{/refs}}</span></li>{{/plan.routes}}
   </ul>
+  {{#clarify.show}}<div class="card" style="margin-top:12px"><h3>Before we recommend a plan</h3><p class="none">{{clarify.reason}}</p></div>{{/clarify.show}}
 
   {{#engagement.show}}
   <div class="offers-head"><h3>Your plan options</h3><span>{{#advisor.has_booking}}Not sure which fits? <a href="{{advisor.booking_url}}">{{advisor.call_label}}</a>{{/advisor.has_booking}}{{^advisor.has_booking}}Prices and terms match protectmybrand.com/pricing{{/advisor.has_booking}}</span></div>
@@ -592,26 +600,20 @@ tr { break-inside: avoid; }
 </section>
 
 <section class="section avoid">
-  <div class="section-title"><h2>What happens next</h2><span>From choosing a plan to your first monthly report</span></div>
+  <div class="section-title"><h2>What happens next</h2><span>{{next_steps_label}}</span></div>
   <ol class="nsteps">{{#next_steps}}<li><span class="n">{{n}}</span><div><b>{{title}}</b><p>{{text}}</p></div></li>{{/next_steps}}</ol>
 </section>
 
 <section class="section two avoid">
   <div class="card why">
-    <h3>Why ProtectMyBrand</h3>
-    <ul>{{#why_us}}<li><b>{{title}}.</b> {{text}}</li>{{/why_us}}</ul>
+    <h3>Why {{brand_name}}</h3>
+    <ul>{{#why_us}}<li><b>{{title}}.</b> {{text}}{{#url}} <a href="{{url}}">Read the reviews</a>{{/url}}</li>{{/why_us}}</ul>
   </div>
   <div class="card">
     <h3>Questions people ask</h3>
     {{#faq}}<p class="faq-q">{{q}}</p><p class="faq-a">{{a}}</p>{{/faq}}
   </div>
 </section>
-
-{{#clarify.show}}
-<section class="section avoid">
-  <div class="card"><h3>Before we recommend a plan</h3><p class="none">{{clarify.reason}}</p></div>
-</section>
-{{/clarify.show}}
 
 <section class="next avoid">
   <h2>Questions about anything in this report?</h2>

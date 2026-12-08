@@ -31,7 +31,7 @@ Version 1.2 (2 Dec 2026): R8b recommends Repair Core instead of Repair Intro wit
 | R7 | 2+ negative pages on page one, or any serious finding, or a negative in the top three | **Repair Core** |
 | R8a | Negatives exist, but none on page one | **Repair Intro**, no setup fee |
 | R8b | One negative page on page one, below the top three, not serious | **Repair Core** (rules v1.2; was Repair Intro with a page-one setup) |
-| R9a | Nothing negative about them, but bad press about a **different person or business with the same name** is on page one for their name (rules v1.1). The page must show the name (a different first name is not a look-alike), and results from our `site:` sweeps don't count | **Build Pro** when it's 2+ pages or one is in the top three; otherwise **Build Starter**. The report says plainly it isn't about them and can't be removed by them; their own pages can outrank it |
+| R9a | Nothing negative about them, but bad press about a **different person or business with the same name** is on page one for their name (rules v1.1). The page must show the name (a different first name is not a look-alike; a business name must appear whole, so "Protect Your Brand" is not "Protect My Brand"), and results from our sweeps (`site:` limits, or OR groups of checking words) don't count (8 Dec 2026) | **Build Pro** when it's 2+ pages or one is in the top three; otherwise **Build Starter**. The report says plainly it isn't about them and can't be removed by them; their own pages can outrank it |
 | R9 | Nothing negative, and Visibility under 40, or under 70 with presence gaps | **Build Starter** |
 | R10 | Nothing negative, and a strong presence | **Protect Managed**, labelled optional. The report says no work is needed |
 

@@ -17,12 +17,11 @@ Visibility: {{score.vis_value}}/100 ({{score.vis_band}}). {{score.vis_meaning}}
 {{/report_url}}{{#bottom.plan}}Recommended: {{bottom.plan}}
 {{bottom.cta_label}}: {{bottom.cta_url}}
 {{#bottom.call_label}}{{bottom.call_label}}: {{bottom.call_url}}
-{{/bottom.call_label}}{{/bottom.plan}}{{#trust.show}}{{trust.label}}
-{{/trust.show}}
-{{/bottom.show}}WHAT WE FOUND
-{{summary.headline}}
-{{summary.text}}
-
+{{/bottom.call_label}}{{#trust.show}}{{trust.label}}
+{{/trust.show}}{{/bottom.plan}}{{^bottom.plan}}{{#bottom.call_only}}Next step: confirm what’s yours. Then we recommend a plan, or tell you none is needed.
+{{label}}: {{url}}
+{{/bottom.call_only}}{{/bottom.plan}}
+{{/bottom.show}}WHAT THE SEARCHES FOUND
 {{#counts}}{{label}}: {{n}}
 {{/counts}}
 {{#clean}}

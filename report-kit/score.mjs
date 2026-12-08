@@ -29,8 +29,19 @@ export function positionWeight(res) {
  * complaint or directory sweeps) is a checking search too: nobody types it, and
  * it surfaces negatives by design.
  */
-/** A search limited to particular sites with "site:" (our court, complaint and directory sweeps). */
-export const isSweep = (query) => /(^|[\s(])site:/i.test(String(query));
+/**
+ * Our own sweeps: a search limited to particular sites with "site:" (court, complaint and
+ * directory sweeps), or one that groups checking words with OR ("Name (scam OR fraud OR
+ * ripoff)"). Nobody types these; they surface negatives by design. 8 Dec 2026: OR groups
+ * added, after a trademark-advice page on one counted as same-name bad press. An OR group
+ * counts only with a checking word in it, so it already weighed 0.5: scores don't change.
+ */
+export function isSweep(query) {
+  const q = String(query);
+  if (/(^|[\s(])site:/i.test(q)) return true;
+  const group = q.match(/\(([^)]*\sOR\s[^)]*)\)/);
+  return !!group && group[1].toLowerCase().split(/[^a-z0-9]+/).some((w) => MODIFIERS.includes(w));
+}
 
 export function queryWeight(query) {
   const q = String(query).toLowerCase();
@@ -42,9 +53,19 @@ export function queryWeight(query) {
 const fold = (v) => String(v ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const esc = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** The result's title or snippet shows this name ("Jordan Avery", "Jordan M. Avery", "J. Avery", "Avery, Jordan"). */
-export function showsName(res, name) {
+/**
+ * The result's title or snippet shows this name ("Jordan Avery", "Jordan M. Avery", "J. Avery",
+ * "Avery, Jordan"). A business name must appear whole ("Protect My Brand", or run together as
+ * "protectmybrand"): "Protect Your Brand" is a phrase, not the business (8 Dec 2026).
+ */
+export function showsName(res, name, auditType = 'personal') {
   const parts = fold(name).split(/[^a-z0-9']+/).filter(Boolean);
+  if (auditType === 'business' && parts.length > 1) {
+    const text = fold(`${res.title ?? ''} ${res.snippet ?? ''} ${res.url ?? ''}`);
+    const joined = parts.join('').replace(/'/g, '');
+    return new RegExp(`(^|[^a-z0-9])${parts.map(esc).join('[^a-z0-9]+')}([^a-z0-9]|$)`).test(text) ||
+      (joined.length >= 8 && text.includes(joined));
+  }
   if (parts.length < 2) return parts.length === 1 && new RegExp(`(^|[^a-z0-9])${esc(parts[0])}([^a-z0-9]|$)`).test(fold(`${res.title ?? ''} ${res.snippet ?? ''}`));
   const first = `(?:${esc(parts[0])}|${esc(parts[0][0])}\\.)`;
   const last = esc(parts[parts.length - 1]);
@@ -59,10 +80,10 @@ export function showsName(res, name) {
  * people type it; not our site: sweeps). The page must show the name, so a
  * "Cody Bass" story is never a look-alike for "Cody Alt".
  */
-export function isLookalike(res, name) {
+export function isLookalike(res, name, auditType = 'personal') {
   if (res.match !== 'not_you' || res.classification !== 'negative') return false;
   if (res.result_type === 'ai_overview') return true;
-  return !isSweep(res.query) && res.position != null && res.position <= 10 && showsName(res, name);
+  return !isSweep(res.query) && res.position != null && res.position <= 10 && showsName(res, name, auditType);
 }
 
 const SEVERITY_MULT = { high: 1.5, medium: 1, low: 0.75, info: 1 };

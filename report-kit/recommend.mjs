@@ -25,7 +25,7 @@ export function signals(r) {
   const missing = (r.presence ?? []).filter((p) => ['missing', 'inconsistent', 'outdated', 'incomplete'].includes(p.status)).length;
   // Look-alikes: bad press about someone else with the same name, on page one for a
   // search of this person's name. Never counted as theirs; a reason to outrank it.
-  const lookalikeRows = r.results.filter((x) => isLookalike(x, r.subject.name));
+  const lookalikeRows = r.results.filter((x) => isLookalike(x, r.subject.name, r.subject.audit_type));
   const lookalikes = new Set(lookalikeRows.map((x) => x.url ?? x.id)).size;
   const lookalikeTop3 = lookalikeRows.some((x) => x.result_type === 'ai_overview' || (x.position != null && x.position <= 3));
   const score = computeScore(r);
@@ -50,7 +50,7 @@ export function recommendPlan(r) {
 
   // R1. Identity first: too little is confirmed to recommend paid work.
   if (s.confirmed < 3 && s.unresolved >= s.confirmed) {
-    return { rule: 'R1', plan: null, reason: `Only ${plural(s.confirmed, 'result', 'results')} could be confirmed as yours and ${plural(s.unresolved, 'is', 'are')} unresolved. We confirm what is yours on a call before recommending any plan.` };
+    return { rule: 'R1', plan: null, reason: `${s.confirmed === 0 ? 'No results could be confirmed as yours yet' : `Only ${plural(s.confirmed, 'result', 'results')} could be confirmed as yours`}${s.unresolved ? `, and ${plural(s.unresolved, 'is', 'are')} unresolved` : ''}. We confirm what is yours on a call before recommending any plan.` };
   }
   // R2. An urgent, spreading issue goes to a person first.
   if (s.crisis) {

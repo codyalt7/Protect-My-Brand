@@ -194,6 +194,17 @@ export const SCREEN_CSS = `
   .table td:nth-child(n+3) { flex: 1 1 100%; }
   .table td:empty { display: none; }
   .table .cap { display: block; }
+  /* Coverage and searches: the counts sit on one line under the name. */
+  .table.cov td:nth-child(n+3), .table.searches td:nth-child(n+2) { flex: none; color: var(--slate); }
+  .table.cov td.c-neg { color: var(--error); }
+
+  /* Phones: nothing smaller than about 13px on screen, and links easy to tap (8 Dec 2026). */
+  .meta, .small, .more, .concern, .guide p, .guide-tags, .nsteps p, .faq-a, .top-card p, .lookalike p, .lookalike ul,
+  .worst-w, .sb-mean, .limits, .aip-note, .serp-snip, .table td, .sources td, .section-title span, .cap, .routes li, .card li, .card p { font-size: 12.5px; }
+  .chip, .eyebrow, .sb-k, .bl-k, .worst-k, .serp-rank, .aip-meta, .sb-conf, .sb-counts li span, .table th { font-size: 11px; }
+  .src-chip { padding-top: 8px; padding-bottom: 8px; }
+  .sources a, .lookalike a, .table a { display: inline-block; padding: 6px 0; }
+  .masthead .right span { font-size: 12px; overflow-wrap: anywhere; }
 }
 `;
 

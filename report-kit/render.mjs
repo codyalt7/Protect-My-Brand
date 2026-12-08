@@ -46,6 +46,9 @@ const CATEGORY = {
 };
 const COVERAGE = { found: 'Found', none_found: 'None found in checked scope', unverified: 'Unverified', not_applicable: 'Not applicable', not_checked: 'Not checked' };
 const PRESENCE = { found: 'Found', missing: 'Missing', incomplete: 'Incomplete', outdated: 'Outdated', inconsistent: 'Inconsistent', unknown: 'Unknown' };
+// A site or profile that exists (AI answers cite it, or the customer gave it) but did not
+// show up in the Google searches: in place, but not what people find (8 Dec 2026).
+const notRanking = (p) => p.status === 'found' && (p.ranking === false || /did not show up in/i.test(p.note ?? ''));
 const PROFILE = {
   found: 'Listing found', missing: 'No listing found', unclaimed_verified: 'Unclaimed (verified)', incomplete: 'Incomplete listing',
   duplicate: 'Duplicate listings', unknown: 'Status unknown', not_eligible: 'Not eligible', not_checked: 'Not checked',
@@ -277,10 +280,11 @@ const stars = (v) => Array.from({ length: 5 }, (_, i) => ({ fill: v >= i + 0.75 
 const sourceChip = (url) => ({ url, label: host(url), ...siteIcon(host(url)) });
 const assistantKind = (name = '') => (/google|gemini/i.test(name) ? 'google' : /chatgpt|openai/i.test(name) ? 'chatgpt' : /perplexity/i.test(name) ? 'perplexity' : /copilot|bing/i.test(name) ? 'copilot' : 'other');
 
-function tagFor(res) {
+function tagFor(res, biz = false) {
+  const notYou = biz ? 'Not yours' : 'Not you';
   if (res.match === 'not_you') return res.classification === 'negative'
-    ? { tag_label: 'Not you · negative', tag_class: 'tag-lookalike' }
-    : { tag_label: 'Not you', tag_class: 'tag-notyou' };
+    ? { tag_label: `${notYou} · negative`, tag_class: 'tag-lookalike' }
+    : { tag_label: notYou, tag_class: 'tag-notyou' };
   if (res.match === 'unresolved') return { tag_label: 'Unresolved', tag_class: 'tag-unresolved' };
   if (res.owned) return { tag_label: 'Yours', tag_class: 'tag-yours' };
   return { tag_label: res.classification[0].toUpperCase() + res.classification.slice(1), tag_class: `tag-${res.classification}` };
@@ -352,6 +356,20 @@ function bottomLineView(r, cfg, engagement, advisor) {
       ? `Nothing harmful about you, but bad press about ${other} shows up when people search ${nm}.`
       : `Nothing harmful about you, but ${s.lookalikes} negative pages about ${other} show up when people search ${nm}.`;
     text = `${s.lookalikes === 1 ? 'It isn’t' : 'They aren’t'} about you, and you can’t have ${s.lookalikes === 1 ? 'it' : 'them'} removed. But people who don’t know you can’t tell you apart. Pages and profiles that are clearly yours can rank above ${s.lookalikes === 1 ? 'it' : 'them'}, so people find you first.`;
+  } else if (s.confirmed === 0 && r.results.length) {
+    // Nothing found is theirs (8 Dec 2026): say so with the counts, not as a thin presence.
+    tone = 'warn';
+    const biz = r.subject.audit_type === 'business';
+    const searches = r.search.searches_run || r.search.queries.length;
+    const c = computeCounts(r.results);
+    const exists = (r.presence ?? []).filter(notRanking).length;
+    headline = `People who search ${displayName(r.subject.name)} don’t find you.`;
+    text = [
+      `None of the ${c.results} results across ${plural(searches, 'search', 'searches')} could be confirmed as ${biz ? 'your business' : 'you'}.`,
+      c.not_you > c.results / 2 ? (biz ? 'Google shows other businesses and pages that use the same words instead.' : 'Most are about other people with your name.') : '',
+      exists ? `Your ${exists === 1 ? 'site or profile exists' : 'site and profiles exist'}, but ${exists === 1 ? 'it doesn’t' : 'they don’t'} show up in these searches.` : '',
+      'Nothing harmful about you was found.',
+    ].filter(Boolean).join(' ');
   } else if (s.visibility < 70) {
     tone = 'warn';
     headline = r.subject.audit_type === 'business' ? 'Nothing harmful was found, but people find very little about your business.' : 'Nothing harmful was found, but people find very little about you.';
@@ -389,6 +407,8 @@ function bottomLineView(r, cfg, engagement, advisor) {
   const first = engagement.show ? engagement.first : null;
   return {
     show: true, tone, headline, text, worst, has_worst: !!worst,
+    // No plan yet (rule R1): the next step is the call, so put it beside the bottom line.
+    call_only: !first && advisor.has_booking ? { label: advisor.call_label, url: advisor.booking_url } : null,
     plan: first ? first.plan_name : '',
     cta_label: first ? first.cta_label : '',
     cta_url: first ? first.cta_url : '',
@@ -404,11 +424,24 @@ const NEXT_STEPS = [
   { title: 'You see every move', text: 'A monthly report with links and positions. No long-term contract; cancel anytime.' },
 ];
 
+// No plan yet (rule R1: too little confirmed as theirs): the call comes first.
+const CONFIRM_STEPS = (advisor) => [
+  { title: advisor.has_booking ? advisor.call_label : 'Reply to this report', text: 'We go through this report with you and confirm which sites, profiles and results are yours.' },
+  { title: 'We recommend a plan, or none', text: 'Once we know what is yours, we tell you what would help and what it costs. If nothing needs work, we say so.' },
+  { title: 'You decide', text: 'Nothing starts until you choose. Plans are billed monthly, with no long-term contract.' },
+];
+
+// When nothing negative about them was found, the removal question doesn't apply.
+const CLEAN_FAQ = (biz) => [
+  { q: biz ? 'Why doesn’t my business show up?' : 'Why don’t I show up?', a: `Search engines rank the pages they can tie to a name. When few pages clearly about ${biz ? 'your business' : 'you'} exist, or other pages use the same words, those rank instead. Pages and profiles you control, using your exact name, are how you show up first.` },
+  { q: 'Can you remove these results?', a: `Nothing negative about ${biz ? 'your business' : 'you'} was found, so there is nothing of yours to remove. The other results belong to someone else; what changes them is pages of yours that rank above them.` },
+];
+
 const REPORT_FAQ = [
   { q: 'Can you remove these results?', a: 'Some can be. Results that break a site’s own rules or the law may qualify for removal, and publishers can correct or update their pages; each finding above says which applies. Court records and official notices usually can’t be removed, but they can be pushed down below accurate results you control.' },
   { q: 'What happens if I do nothing?', a: 'Results like these usually stay where they are until something outranks them or the publisher changes them. The searches in this report show what people see today.' },
   { q: 'How long does it take?', a: 'Repair and presence work usually take months, and you see progress in every monthly report. We won’t promise a date, because search engines and publishers decide what moves.' },
-  { q: 'Is there a contract?', a: 'No long-term contract. Plans are billed monthly, and you can cancel anytime. Repair Private and Owner + Business are scoped in writing first.' },
+  { q: 'Is there a contract?', a: 'No long-term contract. Plans are billed monthly, and you can cancel anytime. Larger cases are scoped in writing before any work starts.' },
 ];
 
 /** PMB Reputation Score v1.0 (report-kit/SCORING.md), with its working shown. */
@@ -434,16 +467,21 @@ function scoreView(r, cfg) {
     Strong: `What people find when they search ${nm} is mostly positive or neutral.`,
   };
   const visColor = vis.value >= 70 ? '#3dd68c' : vis.value >= 40 ? '#f5b544' : '#ff7a66';
-  const visMeaning = vis.value >= 70 ? 'Most of what people find is yours.'
+  // The meaning follows what people actually find: with none of the top results theirs,
+  // "some of what people find is yours" would be false whatever the points say (8 Dec 2026).
+  const visMeaning = vis.owned === 0
+    ? `None of the top results for ${r.subject.audit_type === 'business' ? 'your business name' : 'your name'} ${vis.presence_found ? 'are yours. Your site and profiles exist, but other pages rank above them' : 'are yours, so other sites decide what people read'}.`
+    : vis.value >= 70 ? 'Most of what people find is yours.'
     : vis.value >= 40 ? 'Some of what people find is yours, but other sites still decide much of what they read.'
     : 'Little of what people find is yours, so other sites decide what they read about you.';
+  const counts0 = computeCounts(r.results);
   const meter = (v) => Math.max(3, Math.min(100, Math.round(v)));
   return {
     show: true,
     rep_color: rep.scored ? BAND_COLOR[rep.band] ?? '#9fb0c6' : '#9fb0c6',
     rep_meter: rep.scored ? meter(rep.value) : 0,
     rep_meter_rest: rep.scored ? 100 - meter(rep.value) : 100,
-    rep_meaning: rep.scored ? REP_MEANING[rep.band] ?? '' : 'Too few results could be confirmed as yours to score your reputation. Being absent online is never scored as a risk.',
+    rep_meaning: rep.scored ? REP_MEANING[rep.band] ?? '' : `${counts0.confirmed === 0 ? 'We couldn’t link any of the' : `We could link only ${counts0.confirmed} of the`} ${counts0.results} results to ${r.subject.audit_type === 'business' ? 'your business' : 'you'} yet, too few to score. Confirm what is yours and we can score it. Being absent online is never scored as a risk.`,
     vis_color: visColor,
     vis_meter: meter(vis.value),
     vis_meter_rest: 100 - meter(vis.value),
@@ -527,14 +565,20 @@ export function buildReportView(r, opts = {}) {
   const c = computeCounts(r.results);
   const findings = [...r.findings].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
   const numberOf = new Map(findings.map((f, i) => [f.id, i + 1]));
+  const biz = r.subject.audit_type === 'business';
+  const notYouLabel = biz ? 'Not yours' : 'Not you';
   const counts = [
     { label: 'Results', n: c.results, cls: '' },
     { label: 'Yours', n: c.confirmed, cls: '' },
-    { label: 'Positive', n: c.positive, cls: c.positive ? 'c-pos' : '' },
-    { label: 'Neutral', n: c.neutral, cls: '' },
-    { label: 'Negative', n: c.negative, cls: c.negative ? 'c-neg' : '' },
+    // Positive, neutral and negative count only results that are theirs; with none, the
+    // three zeros say nothing (8 Dec 2026).
+    ...(c.confirmed ? [
+      { label: 'Positive', n: c.positive, cls: c.positive ? 'c-pos' : '' },
+      { label: 'Neutral', n: c.neutral, cls: '' },
+      { label: 'Negative', n: c.negative, cls: c.negative ? 'c-neg' : '' },
+    ] : []),
     { label: 'Unresolved', n: c.unresolved, cls: '' },
-    { label: 'Not you', n: c.not_you, cls: '' },
+    { label: notYouLabel, n: c.not_you, cls: '' },
   ];
   const findingView = findings.map((f) => {
     const sources = f.evidence.map((id) => sourceRow(byId.get(id)));
@@ -579,20 +623,24 @@ export function buildReportView(r, opts = {}) {
       rating_value: res.rating ? res.rating.value.toFixed(1) : '',
       rating_count: res.rating?.count != null ? `${res.rating.count} reviews` : '',
       rating_stars: res.rating ? stars(res.rating.value) : [],
-      dim: res.match === 'not_you' && res.classification !== 'negative',
-      lookalike: isLookalike(res, r.subject.name),
+
+      lookalike: isLookalike(res, r.subject.name, r.subject.audit_type),
       flag: res.match === 'confirmed' && res.classification === 'negative',
-      ...tagFor(res),
+      ...tagFor(res, biz),
       // An AI Overview carries our check of what it says, the same label as in the AI section.
       ...(ai ? { tag_label: ASSESSMENT[ai.assessment], tag_class: `as-${ai.assessment}` } : {}),
     };
   });
   const snapCaptured = r.snapshot.rows.map((id) => byId.get(id)?.captured_at).filter(Boolean).sort()[0];
+  const snapNoneYours = r.snapshot.rows.length > 0 && r.snapshot.rows.every((id) => byId.get(id)?.match !== 'confirmed');
+  const snapNote = [r.snapshot.note ?? '', snapNoneYours ? `None of these results ${biz ? 'is your business' : 'could be confirmed as you'}.` : ''].filter(Boolean).join(' ');
   const subjectName = displayName(r.subject.name);
   const notYou = uniqueBy((r.identity?.not_you ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())), (x) => normKey(x.label));
   const unresolved = uniqueBy((r.identity?.unresolved ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())), (x) => normKey(x.label));
   const working = uniqueBy(r.working ?? [], (x) => normKey(x.title)).map((x) => ({ ...x, title: clip(x.title, 110), text: clip(x.text, 200) }));
-  const notVerified = uniqueBy((r.not_verified ?? []).filter((t) => !/^ai overview$/i.test(String(t).trim())), normKey);
+  // Unresolved results are already listed under Identity check; list only the rest here.
+  const listedUnresolved = new Set(unresolved.slice(0, 8).map((x) => normKey(x.label)));
+  const notVerified = uniqueBy((r.not_verified ?? []).filter((t) => !/^ai overview$/i.test(String(t).trim()) && !listedUnresolved.has(normKey(t))), normKey);
   const notChecked = (r.not_checked ?? []).filter((t) => !/checked, no results$/i.test(t)).map(notCheckedLabel);
   const applyUrl = cfg.apply_url || cfg.booking_url || `mailto:${cfg.email}?subject=${encodeURIComponent('Repair Private application')}`;
   const view = {
@@ -617,8 +665,10 @@ export function buildReportView(r, opts = {}) {
       unique_urls: c.unique_urls,
     },
     counts,
-    counts_row1: [counts[0], counts[1], counts[4]],
-    counts_row2: [counts[2], counts[3], counts[5]],
+    // Email: Results, Yours, Negative over Positive, Neutral, Unresolved; with nothing
+    // confirmed as theirs, one row of the four counts that mean something.
+    counts_row1: c.confirmed ? [counts[0], counts[1], counts[4]] : counts,
+    counts_row2: c.confirmed ? [counts[2], counts[3], counts[5]] : [],
     clean: c.negative === 0,
     summary: r.summary,
     concern: concernLabel(r.concern),
@@ -626,12 +676,12 @@ export function buildReportView(r, opts = {}) {
     top: findingView.filter((f) => f.severity !== 'info').slice(0, 3),
     top_cols: `c${Math.min(3, findingView.filter((f) => f.severity !== 'info').length)}`,
     snapshot: {
-      query: r.snapshot.query, rows: snapshotRows, note: r.snapshot.note ?? '', captured_label: dateTimeLabel(snapCaptured),
+      query: r.snapshot.query, rows: snapshotRows, note: snapNote, captured_label: dateTimeLabel(snapCaptured),
       // Where the search was run, so the reader knows which results page this is.
       where_label: [r.search?.engine ?? 'Google', r.search?.device ? r.search.device[0].toUpperCase() + r.search.device.slice(1) : '', displayPlace(r.search?.geo)].filter(Boolean).join(' · '),
     },
     findings: findingView,
-    findings_count: plural(findingView.length, 'finding', 'findings'),
+    findings_count: findingView.length ? `${plural(findingView.length, 'finding', 'findings')} detailed · every source linked` : '',
     has_working: !!working.length,
     working,
     working_count: working.length,
@@ -639,9 +689,14 @@ export function buildReportView(r, opts = {}) {
     first_working: working[0] ?? null,
     identity: {
       confirmed: c.confirmed,
-      lookalikes: r.results.filter((x) => isLookalike(x, r.subject.name))
+      intro: biz
+        ? `${plural(c.confirmed, 'result', 'results')} confirmed as your business. Results that are not yours are listed here and never counted against you.`
+        : `${plural(c.confirmed, 'result', 'results')} confirmed as yours. Same-name results are listed here and never counted against you.`,
+      not_you_label: notYouLabel,
+      not_you_legend: biz ? 'Another business, or a page that only shares the words in your name; never counted against you' : 'Someone with the same name; never counted against you',
+      lookalikes: r.results.filter((x) => isLookalike(x, r.subject.name, r.subject.audit_type))
         .filter((x, i, all) => all.findIndex((y) => (y.url ?? y.id) === (x.url ?? x.id)) === i)
-        .map((x) => ({ title: x.title, url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [x.position ? `#${x.position}` : '', `for “${humanQuery(x.query)}”`].filter(Boolean).join(' ') })),
+        .map((x) => ({ title: x.title, url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [x.url ? host(x.url) : '', x.position ? `#${x.position}` : '', `for “${humanQuery(x.query)}”`].filter(Boolean).join(' · ') })),
       has_not_you: !!notYou.length,
       not_you: notYou.slice(0, 8),
       not_you_more: notYou.length > 8 ? `and ${notYou.length - 8} more` : '',
@@ -650,7 +705,12 @@ export function buildReportView(r, opts = {}) {
       unresolved_more: unresolved.length > 8 ? `and ${unresolved.length - 8} more, listed under Coverage and limits` : '',
     },
     has_presence: !!r.presence?.length,
-    presence: (r.presence ?? []).map((p) => ({ ...p, status_label: PRESENCE[p.status], url_display: p.url ? urlDisplay(p.url) : '', note: p.note ?? '' })),
+    presence: (r.presence ?? []).map((p) => ({
+      ...p,
+      status: notRanking(p) ? 'incomplete' : p.status,
+      status_label: notRanking(p) ? 'Exists, not in search' : PRESENCE[p.status],
+      url_display: p.url ? urlDisplay(p.url) : '', note: p.note ?? '',
+    })),
     business_profile: r.business_profile
       ? {
           show: true,
@@ -679,7 +739,29 @@ export function buildReportView(r, opts = {}) {
         citations: uniqueBy((a.citations ?? []).map((u) => ({ url: u, url_display: urlDisplay(u), ...sourceChip(u) })), (c) => c.label).slice(0, 8),
       })),
     },
-    coverage: r.coverage.map((x) => ({ ...x, category_label: CATEGORY[x.category], status_label: COVERAGE[x.status], note: x.note ?? '' })),
+    // What each category held: results seen, how many are theirs, how many are negative
+    // about them. "None found in checked scope" alone read as "you have no website".
+    coverage: r.coverage.map((x) => {
+      const inCat = r.results.filter((y) => y.category === x.category);
+      const checked = x.status === 'found' || x.status === 'none_found';
+      const ai = x.category === 'ai';
+      return {
+        ...x, category_label: CATEGORY[x.category], note: x.note ?? '',
+        status_label: checked ? 'Checked' : COVERAGE[x.status],
+        status_class: checked ? 'found' : x.status,
+        seen: !checked ? '' : ai ? plural((r.ai_answers ?? []).length, 'answer', 'answers') : String(inCat.length),
+        yours: !checked || ai ? '' : String(inCat.filter((y) => y.match === 'confirmed').length),
+        negative: !checked || ai ? '' : String(inCat.filter((y) => y.match === 'confirmed' && y.classification === 'negative').length),
+        negative_class: inCat.some((y) => y.match === 'confirmed' && y.classification === 'negative') ? 'c-neg' : '',
+      };
+    }),
+    // Every search we ran, with the best place anything of theirs held.
+    searches: r.search.queries.map((q) => {
+      const rows = r.results.filter((y) => y.query === q && y.result_type !== 'ai_overview');
+      const mine = rows.filter((y) => y.match === 'confirmed' && y.position != null).sort((a, b) => a.position - b.position)[0];
+      // The search exactly as run (with quotes, OR groups and site: limits), so it can be repeated.
+      return { query: clip(q, 120), results: String(rows.length), yours: mine ? `#${mine.position}` : rows.length ? 'Not found' : 'No results' };
+    }),
     has_not_checked: !!notChecked.length,
     not_checked_text: listText(notChecked),
     has_not_verified: !!notVerified.length,
@@ -712,24 +794,30 @@ export function buildReportView(r, opts = {}) {
     pricing_url: cfg.pricing_url,
     // Email-only fields
     greeting: r.subject.audit_type === 'personal' && r.recipient.first_name ? `Hi ${displayName(r.recipient.first_name)},` : 'Hello,',
-    preheader: `${r.summary.headline} Your private report is ready.`,
+    preheader: '',
     report_url: opts.reportUrl ?? '',
     report_expires: opts.reportExpires ?? '',
     requested_label: r.search.started_at ? dateLabel(r.search.started_at) : '',
     address: cfg.physical_address || '[Company mailing address required]',
     address_class: cfg.physical_address ? '' : 'missing',
-    next_steps: NEXT_STEPS.map((x, i) => ({ ...x, n: i + 1 })),
+    next_steps: [],
     why_us: [
       { title: 'Evidence first', text: 'Every finding in this report links to its source, with the date and time we saw it.' },
       { title: 'Straight answers on removal', text: 'We tell you what can be removed and what can only be pushed down, before you pay.' },
       { title: 'No long-term contract', text: 'Plans are billed monthly. Cancel by email anytime: no notice period, no final invoice.' },
       { title: 'Proof of every move', text: 'Each month you see what changed, with links and positions.' },
-      ...(cfg.google_rating?.count ? [{ title: `Rated ${cfg.google_rating.rating} on Google`, text: `From ${cfg.google_rating.count} client reviews (as of ${cfg.google_rating.as_of}).` }] : []),
+      ...(cfg.google_rating?.count ? [{ title: `Rated ${cfg.google_rating.rating} on Google`, text: `From ${cfg.google_rating.count} client reviews (as of ${cfg.google_rating.as_of}).`, url: cfg.google_rating.url ?? '' }] : []),
     ],
     faq: REPORT_FAQ,
   };
+  view.next_steps = (view.clarify.show || !view.engagement.show ? CONFIRM_STEPS(view.advisor) : NEXT_STEPS).map((x, i) => ({ ...x, n: i + 1 }));
+  view.next_steps_label = view.clarify.show || !view.engagement.show ? 'What to do now' : 'From choosing a plan to your first monthly report';
+  if (!findingView.length && !view.identity.lookalikes.length) view.faq = [...CLEAN_FAQ(biz), ...REPORT_FAQ.slice(1).filter((x) => !/remove/i.test(x.q))];
+  view.brand_name = String(cfg.company ?? 'Protect My Brand').replace(/\s+LLC$/i, '');
+  view.rating_url = cfg.google_rating?.url ?? '';
   view.trust = cfg.google_rating?.count ? { show: true, label: `Rated ${cfg.google_rating.rating} on Google · ${cfg.google_rating.count} reviews`, url: cfg.google_rating.url ?? '' } : { show: false };
   view.bottom = bottomLineView(r, cfg, view.engagement, view.advisor);
+  view.preheader = `${view.bottom.headline} Your private report is ready.`;
   return view;
 }
 

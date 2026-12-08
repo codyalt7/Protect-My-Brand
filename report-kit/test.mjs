@@ -3,7 +3,7 @@
 // Needs dist/plans.json: run `npm run build` first. Run: npm run test:report
 import { readFileSync } from 'node:fs';
 import { validateReport, renderReport, renderConfirm, computeCounts, loadPlans } from './render.mjs';
-import { computeScore, isLookalike, legalMatters } from './score.mjs';
+import { computeScore, isLookalike, legalMatters, queryWeight } from './score.mjs';
 import { recommendPlan } from './recommend.mjs';
 import { checkReadiness } from './readiness.mjs';
 import { withScreenLayout, SCREEN_MARK } from './screen.mjs';
@@ -82,7 +82,7 @@ await check('score v1.1: computed from evidence, capped by serious findings peop
   const t = computeScore(thin);
   assert(!t.reputation.scored && t.reputation.band === 'Not scored', 'thin presence was scored as a reputation risk');
   const tv = await renderReport(thin);
-  assert(tv.files['report.html'].includes('Not scored: too few verified results'), 'not-scored label missing');
+  assert(tv.files['report.html'].includes('Not scored yet'), 'not-scored label missing');
 });
 
 await check('score v1.1 page one: AI answers that repeat a finding count, site sweeps do not; look-alikes need the same name and are never from a sweep', async () => {
@@ -110,6 +110,14 @@ await check('score v1.1 page one: AI answers that repeat a finding count, site s
   assert(!isLookalike(row('Mayor Someone Else found guilty', name), name), 'a different name is not a look-alike');
   assert(!isLookalike(row(`${name} sued in Ohio`, `${name} (site:courtlistener.com)`), name), 'a sweep result is not a look-alike');
   assert(!isLookalike(row(`${name} sued in Ohio`, name, 14), name), 'page two is not a look-alike');
+  assert(!isLookalike(row(`${name} sued in Ohio`, `${name} (scam OR fraud OR ripoff)`), name), 'an OR-group checking sweep is not a look-alike');
+  assert(queryWeight(`${name} (Miami OR Florida)`) === 1, 'an OR group without checking words changed weight');
+  // Business names (8 Dec 2026): the whole name, not a phrase that shares its first and last word.
+  const biz = 'Protect My Brand';
+  assert(!isLookalike(row('Take These 5 Steps to Protect Your Brand Under New Rules', biz, 2), biz, 'business'), '"Protect Your Brand" read as the business');
+  assert(isLookalike(row('Protect My Brand LLC sued by customers', `${biz} lawsuit`, 2), biz, 'business'), 'the business name itself missed');
+  assert(isLookalike({ ...row('Complaints about protectmybrand', biz, 3), url: 'https://example.com/protectmybrand' }, biz, 'business'), 'run-together name missed');
+  assert(isLookalike(row('Protect Your Brand fraud case', biz, 2), biz), 'personal rule changed');
 });
 
 await check('score v1.2: every legal matter lowers the ceiling (one 69, two 49, three or more 29); grouped court records count each', async () => {
@@ -233,7 +241,7 @@ await check('clarity: page-1 bottom line with next step, removal labels, reading
   assert(html.includes('What this could cost you:'), 'impact heading missing');
   assert(p1.includes('Rated 5.0 on Google · 13 reviews') && html.includes('From 13 client reviews'), 'Google rating missing');
   assert(files['email-report.html'].includes('Rated 5.0 on Google · 13 reviews'), 'Google rating missing from email');
-  for (const part of ['How to read this report', 'What happens next', 'Why ProtectMyBrand', 'Questions people ask', 'Can you remove these results?']) assert(html.includes(part), `missing section: ${part}`);
+  for (const part of ['How to read this report', 'What happens next', 'Why Protect My Brand', 'Questions people ask', 'Can you remove these results?']) assert(html.includes(part), `missing section: ${part}`);
   const personalHtml = (await renderReport(personal)).files['report.html'];
   assert(personalHtml.replace(/&#39;/g, "'").includes("Can't be removed; can be pushed down"), 'not-removable label missing');
   assert(files['email-report.html'].includes('The bottom line') && files['email-report.html'].includes('What happens next'), 'email clarity sections missing');
@@ -318,6 +326,36 @@ await check('screen layout: the web report has a viewport tag and the screen lay
   assert(withScreenLayout(html) === html, 'adding the layer twice changed the page');
   const old = html.replace(/<meta name="viewport"[^>]*>\n<style id="pmb-screen-v1">[\s\S]*?<\/style>\n/, '');
   assert(!old.includes(SCREEN_MARK) && withScreenLayout(old).split(SCREEN_MARK).length === 2, 'a stored report without the layer does not get it');
+});
+
+await check('nothing found is theirs (8 Dec 2026): one plain verdict with counts, a call as the next step, no plan steps, the searches listed', async () => {
+  const none = clone(business);
+  for (const x of none.results) { x.match = 'not_you'; x.classification = 'neutral'; x.owned = false; }
+  none.findings = []; none.plan.routes = [{ route: 'build', reason: 'Build pages you control.' }]; delete none.engagement;
+  none.identity = { ...none.identity, unresolved: [] };
+  none.presence = [{ asset: 'Website', status: 'found', url: 'https://example.com/', note: 'AI answers cite your site, but it did not show up in the Google searches.' }];
+  none.summary = { headline: 'SCANNER SUMMARY HEADLINE', text: 'scanner summary text' };
+  const { files } = await renderReport(none);
+  const html = files['report.html']; const txt = files['email-report.txt'];
+  const name = none.subject.name;
+  assert(html.includes(`People who search ${name} don’t find you.`) && txt.includes(`People who search ${name} don’t find you.`), 'verdict missing');
+  assert(html.includes(`None of the ${none.results.length} results across`), 'verdict has no counts');
+  assert(!html.includes('SCANNER SUMMARY HEADLINE') && !txt.includes('SCANNER SUMMARY HEADLINE'), 'a second verdict is still shown');
+  const band = html.slice(html.indexOf('class="scoreband'), html.indexOf('</section>', html.indexOf('class="scoreband')));
+  assert(!/<span>(Positive|Neutral|Negative)<\/span>/.test(band) && band.includes('<span>Not yours</span>'), 'empty sentiment counts or the wrong label in the score band');
+  assert(html.includes('Exists, not in search'), 'a site AI cites but search does not show is marked Found');
+  assert(html.includes('None of these results is your business.'), 'snapshot caption missing');
+  assert(html.includes('What to do now') && !html.includes('Start the plan below') && !txt.includes('Start the plan below'), 'plan steps shown without a plan');
+  assert(html.includes('Confirm what’s yours') && txt.includes('Next step: confirm what’s yours.'), 'no call as the next step');
+  assert(html.includes('Why doesn’t my business show up?') && !html.includes('each finding above says which applies'), 'FAQ does not fit a clean audit');
+  for (const q of none.search.queries) assert(html.includes(q.replace(/&/g, '&amp;').replace(/"/g, '&quot;').slice(0, 60)), `search not listed: ${q}`);
+  assert(!html.includes('is-dim'), 'snapshot rows still faded');
+});
+
+await check('a report with findings keeps its plan steps and removal FAQ', async () => {
+  const { files } = await renderReport(personal);
+  assert(files['report.html'].includes('Start the plan below') && files['report.html'].includes('each finding above says which applies'), 'plan steps or removal FAQ lost');
+  assert(!files['report.html'].includes('What to do now'), 'call-first steps shown with a plan');
 });
 
 console.log(failed ? `\n${failed} report-kit check(s) failed` : '\nAll report-kit checks passed');

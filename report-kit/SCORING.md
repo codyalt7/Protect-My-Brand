@@ -1,6 +1,6 @@
-# PMB Reputation Score: method v1.1
+# PMB Reputation Score: method v1.2
 
-**Status: v1.1 approved by Cody, 2 Dec 2026 (v1.0 approved 29 Nov 2026).** Implemented in [`score.mjs`](score.mjs) and shown on every audit report and report email.
+**Status: v1.2 approved by Cody, 2 Dec 2026 (v1.1 approved 2 Dec 2026, v1.0 approved 29 Nov 2026).** Implemented in [`score.mjs`](score.mjs) and shown on every audit report and report email.
 
 This meets the Final Handoff §09 rule ("validate weights, denominators, evidence, missing data and applicability; separate visibility from reputation risk; never penalize someone simply for being absent online").
 
