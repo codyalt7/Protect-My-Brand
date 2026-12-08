@@ -27,7 +27,11 @@ const CONVERSION = 'AW-16453829164/OSawCO70iYIdEKyE5qU9';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain', '.xml': 'application/xml' };
 
 const TURNSTILE_STUB = `window.turnstile = {
-  render: function (el, opts) { if (!window.__noCaptcha) setTimeout(function () { opts.callback('test-turnstile-token'); }, window.__captchaDelay || 20); return 'w1'; },
+  render: function (el, opts) {
+    if (window.__captchaError) { setTimeout(function () { opts['error-callback'](window.__captchaError); }, 20); return 'w1'; }
+    if (!window.__noCaptcha) setTimeout(function () { opts.callback('test-turnstile-token'); }, window.__captchaDelay || 20);
+    return 'w1';
+  },
   reset: function () {}
 };`;
 
@@ -52,7 +56,7 @@ function serve(route, url) {
   return route.fulfill({ status: 200, contentType: TYPES[extname(file)] || 'application/octet-stream', body: readFileSync(file) });
 }
 
-async function setup(browser, { host = PROD, intake, consent = 'granted' } = {}) {
+async function setup(browser, { host = PROD, intake, consent = 'granted', turnstile = 'stub' } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/New_York' });
   const log = { intake: [], lead: [], external: [], tagLoads: [], unexpected: [] };
   await context.addInitScript(RECORDER);
@@ -72,6 +76,7 @@ async function setup(browser, { host = PROD, intake, consent = 'granted' } = {})
       if (reply === 'network') return route.abort('failed');
       return route.fulfill({ status: reply.status || 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(reply.json || {}) });
     }
+    if (origin === 'https://challenges.cloudflare.com' && turnstile === 'abort') return route.abort('blockedbyclient');
     if (origin === 'https://challenges.cloudflare.com') return route.fulfill({ status: 200, contentType: 'text/javascript', body: TURNSTILE_STUB });
     if (origin === 'https://www.googletagmanager.com' || origin === 'https://bzrcdn.openai.com') {
       log.tagLoads.push(url.href);
@@ -239,11 +244,53 @@ await test('Validation: missing consent and missing Turnstile both block submit'
   assert(/authorize the search/.test(await page.textContent('#formValidationMessage')), 'consent error missing');
   await page.evaluate(() => { window.__noCaptcha = true; });
   const { page: page2, log: log2 } = await setup(browser, { intake: accepted });
-  await page2.addInitScript('window.__noCaptcha = true');
+  await page2.addInitScript('window.__noCaptcha = true; window.PMB_DEBUG_EVENTS = []');
   await page2.goto(PROD + '/free-scan');
   await fillAndSubmit(page2, { name: 'Jordan Lee' });
   await page2.waitForSelector('#captchaMessage:not([hidden])');
   assert(log.intake.length === 0 && log2.intake.length === 0, 'intake was called despite blocking errors');
+  const failed = await page2.evaluate(() => window.PMB_DEBUG_EVENTS.filter((e) => e[0] === 'scan_check_failed').map((e) => e[1].reason));
+  assert(failed.join(',') === 'blocked_submit', 'blocked submit not counted once: ' + failed.join(','));
+});
+
+await test('GA4 funnel: step 2 and a failed security check are each counted once per visitor, with the reason', async (browser) => {
+  const reached = async (page) => page.evaluate(() => window.PMB_DEBUG_EVENTS.filter((e) => e[0] === 'scan_reached_step_2').length);
+  const failures = async (page) => page.evaluate(() => window.PMB_DEBUG_EVENTS.filter((e) => e[0] === 'scan_check_failed').map((e) => e[1]));
+  const toStep2 = async (page) => {
+    await choosePathIfNeeded(page);
+    await page.fill('#scanSubject', 'Jordan Lee');
+    await page.fill('#scanEmail', 'test@example.com');
+    await page.click('[data-next]');
+    await page.waitForSelector('#scanCity', { state: 'visible' });
+    await page.waitForTimeout(150);
+  };
+  // Passing check: step 2 counted once even after going back and forward; no failure.
+  const ok = await setup(browser, { intake: accepted });
+  await ok.page.addInitScript('window.PMB_DEBUG_EVENTS = []');
+  await ok.page.goto(PROD + '/free-scan');
+  await toStep2(ok.page);
+  await ok.page.click('[data-back]');
+  await ok.page.click('[data-next]');
+  await ok.page.waitForTimeout(150);
+  assert(await reached(ok.page) === 1, 'step 2 not counted exactly once');
+  assert((await failures(ok.page)).length === 0, 'failure counted on a passing check');
+  // Cloudflare error: counted once with its code.
+  const err = await setup(browser, { intake: accepted });
+  await err.page.addInitScript("window.PMB_DEBUG_EVENTS = []; window.__captchaError = '110200'");
+  await err.page.goto(PROD + '/free-scan');
+  await toStep2(err.page);
+  await err.page.waitForSelector('#captchaMessage:not([hidden])');
+  const e1 = await failures(err.page);
+  assert(e1.length === 1 && e1[0].reason === 'error' && e1[0].error_code === '110200', 'error not counted: ' + JSON.stringify(e1));
+  // The check never loads (blocked script).
+  const blocked = await setup(browser, { intake: accepted, turnstile: 'abort' });
+  await blocked.page.addInitScript('window.PMB_DEBUG_EVENTS = []');
+  await blocked.page.goto(PROD + '/free-scan');
+  await toStep2(blocked.page);
+  await blocked.page.waitForTimeout(300);
+  const b1 = await failures(blocked.page);
+  assert(b1.length === 1 && b1[0].reason === 'script_blocked', 'blocked script not counted: ' + JSON.stringify(b1));
+  for (const s of [ok, err, blocked]) assert(s.log.intake.length === 0, 'intake called');
 });
 
 await test('Clicking before the security check finishes still submits once it passes (no second click)', async (browser) => {

@@ -35,6 +35,28 @@
     try { if (typeof window.pmbTrack === 'function') window.pmbTrack(name, params || {}); } catch (_) {}
   }
 
+  // Funnel events that count people, not repeats: sent at most once per form
+  // session (a page load, or each time the audit dialog opens).
+  var sentOnce = {};
+  function trackOnce(name, params) {
+    if (sentOnce[name]) return;
+    sentOnce[name] = true;
+    track(name, params);
+  }
+
+  // The security check failed for this visitor (GA4: pmb_scan_check_failed).
+  // reason: error (Cloudflare reported an error), timeout (no pass after 20 s),
+  // script_blocked (the check never loaded), blocked_submit (they pressed the
+  // final button without a pass). Only the first reason in a session is sent.
+  function captchaFailed(reason, code) {
+    trackOnce('scan_check_failed', {
+      scan_variant: variant,
+      reason: reason,
+      error_code: code ? String(code).slice(0, 16) : '',
+      page_path: window.location.pathname
+    });
+  }
+
   function newSubmissionId() {
     if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
     var bytes = new Uint8Array(24);
@@ -189,7 +211,10 @@
     var bar = root.querySelector('[data-part-bar]');
     if (label) label.textContent = 'Step ' + number + ' of 2';
     if (bar) bar.style.setProperty('--p', number === 1 ? '50%' : '100%');
-    if (number === 2) ensureTurnstile();
+    if (number === 2) {
+      ensureTurnstile();
+      trackOnce('scan_reached_step_2', { scan_variant: variant, page_path: window.location.pathname });
+    }
     if (focus !== false) {
       var first = form.querySelector('.scan-part[data-part="' + number + '"] input, .scan-part[data-part="' + number + '"] select');
       if (number === 1 && form.elements.subject.value.trim()) first = form.elements.email;
@@ -211,6 +236,7 @@
     if (options.variant) setVariant(options.variant);
     if (options.path) setPath(options.path);
     state.subject = value || form.elements.subject.value.trim();
+    sentOnce = {};
     state.submissionId = newSubmissionId();
     state.requestId = null;
     state.scanSessionToken = null;
@@ -393,6 +419,7 @@
       submitting = false;
     }
     if (config.intakeUrl && !state.captchaToken) {
+      captchaFailed('blocked_submit');
       setCaptchaMessage('Please complete the security check before starting your audit.', false);
       var host = document.getElementById('turnstileWidget');
       if (host) host.classList.add('invalid');
@@ -816,6 +843,7 @@
       if (ticket !== captchaWatch || state.captchaToken) return;
       var host = document.getElementById('turnstileWidget');
       if (!host || host.hidden || host.offsetParent === null) return;
+      captchaFailed('timeout');
       showCaptchaRetry();
     }, 20000);
   }
@@ -839,7 +867,8 @@
         releaseCaptchaWaiters();
         showCaptchaRetry();
       },
-      'error-callback': function () {
+      'error-callback': function (code) {
+        captchaFailed('error', code);
         state.captchaToken = null;
         releaseCaptchaWaiters();
         showCaptchaRetry();
@@ -870,6 +899,7 @@
       script.async = true;
       script.defer = true;
       script.setAttribute('data-pmb-turnstile', '1');
+      script.addEventListener('error', function () { captchaFailed('script_blocked'); }, { once: true });
       document.head.appendChild(script);
     }
     script.addEventListener('load', render, { once: true });
