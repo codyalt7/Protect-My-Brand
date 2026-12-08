@@ -281,7 +281,8 @@ const sourceChip = (url) => ({ url, label: host(url), ...siteIcon(host(url)) });
 const assistantKind = (name = '') => (/google|gemini/i.test(name) ? 'google' : /chatgpt|openai/i.test(name) ? 'chatgpt' : /perplexity/i.test(name) ? 'perplexity' : /copilot|bing/i.test(name) ? 'copilot' : 'other');
 
 function tagFor(res, biz = false) {
-  const notYou = biz ? 'Not yours' : 'Not you';
+  // Business audits: a page that only uses the words in the name is "Not about you".
+  const notYou = res.not_you_reason === 'unrelated' ? 'Not about you' : biz ? 'Not yours' : 'Not you';
   if (res.match === 'not_you') return res.classification === 'negative'
     ? { tag_label: `${notYou} · negative`, tag_class: 'tag-lookalike' }
     : { tag_label: notYou, tag_class: 'tag-notyou' };
@@ -366,7 +367,11 @@ function bottomLineView(r, cfg, engagement, advisor) {
     headline = `People who search ${displayName(r.subject.name)} don’t find you.`;
     text = [
       `None of the ${c.results} results across ${plural(searches, 'search', 'searches')} could be confirmed as ${biz ? 'your business' : 'you'}.`,
-      c.not_you > c.results / 2 ? (biz ? 'Google shows other businesses and pages that use the same words instead.' : 'Most are about other people with your name.') : '',
+      c.not_you > c.results / 2
+        ? (!biz ? 'Most are about other people with your name.'
+          : r.results.filter((x) => x.not_you_reason === 'unrelated').length > c.not_you / 2 ? 'Google shows pages that only use the words in your name instead.'
+          : 'Google shows other businesses and pages that use the same words instead.')
+        : '',
       exists ? `Your ${exists === 1 ? 'site or profile exists' : 'site and profiles exist'}, but ${exists === 1 ? 'it doesn’t' : 'they don’t'} show up in these searches.` : '',
       'Nothing harmful about you was found.',
     ].filter(Boolean).join(' ');
@@ -704,6 +709,9 @@ export function buildReportView(r, opts = {}) {
       unresolved: unresolved.slice(0, 8),
       unresolved_more: unresolved.length > 8 ? `and ${unresolved.length - 8} more, listed under Coverage and limits` : '',
     },
+    // Star ratings people see next to results that are theirs (review sites, listings).
+    ratings: uniqueBy(r.results.filter((x) => x.rating && x.match === 'confirmed' && x.url), (x) => host(x.url))
+      .map((x) => ({ site: siteName(x), url: x.url, url_display: urlDisplay(x.url), value: x.rating.value.toFixed(1), count: x.rating.count != null ? String(x.rating.count) : 'Not shown' })),
     has_presence: !!r.presence?.length,
     presence: (r.presence ?? []).map((p) => ({
       ...p,

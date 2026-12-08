@@ -510,6 +510,11 @@ tr { break-inside: avoid; }
     <thead><tr><th>Asset</th><th>Status</th><th>Detail</th></tr></thead>
     <tbody>{{#presence}}<tr><td>{{asset}}</td><td><span class="chip st-{{status}}">{{status_label}}</span></td><td>{{note}}{{#url}} <a href="{{url}}">{{url_display}}</a>{{/url}}</td></tr>{{/presence}}</tbody>
   </table>
+  {{#ratings.length}}<table class="table searches">
+    <caption class="cap">Ratings people see next to your results.</caption>
+    <thead><tr><th>Where</th><th>Rating</th><th>Reviews</th></tr></thead>
+    <tbody>{{#ratings}}<tr><td><a href="{{url}}">{{site}}</a></td><td data-label="Rating">{{value}} / 5</td><td data-label="Reviews">{{count}}</td></tr>{{/ratings}}</tbody>
+  </table>{{/ratings.length}}
 </section>
 {{/has_presence}}
 

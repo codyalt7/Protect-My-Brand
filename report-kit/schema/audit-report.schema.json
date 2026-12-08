@@ -296,6 +296,13 @@
           "snippet_only": {
             "type": "boolean",
             "description": "True when only the search snippet was read (the source was inaccessible)."
+          },
+          "not_you_reason": {
+            "enum": [
+              "same_name",
+              "unrelated"
+            ],
+            "description": "Business audits: why a not_you result is not the subject. same_name: another business with the name. unrelated: the page never names the business, only the words in its name."
           }
         },
         "if": {
@@ -549,6 +556,10 @@
           },
           "note": {
             "type": "string"
+          },
+          "ranking": {
+            "type": "boolean",
+            "description": "false when the asset exists but did not show up in the Google searches."
           }
         }
       }

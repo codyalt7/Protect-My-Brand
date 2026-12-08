@@ -352,6 +352,23 @@ await check('nothing found is theirs (8 Dec 2026): one plain verdict with counts
   assert(!html.includes('is-dim'), 'snapshot rows still faded');
 });
 
+await check('scanner fields (8 Dec 2026): ranking=false shows "Exists, not in search", unrelated pages say "Not about you", ratings of their results listed', async () => {
+  const r = clone(business);
+  r.presence = [{ asset: 'Website', status: 'found', url: 'https://example.com/', ranking: false }];
+  const other = r.results.find((x) => x.match === 'not_you') ?? r.results[0];
+  Object.assign(other, { match: 'not_you', classification: 'neutral', not_you_reason: 'unrelated' });
+  if (!r.snapshot.rows.includes(other.id)) r.snapshot.rows[r.snapshot.rows.length - 1] = other.id;
+  const mine = r.results.find((x) => x.match === 'confirmed' && x.url);
+  mine.rating = { value: 4.6, count: 31 };
+  const { validateReport: v } = await import('./render.mjs');
+  const { errors } = v(r);
+  assert(!errors.length, 'new fields refused: ' + errors.join('; '));
+  const html = (await renderReport(r)).files['report.html'];
+  assert(html.includes('Exists, not in search'), 'ranking=false not shown');
+  assert(html.includes('Not about you'), 'unrelated label missing');
+  assert(html.includes('4.6 / 5') && html.includes('>31<'), 'rating of their own result missing');
+});
+
 await check('a report with findings keeps its plan steps and removal FAQ', async () => {
   const { files } = await renderReport(personal);
   assert(files['report.html'].includes('Start the plan below') && files['report.html'].includes('each finding above says which applies'), 'plan steps or removal FAQ lost');
