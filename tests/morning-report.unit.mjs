@@ -45,7 +45,7 @@ await check('report: audits requested and delivered, time to the customer, score
   const r = await buildMorningReport({ db, now: NOW, env: {} });
   const text = r.lines.join('\n');
   assert(/Requested: 3 \(2 personal, 1 business\)/.test(text), text);
-  assert(/Delivered: 2\. Time to the customer: median 11 min, slowest 14 min/.test(text), text);
+  assert(/Delivered: 2\. Time to the customer: median 11 min, slowest 14 min, 2 over 5 min \(1 over 10 min\)/.test(text), text);
   assert(/Not delivered yet: 1 \(cccccccc/.test(text), text);
   assert(/Reputation scores: 29 to 92/.test(text) && /Repair Plus 1/.test(text) && /Build Pro 1/.test(text), text);
   assert(/SCANNER\nNo errors\.\nDaily check: passed\./.test(text), text);
