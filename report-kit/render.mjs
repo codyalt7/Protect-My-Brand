@@ -94,7 +94,7 @@ export const displayName = (s) => { const t = String(s ?? '').trim(); return t &
 const displayPlace = (s) => String(s ?? '').split(',').map((part) => { const t = part.trim(); return /^[A-Za-z]{2}$/.test(t) ? t.toUpperCase() : displayName(t); }).filter(Boolean).join(', ');
 /** AI answers arrive as markdown, with images, footnote links and Google's highlight markers. */
 export function cleanAiText(s) {
-  return String(s ?? '')
+  return wholeSentences(String(s ?? '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\(\s*\[[^\]]*\]\(https?:[^)]*\)\s*\)/g, '')
     .replace(/\[\[?\d+\]?\]\(https?:[^)]*\)/g, '')
@@ -108,8 +108,26 @@ export function cleanAiText(s) {
     .replace(/(^|\s)#{1,6}\s+/g, '$1')
     .replace(/\s+([.,;:])/g, '$1')
     .replace(/\s{2,}/g, ' ')
-    .trim();
+    .trim());
 }
+/** A cut-off excerpt ("- Other review…") ends at its last full sentence instead (9 Dec 2026). */
+function wholeSentences(t) {
+  if (!/(?:…|\.{3})$/.test(t)) return t;
+  const body = t.replace(/\s*(?:…|\.{3})$/, '');
+  let end = -1;
+  for (const m of body.matchAll(/[.!?]["”’)]?(?=\s|$)/g)) end = m.index + m[0].length;
+  return end >= body.length * 0.4 ? body.slice(0, end) : t;
+}
+/** A search named in a sentence: the readable words, and the sites it was limited to (9 Dec 2026:
+ * a terms page found by a Glassdoor/Indeed search read as #2 for the plain name). */
+const searchFor = (q) => {
+  const sites = [...String(q ?? '').matchAll(/site:([^\s)]+)/gi)].map((m) => m[1].replace(/^www\./, ''));
+  const on = sites.slice(0, 3);
+  const where = on.length > 1 ? `${on.slice(0, -1).join(', ')} or ${on[on.length - 1]}` : on[0];
+  return `for “${humanQuery(q)}”${where ? ` on ${where}` : ''}`;
+};
+/** A title Google cut short ("Scan ...") ends in one ellipsis, so a period is never added after it. */
+const cutTitle = (t, n) => clip(String(t ?? '').replace(/\s*(?:…|\.{3,})\s*$/, '…'), n);
 /** '"jane doe" (arrested OR mugshot OR DUI)' -> 'jane doe arrested'. Site filters are dropped. */
 export function humanQuery(q) {
   return String(q ?? '')
@@ -279,6 +297,9 @@ const snippetText = (snippet, hasDate) => (hasDate ? String(snippet ?? '').repla
 const shortDate = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso)) : '');
 const stars = (v) => Array.from({ length: 5 }, (_, i) => ({ fill: v >= i + 0.75 ? 'full' : v >= i + 0.25 ? 'half' : 'empty' }));
 const sourceChip = (url) => ({ url, label: host(url), ...siteIcon(host(url)) });
+// Google's own search, Shopping and redirect links are not sources (9 Dec 2026).
+const GOOGLE_LINK = /^https?:\/\/(?:www\.)?google\.[a-z.]+\/(?:search|shopping|url|goto|aclk)(?:[/?]|$)/i;
+const realSources = (urls) => (urls ?? []).filter((u) => typeof u === 'string' && !GOOGLE_LINK.test(u));
 const assistantKind = (name = '') => (/google|gemini/i.test(name) ? 'google' : /chatgpt|openai/i.test(name) ? 'chatgpt' : /perplexity/i.test(name) ? 'perplexity' : /copilot|bing/i.test(name) ? 'copilot' : 'other');
 
 function tagFor(res, biz = false) {
@@ -378,8 +399,19 @@ function bottomLineView(r, cfg, engagement, advisor) {
     ].filter(Boolean).join(' ');
   } else if (s.visibility < 70) {
     tone = 'warn';
-    headline = r.subject.audit_type === 'business' ? 'Nothing harmful was found, but people find very little about your business.' : 'Nothing harmful was found, but people find very little about you.';
-    text = `Visibility is ${s.visibility}/100: much of what people find is not yours, or is missing or out of date.`;
+    const biz = r.subject.audit_type === 'business';
+    // Say what is actually thin (9 Dec 2026: "people find very little" read wrong
+    // next to 6 confirmed results and press coverage).
+    const byId = new Map(r.results.map((x) => [x.id, x]));
+    const onPageOne = (r.snapshot?.rows ?? []).some((id) => byId.get(id)?.match === 'confirmed');
+    const yours = `${plural(s.confirmed, 'result', 'results')} ${s.confirmed === 1 ? 'is' : 'are'} confirmed as ${biz ? 'your business' : 'you'}`;
+    if (!onPageOne && r.snapshot?.query) {
+      headline = biz ? 'Nothing harmful was found, but your business is not on page one when people search its name.' : 'Nothing harmful was found, but you are not on page one when people search your name.';
+      text = `${yours}, but none of them shows up on page one for “${humanQuery(r.snapshot.query)}”. Visibility is ${s.visibility}/100.`;
+    } else {
+      headline = biz ? 'Nothing harmful was found, but your business is hard to find.' : 'Nothing harmful was found, but you are hard to find.';
+      text = `Visibility is ${s.visibility}/100: ${yours}, but much of what people find is not yours, or is missing or out of date.`;
+    }
   } else {
     tone = 'ok';
     headline = 'Nothing harmful was found, and your search results look strong.';
@@ -647,7 +679,7 @@ export function buildReportView(r, opts = {}) {
       url: isAi ? '' : res.url ?? '',
       is_ai: isAi,
       ai_text: cleanAiText(ai?.answer_excerpt),
-      ai_sources: uniqueBy((ai?.citations ?? []).map(sourceChip), (c) => c.label).slice(0, 4),
+      ai_sources: uniqueBy(realSources(ai?.citations).map(sourceChip), (c) => c.label).slice(0, 4),
       site_name: name,
       ...siteIcon(name),
       crumb: res.url && !isAi ? breadcrumb(res.url) : '',
@@ -671,7 +703,13 @@ export function buildReportView(r, opts = {}) {
   const subjectName = displayName(r.subject.name);
   const notYou = uniqueBy((r.identity?.not_you ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())), (x) => normKey(x.label));
   const unresolved = uniqueBy((r.identity?.unresolved ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())), (x) => normKey(x.label));
-  const working = uniqueBy(r.working ?? [], (x) => normKey(x.title)).map((x) => ({ ...x, title: clip(x.title, 110), text: clip(x.text, 200) }));
+  const confirmedList = uniqueBy(r.results.filter((x) => x.match === 'confirmed' && x.result_type !== 'ai_overview' && x.url), (x) => x.url)
+    .map((x) => ({ title: cutTitle(x.title, 110), url: x.url, where: [host(x.url), x.position ? `#${x.position}` : '', searchFor(x.query)].filter(Boolean).join(' · ') }));
+  const working = uniqueBy(r.working ?? [], (x) => normKey(x.title)).map((x) => {
+    // Google cuts long titles with "..."; the list adds its own period (9 Dec 2026: "Scan ....").
+    const title = cutTitle(x.title, 110);
+    return { ...x, title, title_end: /[.!?…]$/.test(title) ? title : `${title}.`, text: clip(x.text, 200) };
+  });
   // Unresolved results are already listed under Identity check; list only the rest here.
   const listedUnresolved = new Set(unresolved.slice(0, 8).map((x) => normKey(x.label)));
   const notVerified = uniqueBy((r.not_verified ?? []).filter((t) => !/^ai overview$/i.test(String(t).trim()) && !listedUnresolved.has(normKey(t))), normKey);
@@ -726,11 +764,16 @@ export function buildReportView(r, opts = {}) {
       intro: biz
         ? `${plural(c.confirmed, 'result', 'results')} confirmed as your business. Results that are not yours are listed here and never counted against you.`
         : `${plural(c.confirmed, 'result', 'results')} confirmed as yours. Same-name results are listed here and never counted against you.`,
+      // What was confirmed is listed too, not only counted (9 Dec 2026).
+      has_confirmed: !!confirmedList.length,
+      confirmed_label: biz ? 'Your business' : 'Yours',
+      confirmed_list: confirmedList.slice(0, 8),
+      confirmed_more: confirmedList.length > 8 ? `and ${confirmedList.length - 8} more` : '',
       not_you_label: notYouLabel,
       not_you_legend: biz ? 'Another business, or a page that only shares the words in your name; never counted against you' : 'Someone with the same name; never counted against you',
       lookalikes: r.results.filter((x) => isLookalike(x, r.subject.name, r.subject.audit_type))
         .filter((x, i, all) => all.findIndex((y) => (y.url ?? y.id) === (x.url ?? x.id)) === i)
-        .map((x) => ({ title: x.title, url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [x.url ? host(x.url) : '', x.position ? `#${x.position}` : '', `for “${humanQuery(x.query)}”`].filter(Boolean).join(' · ') })),
+        .map((x) => ({ title: x.title, url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [x.url ? host(x.url) : '', x.position ? `#${x.position}` : '', searchFor(x.query)].filter(Boolean).join(' · ') })),
       has_not_you: !!notYou.length,
       not_you: notYou.slice(0, 8),
       not_you_more: notYou.length > 8 ? `and ${notYou.length - 8} more` : '',
@@ -772,8 +815,8 @@ export function buildReportView(r, opts = {}) {
         kind_google: assistantKind(a.assistant) === 'google',
         captured_label: dateTimeLabel(a.captured_at),
         assessment_label: ASSESSMENT[a.assessment],
-        has_citations: !!a.citations?.length,
-        citations: uniqueBy((a.citations ?? []).map((u) => ({ url: u, url_display: urlDisplay(u), ...sourceChip(u) })), (c) => c.label).slice(0, 8),
+        has_citations: !!realSources(a.citations).length,
+        citations: uniqueBy(realSources(a.citations).map((u) => ({ url: u, url_display: urlDisplay(u), ...sourceChip(u) })), (c) => c.label).slice(0, 8),
       })),
     },
     // What each category held: results seen, how many are theirs, how many are negative
@@ -797,7 +840,9 @@ export function buildReportView(r, opts = {}) {
       const rows = r.results.filter((y) => y.query === q && y.result_type !== 'ai_overview');
       const mine = rows.filter((y) => y.match === 'confirmed' && y.position != null).sort((a, b) => a.position - b.position)[0];
       // The search exactly as run (with quotes, OR groups and site: limits), so it can be repeated.
-      return { query: clip(q, 120), results: String(rows.length), yours: mine ? `#${mine.position}` : rows.length ? 'Not found' : 'No results' };
+      // A name in quotes alone is the exact-phrase search: say so, or it reads as the name search twice (9 Dec 2026).
+      const label = /^["“][^"“”]+["”]$/.test(String(q).trim()) ? `${clip(q, 100)} (exact phrase)` : clip(q, 120);
+      return { query: label, results: String(rows.length), yours: mine ? `#${mine.position}` : rows.length ? 'Not found' : 'No results' };
     }),
     has_not_checked: !!notChecked.length,
     not_checked_text: listText(notChecked),
@@ -843,7 +888,7 @@ export function buildReportView(r, opts = {}) {
       { title: 'Straight answers on removal', text: 'We tell you what can be removed and what can only be pushed down, before you pay.' },
       { title: 'No long-term contract', text: 'Plans are billed monthly. Cancel by email anytime: no notice period, no final invoice.' },
       { title: 'Proof of every move', text: 'Each month you see what changed, with links and positions.' },
-      ...(cfg.google_rating?.count ? [{ title: `Rated ${cfg.google_rating.rating} on Google`, text: `From ${cfg.google_rating.count} client reviews (as of ${cfg.google_rating.as_of}).`, url: cfg.google_rating.url ?? '' }] : []),
+      ...(cfg.google_rating?.count ? [{ title: `Rated ${cfg.google_rating.rating} on Google by our clients`, text: `${String(cfg.company ?? 'Protect My Brand').replace(/\s+LLC$/i, '')} has ${cfg.google_rating.count} client reviews on Google (as of ${cfg.google_rating.as_of}).`, url: cfg.google_rating.url ?? '' }] : []),
     ],
     faq: REPORT_FAQ,
   };
@@ -859,7 +904,8 @@ export function buildReportView(r, opts = {}) {
   }
   view.brand_name = String(cfg.company ?? 'Protect My Brand').replace(/\s+LLC$/i, '');
   view.rating_url = cfg.google_rating?.url ?? '';
-  view.trust = cfg.google_rating?.count ? { show: true, label: `Rated ${cfg.google_rating.rating} on Google · ${cfg.google_rating.count} reviews`, url: cfg.google_rating.url ?? '' } : { show: false };
+  // Our own rating, named as ours: next to a business's report it read as theirs (9 Dec 2026).
+  view.trust = cfg.google_rating?.count ? { show: true, label: `${view.brand_name} is rated ${cfg.google_rating.rating} on Google · ${cfg.google_rating.count} client reviews`, url: cfg.google_rating.url ?? '' } : { show: false };
   view.bottom = bottomLineView(r, cfg, view.engagement, view.advisor);
   view.preheader = `${view.bottom.headline} Your private report is ready.`;
   return view;

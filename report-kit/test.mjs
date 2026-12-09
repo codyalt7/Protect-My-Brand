@@ -261,8 +261,9 @@ await check('clarity: page-1 bottom line with next step, removal labels, reading
   assert(p1.includes('Start Repair Core') && p1.includes('Book a call with Branden'), 'next step missing from page 1');
   assert(html.includes('Can it be removed?') && html.includes('May qualify for removal') && html.includes('Can be corrected or updated'), 'removal labels missing');
   assert(html.includes('What this could cost you:'), 'impact heading missing');
-  assert(p1.includes('Rated 5.0 on Google · 14 reviews') && html.includes('From 14 client reviews'), 'Google rating missing');
-  assert(files['email-report.html'].includes('Rated 5.0 on Google · 14 reviews'), 'Google rating missing from email');
+  // Our own rating is named as ours, so it is not read as the business's (9 Dec 2026).
+  assert(p1.includes('Protect My Brand is rated 5.0 on Google · 14 client reviews') && html.includes('Protect My Brand has 14 client reviews on Google'), 'Google rating missing');
+  assert(files['email-report.html'].includes('Protect My Brand is rated 5.0 on Google · 14 client reviews'), 'Google rating missing from email');
   // The rating links to our Google listing (report, both emails, why-us).
   const mapsLink = /href="https:(\/|&#x2F;)(\/|&#x2F;)www\.google\.com(\/|&#x2F;)maps\?cid(=|&#x3D;)6261469754020313663"/;
   assert(mapsLink.test(p1) && mapsLink.test(files['email-report.html']) && html.includes('Read the reviews'), 'Google rating does not link to the listing');
@@ -430,6 +431,32 @@ await check('scanner fields (8 Dec 2026): ranking=false shows "Exists, not in se
   assert(html.includes('Exists, not in search'), 'ranking=false not shown');
   assert(html.includes('Not about you'), 'unrelated label missing');
   assert(html.includes('4.6 / 5') && html.includes('>31<'), 'rating of their own result missing');
+});
+
+await check('9 Dec 2026 review: thin-presence bottom line names what is thin, confirmed results are listed, no "....", whole-sentence AI excerpts, exact-phrase search labelled', async () => {
+  const thin = clone(business);
+  for (const x of thin.results) {
+    if (thin.snapshot.rows.includes(x.id)) { x.match = 'not_you'; x.owned = false; }
+    if (x.classification === 'negative') x.classification = 'neutral';
+  }
+  thin.findings = []; thin.plan.routes = [{ route: 'build', reason: 'Build pages you control.' }]; delete thin.engagement;
+  thin.identity = { ...thin.identity, unresolved: [] };
+  thin.presence = (thin.presence ?? []).map((p) => ({ ...p, status: 'missing', url: undefined }));
+  thin.business_profile = { status: 'found', eligibility: 'eligible' };
+  const kept = thin.results.find((x) => x.match === 'confirmed' && x.result_type !== 'ai_overview' && x.url);
+  thin.working = [{ title: 'Harbor Point Roofing Wins Local Award ...', text: 'A local paper names the business.', result_ids: [kept.id] }];
+  thin.ai_answers[1].answer_excerpt = 'Harbor Point Roofing is a Clearwater roofer. Reviews are mostly good.\n- Other review…';
+  thin.ai_answers[0].citations = ['https://www.google.com/search?q=product&ibp=oshop', ...(thin.ai_answers[0].citations ?? [])];
+  const { files, view } = await renderReport(thin);
+  const html = files['report.html'];
+  assert(!html.includes('very little'), 'the bottom line still says people find very little');
+  assert(view.bottom.headline === 'Nothing harmful was found, but your business is not on page one when people search its name.' &&
+    /^\d+ results are confirmed as your business, but none of them shows up on page one for “Harbor Point Roofing”\. Visibility is \d+\/100\.$/.test(view.bottom.text), 'the bottom line does not say the business is missing from page one: ' + view.bottom.headline + ' | ' + view.bottom.text);
+  assert(html.includes('<b>Your business:</b> <a href=') && html.includes(kept.url.replace(/\//g, '&#x2F;').slice(0, 30)), 'the identity check does not list the confirmed results');
+  assert(html.includes('Harbor Point Roofing Wins Local Award…') && !html.includes('....') && !html.includes('Award ...') && !html.includes('Award….'), 'a cut title still ends in four dots');
+  assert(html.includes('Reviews are mostly good.') && !html.includes('Other review'), 'a cut-off AI excerpt is not ended at its last full sentence');
+  assert(html.includes('&quot;Harbor Point Roofing&quot; (exact phrase)'), 'the exact-phrase search is not labelled');
+  assert(!html.includes('oshop'), 'a Google Shopping link is shown as an AI source');
 });
 
 await check('a report with findings keeps its plan steps and removal FAQ', async () => {

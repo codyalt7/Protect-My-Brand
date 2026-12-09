@@ -455,12 +455,13 @@ tr { break-inside: avoid; }
 <section class="section two avoid">
   <div class="card ok">
     <h3>What is working</h3>
-    {{#has_working}}<ul>{{#working}}<li><b>{{title}}.</b> {{text}}</li>{{/working}}</ul>{{/has_working}}
+    {{#has_working}}<ul>{{#working}}<li><b>{{title_end}}</b> {{text}}</li>{{/working}}</ul>{{/has_working}}
     {{^has_working}}<p class="none">No positive results were confirmed within the searches performed.</p>{{/has_working}}
   </div>
   <div class="card">
     <h3>Identity check</h3>
     <p class="none">{{identity.intro}}</p>
+    {{#identity.has_confirmed}}<ul>{{#identity.confirmed_list}}<li><b>{{identity.confirmed_label}}:</b> <a href="{{url}}">{{title}}</a> · {{where}}</li>{{/identity.confirmed_list}}</ul>{{#identity.confirmed_more}}<p class="more">{{identity.confirmed_more}}</p>{{/identity.confirmed_more}}{{/identity.has_confirmed}}
     {{#identity.has_not_you}}<ul>{{#identity.not_you}}<li><b>{{identity.not_you_label}}:</b> {{label}}</li>{{/identity.not_you}}</ul>{{#identity.not_you_more}}<p class="more">{{identity.not_you_more}}</p>{{/identity.not_you_more}}{{/identity.has_not_you}}
     {{#identity.lookalikes.length}}<div class="lookalike avoid">
       <p><b>Not you, but people can mistake it for you.</b> These pages are about someone else with your name, and they show up on page one when people search you. They aren't counted against you, and they can't be removed on your behalf. Pages and profiles that are clearly yours can rank above them.</p>
