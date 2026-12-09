@@ -1,5 +1,5 @@
 // /thank-you: personalize from sessionStorage (keys unchanged from the live site).
-// The red timer estimates report delivery (usually under 10 minutes), counted from when the audit
+// The red timer estimates report delivery (usually under 5 minutes), counted from when the audit
 // was accepted. When it runs out, it tells people to check their inbox and spam folder; it
 // never claims the report was sent (the backend emails it).
 (function () {
@@ -16,11 +16,11 @@
   if (headline && namePattern.test(first)) headline.textContent = first + ', your audit is running.';
   var line = document.getElementById('thankYouDelivery');
   if (line && emailPattern.test(email)) {
-    line.textContent = 'Your private report will be emailed to ' + email + ' from pmb@protectmybrand.com.';
+    line.textContent = 'Your private report will be emailed to ' + email + ' from Protect My Brand (pmb@mail.protectmybrand.com).';
   }
 
-  // Delivery timer: 10 minutes from when the audit was accepted (set by scanner.js).
-  var ESTIMATE_MS = 10 * 60 * 1000;
+  // Delivery timer: 5 minutes from when the audit was accepted (set by scanner.js).
+  var ESTIMATE_MS = 5 * 60 * 1000;
   var nextBox = document.getElementById('tyNext');
   var label = document.getElementById('tyLabel');
   var time = document.getElementById('tyTime');
@@ -55,14 +55,15 @@
   // "Which one is you?": if the audit found more than one person with this name, the scanner
   // asks before finishing (the same question is emailed). Show it here so people answer while
   // they wait. The scan session token proves this browser started the audit; the server
-  // returns only the private answer link. Stops once answered, or after 9 minutes.
+  // returns only the private answer link. Stops once answered, or after 4 minutes (the scanner
+  // stops waiting for an answer 3.5 minutes after the form).
   (function askWhichOne() {
     var ask = document.getElementById('tyAsk');
     var link = document.getElementById('tyAskLink');
     var sid = String(saved.submissionId || '');
     var scanToken = String(saved.scanSessionToken || stored('pmbScanSessionToken') || '');
     if (!ask || !link || !sid || !scanToken || !window.fetch) return;
-    var until = startedAt + 9 * 60 * 1000;
+    var until = startedAt + 4 * 60 * 1000;
     var shown = false;
     function done() {
       if (!shown) return;

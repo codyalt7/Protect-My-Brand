@@ -37,14 +37,14 @@ export interface Angle {
   closing: string;
 }
 
-const NO_CALL = 'Free, usually in under 10 minutes. No sales call.';
+const NO_CALL = 'Free, usually in under 5 minutes. No sales call.';
 const AI_CAUSE: Cause = { h: 'AI now repeats it.', p: 'Google’s AI Overview and assistants like ChatGPT answer “who is this?” from the top results. One result stops being one link of ten. It becomes the summary of you.' };
 
 export const DEFAULT_ANGLE: Angle = {
   slug: '',
   eyebrow: 'Free audit for individuals',
   h1: 'One bad result on page one. Now AI repeats it.',
-  lede: 'AI answers about people are written from page one. See what Google and ChatGPT say about you, which results are really yours, and which can come down. Free, by email, usually in under 10 minutes.',
+  lede: 'AI answers about people are written from page one. See what Google and ChatGPT say about you, which results are really yours, and which can come down. Free, by email, usually in under 5 minutes.',
   metaTitle: 'What Page One and AI Say About You | Protect My Brand',
   metaDescription: 'AI assistants now describe people from page one. See what Google and AI say about your name, what is really yours, and what can come down. Free audit.',
   identify: ['meeting', 'mugshot', 'news', 'anonymous', 'namesake'],

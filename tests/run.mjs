@@ -174,12 +174,12 @@ await test('Home hero → dialog → accepted scan: same payload, conversions fi
   assert(ev.some((e) => e[0] === 'gtag' && e[1] === 'set' && e[2] === 'user_data'), 'enhanced conversions user_data not set');
   assert(await page.textContent('#thankYouHeadline') === 'Alex, your audit is running.', 'thank-you not personalized');
   assert(/test@example\.com/.test(await page.textContent('#thankYouDelivery')), 'thank-you email missing');
-  // Delivery timer (Cody, 1 Dec 2026): starts near 10:00 from acceptance (was 20:00 until 2 Dec 2026), and says what to do next.
+  // Delivery timer (Cody, 9 Dec 2026): starts near 5:00 from acceptance (10:00 until 9 Dec, 20:00 until 2 Dec 2026), and says what to do next.
   const clock = await page.textContent('#tyClock');
-  assert(/^(10:00|0?9:[0-5]\d)$/.test(clock.trim()), `thank-you timer should start near 10:00, got ${clock}`);
+  assert(/^(5:00|4:[0-5]\d)$/.test(clock.trim()), `thank-you timer should start near 5:00, got ${clock}`);
   assert(/check your email shortly/i.test(await page.textContent('#tyDo')), 'thank-you next step missing');
   await page.reload();
-  assert(/^(10:00|0?9:[0-5]\d)$/.test((await page.textContent('#tyClock')).trim()), 'thank-you timer restarted or broke on reload');
+  assert(/^(5:00|4:[0-5]\d)$/.test((await page.textContent('#tyClock')).trim()), 'thank-you timer restarted or broke on reload');
   assert(log.lead.length === 1, `expected 1 lead copy for our flows, got ${log.lead.length}`);
   const lc = log.lead[0].body;
   assert(lc.environment === 'production' && lc.email === 'test@example.com' && lc.subject === 'Alex Rivera' && lc.audit_type === 'personal', 'lead copy fields wrong: ' + JSON.stringify(lc));
