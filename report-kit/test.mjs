@@ -253,8 +253,12 @@ await check('clarity: page-1 bottom line with next step, removal labels, reading
   assert(p1.includes('Start Repair Core') && p1.includes('Book a call with Branden'), 'next step missing from page 1');
   assert(html.includes('Can it be removed?') && html.includes('May qualify for removal') && html.includes('Can be corrected or updated'), 'removal labels missing');
   assert(html.includes('What this could cost you:'), 'impact heading missing');
-  assert(p1.includes('Rated 5.0 on Google · 13 reviews') && html.includes('From 13 client reviews'), 'Google rating missing');
-  assert(files['email-report.html'].includes('Rated 5.0 on Google · 13 reviews'), 'Google rating missing from email');
+  assert(p1.includes('Rated 5.0 on Google · 14 reviews') && html.includes('From 14 client reviews'), 'Google rating missing');
+  assert(files['email-report.html'].includes('Rated 5.0 on Google · 14 reviews'), 'Google rating missing from email');
+  // The rating links to our Google listing (report, both emails, why-us).
+  const mapsLink = /href="https:(\/|&#x2F;)(\/|&#x2F;)www\.google\.com(\/|&#x2F;)maps\?cid(=|&#x3D;)6261469754020313663"/;
+  assert(mapsLink.test(p1) && mapsLink.test(files['email-report.html']) && html.includes('Read the reviews'), 'Google rating does not link to the listing');
+  assert(files['email-report.txt'].includes('reviews: https://www.google.com/maps?cid=6261469754020313663'), 'text email is missing the reviews link');
   for (const part of ['How to read this report', 'What happens next', 'Why Protect My Brand', 'Questions people ask', 'Can you remove these results?']) assert(html.includes(part), `missing section: ${part}`);
   const personalHtml = (await renderReport(personal)).files['report.html'];
   assert(personalHtml.replace(/&#39;/g, "'").includes("Can't be removed; can be pushed down"), 'not-removable label missing');
