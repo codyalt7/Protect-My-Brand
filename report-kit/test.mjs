@@ -327,6 +327,11 @@ await check('look-alikes (rules v1.1 R9a): someone else\'s bad press on page one
   assert(computeScore(r).reputation.value === 100, 'a look-alike was counted against the person');
   const lower = clone(r); lower.results.find((x) => x.id === 'r10').position = 7;
   assert(recommendPlan(lower).plan === 'Build Starter', 'one look-alike below the top three should be Build Starter');
+  // A page about no one (an AI Overview that only repeats "<name> scam") is not a look-alike.
+  const generic = clone(r);
+  Object.assign(generic.results.find((x) => x.id === 'r10'), { not_you_reason: 'unrelated' });
+  generic.results.push({ ...generic.results.find((x) => x.id === 'r10'), id: 'r_ai_echo', result_type: 'ai_overview', position: null, url: null, not_you_reason: 'unrelated' });
+  assert(recommendPlan(generic).rule !== 'R9a', 'a page about no one was counted as a look-alike: ' + JSON.stringify(recommendPlan(generic)));
 });
 
 await check('readiness: both samples carry everything the report shows; a scan without AI answers is flagged', () => {

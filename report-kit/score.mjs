@@ -82,6 +82,9 @@ export function showsName(res, name, auditType = 'personal') {
  */
 export function isLookalike(res, name, auditType = 'personal') {
   if (res.match !== 'not_you' || res.classification !== 'negative') return false;
+  // The scanner marks a page that never names them (or an AI Overview that only
+  // repeats the search) as unrelated: it is about no one, so it is not a look-alike.
+  if (res.not_you_reason === 'unrelated') return false;
   if (res.result_type === 'ai_overview') return true;
   return !isSweep(res.query) && res.position != null && res.position <= 10 && showsName(res, name, auditType);
 }
