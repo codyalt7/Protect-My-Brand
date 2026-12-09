@@ -59,12 +59,24 @@ const faqs: QA[] = [
 ];
 
 const icons: Record<string, string> = { repair: 'repair', protect: 'protect', build: 'build', crisis: 'crisis' };
+
+// What a bad search costs (Cody, 9 Dec 2026: "sell fear way more on the main page").
+// Every line is a true mechanism, not a statistic: no invented numbers, no fake
+// deadlines. Each one ends where the reader can't see it, because they can't.
+const costs = [
+  { h: 'The client who picked someone else.', p: 'They searched your business, saw a one-star review or a complaint thread, and booked your competitor. You never knew they were looking.' },
+  { h: 'The offer that went quiet.', p: 'Employers search candidates. An old arrest, lawsuit or news story can end it before the interview, and nobody tells you why.' },
+  { h: 'The deal that stalled.', p: 'Investors, partners and landlords search before they sign. One bad result raises a question you never get the chance to answer.' },
+  { h: 'The date who stopped replying.', p: 'People search a name before they meet. What they find can decide whether they show up.' },
+  { h: 'The stranger with your name.', p: 'Someone with your name has a mugshot, a lawsuit or a scandal. People searching for you can’t tell you apart.' },
+  { h: 'AI now says it for them.', p: 'Google’s AI Overview and ChatGPT answer “who is this?” from page one. One bad result becomes the summary of you, repeated to everyone who asks.' },
+];
 const localPlans = publicPlans('local');
 ---
 <Base
   title={SITE.tagline}
   ogTitle={SITE.tagline}
-  ogDescription="See what people find when they search your name or business, on Google and in AI answers. Start with a free, private audit. No sales call."
+  ogDescription="Clients, employers and dates search your name before they decide. See what they find on Google and in AI answers. Free, private audit. No sales call."
   description={claimsOn() ? `Be found, be trusted, be protected. We remove what qualifies and push the rest off page one in ${N.repairDays} days, or your money back. Free audit.` : "Be found, be trusted, be protected. We build, repair and protect reputations across Google and AI search. Free audit. No promised removal, ranking, or date."}
   path="/"
   pageType="home"
@@ -74,8 +86,10 @@ const localPlans = publicPlans('local');
   <section class="hero">
     <div class="container hero-grid hero-grid--top">
       <div>
-        <h1 class="hero-triad"><span>Be Found.</span> <span>Be Trusted.</span> <span class="accent">Be Protected.</span></h1>
-        <p class="lede">{SITE.positioning}</p>
+        <p class="hero-kicker">Be Found. Be Trusted. Be Protected.</p>
+        <h1 class="hero-fear">They Googled you. <span class="accent">Then they went quiet.</span></h1>
+        <p class="lede">Clients, employers and dates search your name before they decide. One bad result on page one, and they move on without saying why. Now Google’s AI and ChatGPT repeat it as the answer about you.</p>
+        <p class="hero-push">Find out what they found, before the next person searches.</p>
         <QuickScan />
         <AuditChecks />
       </div>
@@ -85,7 +99,29 @@ const localPlans = publicPlans('local');
     </div>
   </section>
 
-  <!-- 2. What we do (audience links live here, not in an extra block) -->
+  <!-- 2. What a bad search costs (fear, kept true: no numbers we can't source) -->
+  <section class="section section--tint costs" aria-labelledby="what-it-costs">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="what-it-costs">What a bad search costs you. Quietly.</h2>
+        <p>Nobody emails you to say they found something. They just stop replying, and you never learn why.</p>
+      </div>
+      <div class="card-grid card-grid--3 cost-grid">
+        {costs.map((c) => (
+          <div class="card cost-card">
+            <h3>{c.h}</h3>
+            <p>{c.p}</p>
+          </div>
+        ))}
+      </div>
+      <div class="costs-cta">
+        <p><b>You can’t fix what you haven’t seen.</b> See what comes up for your name on Google and in AI answers. Private, usually in under 5 minutes.</p>
+        <a class="btn btn--primary" href="/free-scan" data-scan-trigger>{SITE.cta} <Icon name="arrow" class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. What we do (audience links live here, not in an extra block) -->
   <section class="section" aria-labelledby="what-we-do">
     <div class="container">
       <div class="section-head">
@@ -116,7 +152,7 @@ const localPlans = publicPlans('local');
     </div>
   </section>
 
-  <!-- 3. How it works -->
+  <!-- 4. How it works -->
   <section class="section section--tint" aria-labelledby="how-it-works">
     <div class="container">
       <div class="section-head">
@@ -169,9 +205,16 @@ const localPlans = publicPlans('local');
   </section>
 
   <!-- 6. Final CTA -->
-  <CtaBand title="Find out what the world sees when it searches for you." />
+  <CtaBand title="Find out what the world sees when it searches for you." text="The next person who searches your name will see it either way. You should see it first." />
 </Base>
-<style>
+<style is:global>
+  .hero-kicker { margin: 0 0 14px; color: var(--blue); font-size: 13px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
+  .hero h1.hero-fear { max-width: none; font-size: clamp(2rem, 4.6vw, 3.7rem); letter-spacing: -0.035em; line-height: 1.06; }
+  .hero-fear .accent { display: block; color: var(--error); }
+  .hero-push { margin-top: 14px; color: var(--navy); font-weight: 650; font-size: 1.05em; }
+  .cost-card { border-left: 3px solid var(--error); }
+  .costs-cta { margin-top: 32px; display: grid; justify-items: start; gap: 14px; max-width: 62ch; font-size: 1.05em; }
+  .costs-cta b { color: var(--navy); }
   .local-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 24px; border: 1px solid var(--blue-line); border-radius: var(--radius); background: var(--blue-soft); color: var(--ink); text-decoration: none; }
   .local-band:hover { border-color: var(--blue); }
   .local-band-text { display: grid; gap: 4px; max-width: 70ch; }

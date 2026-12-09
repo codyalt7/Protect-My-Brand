@@ -103,13 +103,16 @@ for (const file of files) {
   if (rel === '/' ) {
     if (title !== TAGLINE) fail('Home <title> must be the locked tagline');
     if (meta(html, 'property', 'og:title') !== TAGLINE) fail('Home og:title must be the locked tagline');
-    if (!text.includes(HERO)) fail('Home hero H1 missing');
+    // The triad stays above the headline; the H1 itself leads with what a bad search costs (9 Dec 2026).
+    if (!text.includes(HERO)) fail('Home hero triad missing');
     if (!text.includes('Free Digital Presence & Reputation Audit')) fail('audit heading missing on Home');
     if (!text.includes(CTA)) fail('Get My Free Audit CTA missing on Home');
     if (!text.includes(PROMISE)) fail('free-scan promise missing on Home');
     if (!text.includes('Find out what the world sees when it searches for you.')) fail('final CTA line missing on Home');
     const sections = (html.match(/<main[\s\S]*<\/main>/) || [''])[0].match(/<section[\s>]/g) || [];
-    if (sections.length !== 6) fail(`Home must have exactly 6 sections, found ${sections.length}`);
+    // 7 since 9 Dec 2026 (Cody: "sell fear way more on the main page"): the brief's six, plus
+    // "What a bad search costs you" under the hero.
+    if (sections.length !== 7) fail(`Home must have exactly 7 sections, found ${sections.length}`);
   }
   if ((rel === '/free-scan' || rel.startsWith('/lp/')) && !text.includes(PROMISE)) fail('free-scan promise missing');
   if (!noindex && !rel.startsWith('/lp/') && !text.includes(TAGLINE)) fail('locked tagline missing from footer');

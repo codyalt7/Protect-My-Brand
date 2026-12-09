@@ -462,7 +462,7 @@ await test('Contractors lander: presence audit copy, same endpoint and payload s
   assert(log.intake[0].body.specific_issue.startsWith('Presence scan:'), 'presence note missing');
 });
 
-await test('Homepage comparison module: service-focus categories, ready rows only, six sections, CTA opens the audit', async (browser) => {
+await test('Homepage comparison module: service-focus categories, ready rows only, seven sections, CTA opens the audit', async (browser) => {
   const { page } = await setup(browser, { intake: accepted });
   await page.addInitScript('window.PMB_DEBUG_EVENTS = []');
   await page.goto(PROD + '/');
@@ -482,7 +482,8 @@ await test('Homepage comparison module: service-focus categories, ready rows onl
   assert(JSON.stringify(info.heads) === JSON.stringify(['ProtectMyBrand', 'Traditional ORM focus', 'Local SEO focus']), 'columns: ' + info.heads.join(', '));
   assert(info.rows.length === 5 && !info.rows.includes('AI search intelligence'), 'unready AI row shown or rows wrong: ' + info.rows.join(' | '));
   assert(!/\bPlanned\b/.test(info.text), 'Planned shown');
-  assert(info.sections === 6 && info.afterHowItWorks, 'module must sit in the section after How it works, six sections total');
+  // Seven since 9 Dec 2026: "What a bad search costs you" sits under the hero.
+  assert(info.sections === 7 && info.afterHowItWorks, 'module must sit in the section after How it works, seven sections total');
   await page.click('.hc-cta [data-scan-trigger]');
   await page.waitForSelector('#scanDialog[open]');
   const tracked = await page.evaluate(() => (window.PMB_DEBUG_EVENTS || []).map((e) => e[0]));

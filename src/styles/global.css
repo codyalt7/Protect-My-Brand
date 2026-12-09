@@ -227,9 +227,6 @@ ul, ol { margin: 0; padding: 0; }
 .hero-grid--top { align-items: start; }
 .hero h1.lander-h1 { max-width: 17ch; font-size: clamp(2.25rem, 5.4vw, 3.5rem); letter-spacing: -0.035em; line-height: 1.07; }
 .hero h1 { max-width: 13ch; }
-.hero h1.hero-triad { max-width: none; }
-.hero-triad span { display: block; }
-.hero-triad .accent { color: var(--blue); }
 .audience-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .audience-links a { display: inline-flex; align-items: center; gap: 6px; font-weight: 580; text-decoration: none; }
 .audience-links a:hover { text-decoration: underline; }
