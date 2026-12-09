@@ -221,11 +221,19 @@ await check('plan rules v1.3: each rule picks the right plan', () => {
   // R10 protect optional: clean and strong
   rec = pick((r) => { neg(r, []); r.findings = []; noLookalikes(r); for (const x of r.results) if (x.match === 'confirmed') x.owned = true; for (const pr of r.presence) pr.status = 'found'; r.business_profile.status = 'found'; });
   assert(rec.rule === 'R10' && rec.plan === 'Protect Managed' && rec.optional, 'R10: ' + JSON.stringify(rec));
+  // v1.4: an incomplete or duplicated Google Business Profile is a presence gap (all other profiles found, nothing owned on page one).
+  for (const status of ['incomplete', 'duplicate']) {
+    rec = pick((r) => { neg(r, []); r.findings = []; noLookalikes(r); for (const x of r.results) x.owned = false; for (const pr of r.presence) pr.status = 'found'; r.business_profile.status = status; });
+    assert(rec.rule === 'R9' && rec.plan === 'Build Starter' && rec.reason.includes(status === 'incomplete' ? 'an incomplete Google Business Profile' : 'more than one Google Business Profile'), `R9 for a ${status} listing: ` + JSON.stringify(rec));
+  }
+  // v1.4: R10 under Visibility 70 never says "strong".
+  rec = pick((r) => { neg(r, []); r.findings = []; noLookalikes(r); for (const x of r.results) x.owned = false; for (const pr of r.presence) pr.status = 'found'; r.business_profile.status = 'found'; });
+  assert(rec.rule === 'R10' && !/strong/.test(rec.reason) && /key profiles and listings are in place/.test(rec.reason), 'R10 below 70 says strong: ' + JSON.stringify(rec));
 });
 
 await check('report shows why the plan was chosen; strategist override needs a reason', async () => {
   const { files } = await renderReport(business);
-  assert(files['report.html'].includes('Why we recommend Repair Core:') && files['report.html'].includes('Chosen by PMB plan rules v1.3'), 'reason or rules note missing');
+  assert(files['report.html'].includes('Why we recommend Repair Core:') && files['report.html'].includes('Chosen by PMB plan rules v1.4'), 'reason or rules note missing');
   assert(files['email-report.txt'].includes('Why we chose this:'), 'reason missing in text email');
   const r = clone(business); r.engagement = { plan_name: 'Repair Plus' };
   const w = await renderReport(r);
@@ -386,7 +394,7 @@ await check('no Google Business Profile (rules v1.3 R0): the bottom line says so
   const html = files['report.html']; const txt = files['email-report.txt'];
   assert(html.includes('Your business doesn’t show up on Google Maps.') && txt.includes('Your business doesn’t show up on Google Maps.'), 'Maps headline missing');
   assert(html.includes('No Google Business Profile came up for your business') && html.includes(`People who search ${none.subject.name} don’t find you.`), 'bottom line misses the profile or the search verdict');
-  assert(html.includes('Why we recommend Get Found on Google + AI:') && html.includes('$649') && html.includes('Chosen by PMB plan rules v1.3'), 'Get Found plan not offered with its price');
+  assert(html.includes('Why we recommend Get Found on Google + AI:') && html.includes('$649') && html.includes('Chosen by PMB plan rules v1.4'), 'Get Found plan not offered with its price');
   const links = html.replace(/&#x2F;/g, '/');
   assert(links.includes('checkout.example.com/pmb/recommended'), 'no checkout link for the plan');
   assert(html.includes('<li>Bing Places and Apple Business Connect listings</li>'), 'includes list not split at semicolons');

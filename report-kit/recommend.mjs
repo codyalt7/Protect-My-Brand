@@ -5,7 +5,7 @@
 
 import { computeScore, isLookalike } from './score.mjs';
 
-export const RULES_VERSION = '1.3';
+export const RULES_VERSION = '1.4';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const pageOne = (x) => x.result_type === 'ai_overview' || (x.position != null && x.position <= 10);
@@ -34,6 +34,8 @@ export function signals(r) {
     confirmed: confirmed.length, negatives: negatives.length, negPages, offPageOnly, top3, high, crisis: crisis.length,
     crisisIds: crisis.map((f) => f.id), unresolved, unresolvedNeg, missing, gbpMissing: r.subject.audit_type === 'business' && ['missing', 'unclaimed_verified'].includes(r.business_profile?.status),
     gbpStatus: r.subject.audit_type === 'business' ? r.business_profile?.status ?? null : null,
+    // v1.4: a listing that is live but incomplete (no website or phone) or duplicated is a presence gap too.
+    gbpGap: r.subject.audit_type === 'business' && ['incomplete', 'duplicate'].includes(r.business_profile?.status),
     visibility: score.visibility.value, reputation: score.reputation.value,
     negFindingIds: r.findings.filter((f) => f.route === 'repair' && f.severity !== 'info').map((f) => f.id),
     privateCase: !!r.plan.private_candidate, ownerBusiness: !!r.plan.owner_business_candidate,
@@ -98,10 +100,13 @@ export function recommendPlan(r) {
     return { rule: 'R9a', plan: pro ? 'Build Pro' : 'Build Starter', reason: `Nothing harmful about you was found, but ${plural(s.lookalikes, 'negative page', 'negative pages')} about ${other} ${s.lookalikes === 1 ? 'is' : 'are'} on page one when people search ${nm}.${where} People can mistake it for you. ${pro ? 'Build Pro' : 'Build Starter'} builds pages and profiles that are clearly yours, so they show up first.` };
   }
   // R9. Clean but thin: build what is missing.
-  if (s.visibility < 40 || (s.visibility < 70 && s.missing > 0)) {
-    const gaps = [s.gbpMissing ? 'no Google Business Profile' : '', s.missing ? plural(s.missing, 'key profile or listing missing or out of date', 'key profiles or listings missing or out of date') : ''].filter(Boolean).join(' and ');
+  if (s.visibility < 40 || (s.visibility < 70 && (s.missing > 0 || s.gbpGap))) {
+    const gbp = s.gbpMissing ? 'no Google Business Profile' : s.gbpStatus === 'incomplete' ? 'an incomplete Google Business Profile' : s.gbpStatus === 'duplicate' ? 'more than one Google Business Profile' : '';
+    const gaps = [gbp, s.missing ? plural(s.missing, 'key profile or listing missing or out of date', 'key profiles or listings missing or out of date') : ''].filter(Boolean).join(' and ');
     return { rule: 'R9', plan: 'Build Starter', reason: `Nothing negative was found, but your presence is thin (Visibility ${s.visibility}/100${gaps ? `, with ${gaps}` : ''}). Build Starter puts the basics in place.` };
   }
   // R10. Clean and strong: no work needed; Protect is optional.
-  return { rule: 'R10', plan: 'Protect Managed', optional: true, reason: `Nothing negative was found and your presence is strong (Visibility ${s.visibility}/100). No work is needed. Protect is optional, to catch a new issue the day it appears.` };
+  // "Strong" only when Visibility is 70 or more; below that, the key profiles are in place.
+  const presence = s.visibility >= 70 ? 'your presence is strong' : 'your key profiles and listings are in place';
+  return { rule: 'R10', plan: 'Protect Managed', optional: true, reason: `Nothing negative was found and ${presence} (Visibility ${s.visibility}/100). No work is needed. Protect is optional, to catch a new issue the day it appears.` };
 }

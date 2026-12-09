@@ -1,4 +1,4 @@
-# How the report picks a plan: rules v1.0
+# How the report picks a plan: rules v1.4
 
 Every audit report recommends one plan, chosen the same way every time from the report's own evidence. The rules live in [`recommend.mjs`](recommend.mjs). The report prints the reason in plain words ("Why we recommend Repair Core: 3 different negative pages are on page one…") and notes that it was chosen by the rules.
 
@@ -13,14 +13,14 @@ Every audit report recommends one plan, chosen the same way every time from the 
 | Serious findings | Findings rated high |
 | Top-three negatives | Negative results in the top three for the main search |
 | Visibility | Visibility score v1.0 ([`SCORING.md`](SCORING.md)) |
-| Presence gaps | Presence items missing, incomplete, outdated or inconsistent; no Business Profile (business audits) |
+| Presence gaps | Presence items missing, incomplete, outdated or inconsistent; a Google Business Profile that is incomplete or duplicated (business audits, rules v1.4) |
 | Google Business Profile | Business audits only. The scanner's own Google Maps lookup (business name and city, or their website) sets `business_profile.status`. Only `missing` (the lookup ran and no listing is, or could be, theirs) and `unclaimed_verified` (Google itself marks the listing as not claimed) count as a gap. A listing that might be theirs but isn't confirmed is `unknown`, never `missing` |
 | Unresolved negatives | Results we couldn't tie to them yet that are classified negative |
 | Analyst flags | `plan.private_candidate` (high-profile or multi-name), `plan.owner_business_candidate` (owner's name and business both affected); any finding routed to `crisis` |
 
 ## The rules, in order (the first match wins)
 
-Version 1.3 (8 Dec 2026, Cody): R0 recommends **Get Found on Google + AI** to a business with no Google Business Profile, or one Google marks as not claimed, when nothing negative needs work first. Version 1.2 (2 Dec 2026): R8b recommends Repair Core instead of Repair Intro with a page-one setup, because Repair Intro no longer has a setup fee and anything harmful on page one gets Core. Version 1.1 (30 Nov 2026) added R9a.
+Version 1.4 (9 Dec 2026): a Google Business Profile that is live but incomplete (no website or phone) or duplicated counts as a presence gap for R9, and R10 only calls a presence "strong" at Visibility 70 or more. Version 1.3 (8 Dec 2026, Cody): R0 recommends **Get Found on Google + AI** to a business with no Google Business Profile, or one Google marks as not claimed, when nothing negative needs work first. Version 1.2 (2 Dec 2026): R8b recommends Repair Core instead of Repair Intro with a page-one setup, because Repair Intro no longer has a setup fee and anything harmful on page one gets Core. Version 1.1 (30 Nov 2026) added R9a.
 
 | Rule | When | Plan |
 |---|---|---|
@@ -36,7 +36,7 @@ Version 1.3 (8 Dec 2026, Cody): R0 recommends **Get Found on Google + AI** to a 
 | R8b | One negative page on page one, below the top three, not serious | **Repair Core** (rules v1.2; was Repair Intro with a page-one setup) |
 | R9a | Nothing negative about them, but bad press about a **different person or business with the same name** is on page one for their name (rules v1.1). The page must show the name (a different first name is not a look-alike; a business name must appear whole, so "Protect Your Brand" is not "Protect My Brand"), and results from our sweeps (`site:` limits, or OR groups of checking words) don't count (8 Dec 2026). A page the scanner marks `not_you_reason: unrelated` never counts: it never names them, or it is an AI Overview that only repeats the search ("Searches for a 'Acme' scam usually point to…") (9 Dec 2026) | **Build Pro** when it's 2+ pages or one is in the top three; otherwise **Build Starter**. The report says plainly it isn't about them and can't be removed by them; their own pages can outrank it |
 | R9 | Nothing negative, and Visibility under 40, or under 70 with presence gaps | **Build Starter** |
-| R10 | Nothing negative, and a strong presence | **Protect Managed**, labelled optional. The report says no work is needed |
+| R10 | Nothing negative, and no R9 gap (Visibility 70+, or 40–69 with every profile and listing in place) | **Protect Managed**, labelled optional. The report says no work is needed |
 
 **Why these thresholds**
 - R0: a business that isn't on Google Maps loses the people searching for it nearby, whatever else the searches show. When harmful results of theirs are on record, Repair comes first and the report adds the missing profile as one more sentence.
