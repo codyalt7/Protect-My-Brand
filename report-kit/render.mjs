@@ -150,6 +150,10 @@ const SEARCH_FAMILY = {
 const NOT_CHECKED_REASON = { provider_status: 'the search service did not answer', transport: 'the search service did not answer', deadline: 'out of time', already_spent: 'skipped', missing_credentials: 'not run' };
 /** "sweep_arrest: provider_status" -> "Arrest searches: the search service did not answer". */
 function notCheckedLabel(item) {
+  // AI answers the scanner could not get or review (10 Dec 2026: the raw
+  // "ai: ChatGPT did not answer" reached the reader).
+  const ai = String(item).match(/^ai: (.+?) (did not answer|not assessed)$/);
+  if (ai) return `${ai[1]}: ${ai[2] === 'did not answer' ? 'it did not answer during this check' : 'its answer could not be reviewed'}`;
   const m = String(item).match(/^([a-z0-9_]+): ([a-z_]+)$/);
   if (!m) return humanQuery(item);
   return `${SEARCH_FAMILY[m[1]] ?? m[1].replace(/_/g, ' ')}: ${NOT_CHECKED_REASON[m[2]] ?? m[2].replace(/_/g, ' ')}`;

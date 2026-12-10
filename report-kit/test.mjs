@@ -459,6 +459,15 @@ await check('9 Dec 2026 review: thin-presence bottom line names what is thin, co
   assert(!html.includes('oshop'), 'a Google Shopping link is shown as an AI source');
 });
 
+await check('10 Dec 2026: an AI answer we could not get is named plainly in "not checked"', async () => {
+  const r = structuredClone(personal);
+  r.not_checked = ['ai: ChatGPT did not answer', 'ai: Perplexity not assessed'];
+  const { files, view } = await renderReport(r);
+  const html = files['report.html'];
+  assert(view.not_checked_text.includes('ChatGPT: it did not answer during this check') && view.not_checked_text.includes('Perplexity: its answer could not be reviewed'), 'not checked text: ' + view.not_checked_text);
+  assert(!html.includes('ai: ChatGPT'), 'the raw "ai: ChatGPT" label reached the report');
+});
+
 await check('a report with findings keeps its plan steps and removal FAQ', async () => {
   const { files } = await renderReport(personal);
   assert(files['report.html'].includes('Start the plan below') && files['report.html'].includes('each finding above says which applies'), 'plan steps or removal FAQ lost');
