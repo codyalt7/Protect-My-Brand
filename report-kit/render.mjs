@@ -77,6 +77,15 @@ const dateTimeLabel = (iso) => fmt(iso, { month: 'short', day: 'numeric', year: 
 const shortTime = (iso) => fmt(iso, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 const dayLabel = (d) => (d ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${d}T12:00:00Z`)) : '');
 const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+// A result's site. A Google redirect link (google.com/goto?url=...) the scanner
+// could not resolve carries the real site as publisher: show that, not
+// google.com (10 Dec 2026: "Terms of Use" was listed under google.com).
+const GOOGLE_REDIRECT = /^https?:\/\/(?:www\.)?google\.[a-z.]+\/(?:goto|url)\?/i;
+const rowHost = (res) => {
+  const site = String(res?.publisher ?? '').trim().toLowerCase().replace(/^www\./, '');
+  if (GOOGLE_REDIRECT.test(res?.url ?? '') && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(site) && !/(?:^|\.)google\.[a-z.]+$/.test(site)) return site;
+  return res?.url ? host(res.url) : '';
+};
 const urlDisplay = (url) => {
   try {
     const u = new URL(url);
@@ -128,6 +137,16 @@ const searchFor = (q) => {
 };
 /** A title Google cut short ("Scan ...") ends in one ellipsis, so a period is never added after it. */
 const cutTitle = (t, n) => clip(String(t ?? '').replace(/\s*(?:…|\.{3,})\s*$/, '…'), n);
+// A result title. Google sometimes uses the bare link as the title (10 Dec 2026:
+// "https://www.dms.myflorida.com/media/state_purchasi..."): name the site instead.
+const titleText = (t, n = 140) => {
+  const s = String(t ?? '').trim();
+  if (/^(?:https?:\/\/|www\.)\S+$/i.test(s)) {
+    const site = (s.match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/i) || [])[1];
+    return site ? `A page on ${site.toLowerCase()}` : 'A web page';
+  }
+  return cutTitle(s, n);
+};
 /** '"jane doe" (arrested OR mugshot OR DUI)' -> 'jane doe arrested'. Site filters are dropped. */
 export function humanQuery(q) {
   return String(q ?? '')
@@ -322,7 +341,7 @@ function sourceRow(res) {
     title: res.title,
     url: res.url ?? '',
     url_display: res.url ? urlDisplay(res.url) : '',
-    host: res.url ? host(res.url) : '',
+    host: rowHost(res),
     publisher: res.publisher ?? '',
     query: humanQuery(res.query),
     position_label: res.result_type === 'ai_overview' ? 'AI answer' : res.position ? `#${res.position}` : 'Not measured',
@@ -440,7 +459,7 @@ function bottomLineView(r, cfg, engagement, advisor) {
       worst = {
         title: String(row.result_type === 'ai_overview' ? f.title : row.title).replace(/^["“”'\s]+|["“”'\s]+$/g, '').replace(/\s*\.\.\.$|…$/, '…'),
         where: row.result_type === 'ai_overview' ? `in Google’s AI answer for “${humanQuery(row.query)}”` : `#${row.position} when someone searches “${humanQuery(row.query)}”`,
-        site: row.url ? host(row.url) : '',
+        site: rowHost(row),
         url: row.url ?? '',
       };
       break;
@@ -678,7 +697,7 @@ export function buildReportView(r, opts = {}) {
     const name = siteName(res);
     return {
       pos_label: isAi ? 'AI' : res.position ? `#${res.position}` : '·',
-      source: [res.publisher, res.url ? host(res.url) : ''].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · '),
+      source: [res.publisher, rowHost(res)].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · '),
       title: res.title,
       url: isAi ? '' : res.url ?? '',
       is_ai: isAi,
@@ -705,18 +724,19 @@ export function buildReportView(r, opts = {}) {
   const snapNoneYours = r.snapshot.rows.length > 0 && r.snapshot.rows.every((id) => byId.get(id)?.match !== 'confirmed');
   const snapNote = [r.snapshot.note ?? '', snapNoneYours ? `None of these results ${biz ? 'is your business' : 'could be confirmed as you'}.` : ''].filter(Boolean).join(' ');
   const subjectName = displayName(r.subject.name);
-  const notYou = uniqueBy((r.identity?.not_you ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())), (x) => normKey(x.label));
-  const unresolved = uniqueBy((r.identity?.unresolved ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())), (x) => normKey(x.label));
+  const shown = (x) => ({ ...x, raw_label: x.label, label: titleText(x.label) });
+  const notYou = uniqueBy((r.identity?.not_you ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())).map(shown), (x) => normKey(x.label));
+  const unresolved = uniqueBy((r.identity?.unresolved ?? []).filter((x) => !/^ai overview$/i.test(String(x.label).trim())).map(shown), (x) => normKey(x.label));
   const confirmedList = uniqueBy(r.results.filter((x) => x.match === 'confirmed' && x.result_type !== 'ai_overview' && x.url), (x) => x.url)
-    .map((x) => ({ title: cutTitle(x.title, 110), url: x.url, where: [host(x.url), x.position ? `#${x.position}` : '', searchFor(x.query)].filter(Boolean).join(' · ') }));
+    .map((x) => ({ title: titleText(x.title, 110), url: x.url, where: [rowHost(x), x.position ? `#${x.position}` : '', searchFor(x.query)].filter(Boolean).join(' · ') }));
   const working = uniqueBy(r.working ?? [], (x) => normKey(x.title)).map((x) => {
     // Google cuts long titles with "..."; the list adds its own period (9 Dec 2026: "Scan ....").
     const title = cutTitle(x.title, 110);
     return { ...x, title, title_end: /[.!?…]$/.test(title) ? title : `${title}.`, text: clip(x.text, 200) };
   });
   // Unresolved results are already listed under Identity check; list only the rest here.
-  const listedUnresolved = new Set(unresolved.slice(0, 8).map((x) => normKey(x.label)));
-  const notVerified = uniqueBy((r.not_verified ?? []).filter((t) => !/^ai overview$/i.test(String(t).trim()) && !listedUnresolved.has(normKey(t))), normKey);
+  const listedUnresolved = new Set(unresolved.slice(0, 8).map((x) => normKey(x.raw_label)));
+  const notVerified = uniqueBy((r.not_verified ?? []).filter((t) => !/^ai overview$/i.test(String(t).trim()) && !listedUnresolved.has(normKey(t))).map((t) => titleText(t)), normKey);
   const notChecked = (r.not_checked ?? []).filter((t) => !/checked, no results$/i.test(t)).map(notCheckedLabel);
   const applyUrl = cfg.apply_url || cfg.booking_url || `mailto:${cfg.email}?subject=${encodeURIComponent('Repair Private application')}`;
   const view = {
@@ -777,7 +797,7 @@ export function buildReportView(r, opts = {}) {
       not_you_legend: biz ? 'Another business, or a page that only shares the words in your name; never counted against you' : 'Someone with the same name; never counted against you',
       lookalikes: r.results.filter((x) => isLookalike(x, r.subject.name, r.subject.audit_type))
         .filter((x, i, all) => all.findIndex((y) => (y.url ?? y.id) === (x.url ?? x.id)) === i)
-        .map((x) => ({ title: x.title, url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [x.url ? host(x.url) : '', x.position ? `#${x.position}` : '', searchFor(x.query)].filter(Boolean).join(' · ') })),
+        .map((x) => ({ title: titleText(x.title), url: x.url ?? '', url_display: x.url ? urlDisplay(x.url) : '', where: [rowHost(x), x.position ? `#${x.position}` : '', searchFor(x.query)].filter(Boolean).join(' · ') })),
       has_not_you: !!notYou.length,
       not_you: notYou.slice(0, 8),
       not_you_more: notYou.length > 8 ? `and ${notYou.length - 8} more` : '',

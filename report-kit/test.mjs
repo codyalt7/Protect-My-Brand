@@ -468,6 +468,22 @@ await check('10 Dec 2026: an AI answer we could not get is named plainly in "not
   assert(!html.includes('ai: ChatGPT'), 'the raw "ai: ChatGPT" label reached the report');
 });
 
+await check('10 Dec 2026 review: an unresolved Google link shows its real site, and a bare-link title names the site', async () => {
+  const r = structuredClone(personal);
+  const mine = r.results.find((x) => x.match === 'confirmed' && x.result_type !== 'ai_overview' && x.url);
+  mine.url = 'https://google.com/goto?url=CAESZQHEIkXXElliC6YZQOXw&gsessionid=abc';
+  mine.publisher = 'mine.example';
+  mine.title = 'Terms of Use - Mine';
+  const other = r.results.find((x) => x.match === 'not_you') ?? r.results.find((x) => x.match !== 'confirmed');
+  r.identity = { ...r.identity, not_you: [...(r.identity?.not_you ?? []), { label: 'https://www.dms.myflorida.com/media/state_purchasi...', result_ids: [other.id] }] };
+  const { files, view } = await renderReport(r);
+  const html = files['report.html'];
+  const listed = view.identity.confirmed_list.find((x) => x.title === 'Terms of Use - Mine');
+  assert(listed && listed.where.startsWith('mine.example'), 'the confirmed result is not listed under its real site: ' + JSON.stringify(listed));
+  assert(!view.identity.confirmed_list.some((x) => /^google\.com/.test(x.where)), 'a confirmed result is listed under google.com');
+  assert(view.identity.not_you.some((x) => x.label === 'A page on dms.myflorida.com') && !html.includes('state_purchasi'), 'a bare-link title is shown as a raw link');
+});
+
 await check('a report with findings keeps its plan steps and removal FAQ', async () => {
   const { files } = await renderReport(personal);
   assert(files['report.html'].includes('Start the plan below') && files['report.html'].includes('each finding above says which applies'), 'plan steps or removal FAQ lost');
